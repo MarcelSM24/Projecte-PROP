@@ -1,23 +1,15 @@
 package gestio.enquestes.domini.models;
 
+import java.util.List;
+
 public class RSeleccioValor extends RespostaAPregunta {
-    private int valorMin;
-    private int valorMax;
+    // eliminat valorMin, es defineix en pregunta
+    // eliminat valorMax, es defineix en pregunta
     private int valorEscollit;
 
-    public RSeleccioValor(Pregunta pregunta, int valorMin, int valorMax, int valorEscollit) {
-        super(pregunta);
-        this.valorMin = valorMin;
-        this.valorMax = valorMax;
-        this.valorEscollit = valorEscollit;
-    }
-
-    public int getValorMin() {
-        return valorMin;
-    }
-
-    public int getValorMax() {
-        return valorMax;
+    public RSeleccioValor(Pregunta pregunta, RespostaAEnquesta respostaAEnquesta, int valorEscollit) {
+        super(pregunta, respostaAEnquesta);
+        setValorEscollit(valorEscollit);
     }
 
     public int getValorEscollit() {
@@ -25,6 +17,18 @@ public class RSeleccioValor extends RespostaAPregunta {
     }
 
     public void setValorEscollit(int valorEscollit) {
+
+        PreguntaSeleccioValor p = (PreguntaSeleccioValor) getPregunta();
+        int valorMin = p.getValorMin();
+        int valorMax = p.getValorMax();
+
+        // Validem que el valor estigui dins del rang permès
+        if (valorEscollit < valorMin || valorEscollit > valorMax) {
+            throw new IllegalArgumentException(
+                    "El valor escollit (" + valorEscollit + ") ha d'estar entre " + valorMin + " i " + valorMax + "."
+            );
+        }
+
         this.valorEscollit = valorEscollit;
     }
 }

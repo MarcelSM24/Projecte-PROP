@@ -10,7 +10,11 @@ public class PreguntaSeleccioMultiple extends Pregunta {
     public PreguntaSeleccioMultiple(String enunciatPregunta, Enquesta enquesta, List<String> opcions) {
         super(enunciatPregunta, enquesta);
         this.opcions = opcions;
-        this.numOpcions = opcions != null ? opcions.size() : 0;
+        this.numOpcions = opcions.size();
+    }
+
+    public String getTipusPregunta() {
+        return "PreguntaSeleccioMultiple";
     }
 
     public int getNumOpcions() {
@@ -23,7 +27,7 @@ public class PreguntaSeleccioMultiple extends Pregunta {
 
     public void setOpcions(List<String> opcions) {
         this.opcions = opcions;
-        this.numOpcions = opcions != null ? opcions.size() : 0;
+        this.numOpcions = opcions.size();
     }
 
 

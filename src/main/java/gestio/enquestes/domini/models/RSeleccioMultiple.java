@@ -1,30 +1,28 @@
 package gestio.enquestes.domini.models;
-import java.util.Arrays;
+import java.util.List;
 
 public class RSeleccioMultiple extends RespostaAPregunta {
 
-    private int numOpcions;
-    private int[] opcionsEscollides;
-
-    public RSeleccioMultiple(Pregunta pregunta, RespostaAEnquesta respostaAEnquesta, int numOpcions, int[] opcionsEscollides) {
+    private List<Integer> opcionsEscollides;
+    // eliminat numero d'opcions, es defineix en pregunta
+    public RSeleccioMultiple(Pregunta pregunta, RespostaAEnquesta respostaAEnquesta, List<Integer> opcionsEscollides) {
         super(pregunta, respostaAEnquesta);
-        this.numOpcions = numOpcions;
-        this.opcionsEscollides = opcionsEscollides;
+        setOpcionsEscollides(opcionsEscollides);
     }
 
-    public int getNumOpcions() {
-        return numOpcions;
-    }
 
-    public void setNumOpcions(int numOpcions) {
-        this.numOpcions = numOpcions;
-    }
-
-    public int[] getOpcionsEscollides() {
+    public List<Integer> getOpcionsEscollides() {
         return opcionsEscollides;
     }
 
-    public void setOpcionsEscollides(int[] opcionsEscollides) {
+    public void setOpcionsEscollides(List<Integer> opcionsEscollides) {
+        PreguntaSeleccioMultiple p = (PreguntaSeleccioMultiple) getPregunta();
+        int numOpcions = p.getOpcions().size();
+        for (int opcio : opcionsEscollides) {
+            if (opcio < 0 || opcio >= numOpcions) {
+                throw new IllegalArgumentException("Opció fora de rang: " + opcio);
+            }
+        }
         this.opcionsEscollides = opcionsEscollides;
     }
 

@@ -11,19 +11,27 @@ public class PreguntaSeleccioValor extends Pregunta {
         this.valorMax = valorMax;
     }
 
+    public String getTipusPregunta() {
+        return "PreguntaSeleccioValor";
+    }
+
     public int getValorMin() {
+
         return valorMin;
     }
 
     public void setValorMin(int valorMin) {
+
         this.valorMin = valorMin;
     }
 
     public int getValorMax() {
+
         return valorMax;
     }
 
     public void setValorMax(int valorMax) {
+
         this.valorMax = valorMax;
     }
 

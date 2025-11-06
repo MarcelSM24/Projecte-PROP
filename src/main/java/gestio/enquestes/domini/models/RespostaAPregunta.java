@@ -1,9 +1,9 @@
 package gestio.enquestes.domini.models;
 
-public class RespostaAPregunta {
+public abstract class RespostaAPregunta {
 
     //Atributs bàsics
-    private Pregunta pregunta;
+    private Pregunta pregunta; //aclarir en el diagrama
     private RespostaAEnquesta respostaAEnquesta;
 
     // Constructor
@@ -16,19 +16,18 @@ public class RespostaAPregunta {
     public Pregunta getPregunta() {
         return pregunta;
     }
-
-    public void setPregunta(Pregunta pregunta) {
-        this.pregunta = pregunta;
-    }
-
     public RespostaAEnquesta getRespostaAEnquesta() {
         return respostaAEnquesta;
+    }
+    /*
+    public void setPregunta(Pregunta pregunta) {
+        this.pregunta = pregunta;
     }
 
     public void setRespostaAEnquesta(RespostaAEnquesta respostaAEnquesta) {
         this.respostaAEnquesta = respostaAEnquesta;
     }
-
+    */
 
 }
 

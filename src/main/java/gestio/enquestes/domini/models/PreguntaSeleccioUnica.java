@@ -4,13 +4,17 @@ import java.util.List;
 
 public class PreguntaSeleccioUnica extends Pregunta {
 
-    private int numOpcions;
     private List<String> opcions;
+    private int numOpcions;
 
     public PreguntaSeleccioUnica(String enunciatPregunta, Enquesta enquesta, List<String> opcions) {
         super(enunciatPregunta, enquesta);
         this.opcions = opcions;
-        this.numOpcions = opcions != null ? opcions.size() : 0;
+        this.numOpcions = opcions.size();
+    }
+
+    public String getTipusPregunta() {
+        return "PreguntaSeleccioUnica";
     }
 
     public int getNumOpcions() {
@@ -23,7 +27,7 @@ public class PreguntaSeleccioUnica extends Pregunta {
 
     public void setOpcions(List<String> opcions) {
         this.opcions = opcions;
-        this.numOpcions = opcions != null ? opcions.size() : 0;
+        this.numOpcions = opcions.size();
     }
 
 
