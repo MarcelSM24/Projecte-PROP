@@ -1,18 +1,19 @@
 package gestio.enquestes.domini.models;
 
-public class PreguntaSeleccioValor extends Pregunta {
+public class PreguntaNumerica extends Pregunta {
 
     private int valorMin;
     private int valorMax;
 
-    public PreguntaSeleccioValor(String enunciatPregunta, Enquesta enquesta, int valorMin, int valorMax) {
+    public PreguntaNumerica(String enunciatPregunta, Enquesta enquesta, int valorMin, int valorMax) {
         super(enunciatPregunta, enquesta);
         this.valorMin = valorMin;
         this.valorMax = valorMax;
     }
 
     public String getTipusPregunta() {
-        return "PreguntaSeleccioValor";
+
+        return "PreguntaNumerica";
     }
 
     public int getValorMin() {

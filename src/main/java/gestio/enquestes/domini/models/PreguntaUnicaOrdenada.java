@@ -2,19 +2,19 @@ package gestio.enquestes.domini.models;
 
 import java.util.List;
 
-public class PreguntaSeleccioUnica extends Pregunta {
+public class PreguntaUnicaOrdenada extends Pregunta {
 
-    private List<String> opcions;
     private int numOpcions;
+    private List<String> opcions;
 
-    public PreguntaSeleccioUnica(String enunciatPregunta, Enquesta enquesta, List<String> opcions) {
+    public PreguntaUnicaOrdenada(String enunciatPregunta, Enquesta enquesta, List<String> opcions) {
         super(enunciatPregunta, enquesta);
         this.opcions = opcions;
         this.numOpcions = opcions.size();
     }
 
     public String getTipusPregunta() {
-        return "PreguntaSeleccioUnica";
+        return "PreguntaUnicaOrdenada";
     }
 
     public int getNumOpcions() {

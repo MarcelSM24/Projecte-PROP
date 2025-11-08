@@ -1,11 +1,11 @@
 package gestio.enquestes.domini.models;
 import java.util.List;
 
-public class RSeleccioMultiple extends RespostaAPregunta {
+public class RespostaConjuntsNoOrdenada extends RespostaAPregunta {
 
     private List<Integer> opcionsEscollides;
     // eliminat numero d'opcions, es defineix en pregunta
-    public RSeleccioMultiple(Pregunta pregunta, RespostaAEnquesta respostaAEnquesta, List<Integer> opcionsEscollides) {
+    public RespostaConjuntsNoOrdenada(Pregunta pregunta, RespostaAEnquesta respostaAEnquesta, List<Integer> opcionsEscollides) {
         super(pregunta, respostaAEnquesta);
         setOpcionsEscollides(opcionsEscollides);
     }
@@ -16,7 +16,7 @@ public class RSeleccioMultiple extends RespostaAPregunta {
     }
 
     public void setOpcionsEscollides(List<Integer> opcionsEscollides) {
-        PreguntaSeleccioMultiple p = (PreguntaSeleccioMultiple) getPregunta();
+        PreguntaConjuntsNoOrdenada p = (PreguntaConjuntsNoOrdenada) getPregunta();
         int numOpcions = p.getOpcions().size();
         for (int opcio : opcionsEscollides) {
             if (opcio < 0 || opcio >= numOpcions) {

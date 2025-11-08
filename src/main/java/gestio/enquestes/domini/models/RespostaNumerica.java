@@ -1,13 +1,11 @@
 package gestio.enquestes.domini.models;
 
-import java.util.List;
-
-public class RSeleccioValor extends RespostaAPregunta {
+public class RespostaNumerica extends RespostaAPregunta {
     // eliminat valorMin, es defineix en pregunta
     // eliminat valorMax, es defineix en pregunta
     private int valorEscollit;
 
-    public RSeleccioValor(Pregunta pregunta, RespostaAEnquesta respostaAEnquesta, int valorEscollit) {
+    public RespostaNumerica(Pregunta pregunta, RespostaAEnquesta respostaAEnquesta, int valorEscollit) {
         super(pregunta, respostaAEnquesta);
         setValorEscollit(valorEscollit);
     }
@@ -18,7 +16,7 @@ public class RSeleccioValor extends RespostaAPregunta {
 
     public void setValorEscollit(int valorEscollit) {
 
-        PreguntaSeleccioValor p = (PreguntaSeleccioValor) getPregunta();
+        PreguntaNumerica p = (PreguntaNumerica) getPregunta();
         int valorMin = p.getValorMin();
         int valorMax = p.getValorMax();
 
