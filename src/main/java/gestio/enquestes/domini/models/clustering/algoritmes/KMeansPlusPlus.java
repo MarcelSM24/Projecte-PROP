@@ -2,7 +2,7 @@
 package gestio.enquestes.domini.models.clustering.algoritmes;
 
 import gestio.enquestes.domini.models.EnquestesResoltes;
-import gestio.enquestes.domini.models.PreguntaResolta;
+import gestio.enquestes.domini.models.RespostaAEnquesta;
 import gestio.enquestes.domini.models.clustering.*;
 import gestio.enquestes.domini.models.clustering.distancies.IDistancia;
 
@@ -73,8 +73,7 @@ public class KMeansPlusPlus implements IAlgorismeClustering {
         // Assignar cada individu al cluster més proper (una sola vegada)
         int numIndividus = enquestesResoltes.getNumIndividus();
         for (int i = 0; i < numIndividus; i++) {
-            double[] vector = getVectorIndividu(enquestesResoltes, i);
-            int clusterMesProper = trobarClusterMesProper(vector, clusters, funcioDistancia);
+            int clusterMesProper = trobarClusterMesProper(i, clusters, enquestesResoltes, funcioDistancia);
             clusters.get(clusterMesProper).afegirIndividu(i);
         }
 
@@ -87,12 +86,6 @@ public class KMeansPlusPlus implements IAlgorismeClustering {
     /**
      * Inicialització K-means++: escull centroides de forma intel·ligent
      * per maximitzar la distància inicial entre ells.
-     *
-     * Algoritme:
-     * 1. Escollir el primer centroide uniformement a l'atzar
-     * 2. Per cada punt x, calcular D(x) = distància al centroide més proper
-     * 3. Escollir el següent centroide amb probabilitat proporcional a D(x)²
-     * 4. Repetir fins tenir k centroides
      */
     private List<Centroide> inicialitzarKMeansPlusPlus(EnquestesResoltes enquestesResoltes,
                                                        int k,
@@ -117,7 +110,9 @@ public class KMeansPlusPlus implements IAlgorismeClustering {
                 for (Centroide centroide : centroides) {
                     double dist = funcioDistancia.calcularDistancia(
                             vector,
-                            centroide.getCoordenades()
+                            centroide.getCoordenades(),
+                            j,
+                            -1  // El centroide no té índex d'individu
                     );
                     if (dist < distanciaMinima) {
                         distanciaMinima = dist;
@@ -149,16 +144,22 @@ public class KMeansPlusPlus implements IAlgorismeClustering {
     }
 
     /**
-     * Troba el cluster més proper a un vector donat.
+     * Troba el cluster més proper a un individu.
      */
-    private int trobarClusterMesProper(double[] vector, List<Cluster> clusters, IDistancia funcioDistancia) {
+    private int trobarClusterMesProper(int indexIndividu,
+                                       List<Cluster> clusters,
+                                       EnquestesResoltes enquestesResoltes,
+                                       IDistancia funcioDistancia) {
         int clusterMesProper = 0;
         double distanciaMinima = Double.MAX_VALUE;
+        double[] vectorIndividu = getVectorIndividu(enquestesResoltes, indexIndividu);
 
         for (int i = 0; i < clusters.size(); i++) {
             double distancia = funcioDistancia.calcularDistancia(
-                    vector,
-                    clusters.get(i).getCentroide().getCoordenades()
+                    vectorIndividu,
+                    clusters.get(i).getCentroide().getCoordenades(),
+                    indexIndividu,
+                    -1  // El centroide no té índex d'individu
             );
 
             if (distancia < distanciaMinima) {
@@ -174,16 +175,37 @@ public class KMeansPlusPlus implements IAlgorismeClustering {
      * Mètode auxiliar per obtenir el vector d'un individu.
      */
     private double[] getVectorIndividu(EnquestesResoltes enquestesResoltes, int index) {
-        List<PreguntaResolta> preguntes = enquestesResoltes.getEnquestesResoltes()
-                .get(index)
-                .getPreguntesResoltes();
+        RespostaAEnquesta respostaEnquesta = enquestesResoltes.getEnquestesResoltes().get(index);
+        List<gestio.enquestes.domini.models.RespostaAPregunta> respostes = respostaEnquesta.getRespostesAPreguntes();
 
-        double[] vector = new double[preguntes.size()];
-        for (int j = 0; j < preguntes.size(); j++) {
-            vector[j] = preguntes.get(j).getValor();
+        double[] vector = new double[respostes.size()];
+        for (int j = 0; j < respostes.size(); j++) {
+            vector[j] = convertirRespostaADouble(respostes.get(j));
         }
 
         return vector;
+    }
+
+    /**
+     * Converteix una resposta a pregunta a un valor double.
+     */
+    private double convertirRespostaADouble(gestio.enquestes.domini.models.RespostaAPregunta resposta) {
+        if (resposta instanceof gestio.enquestes.domini.models.RSeleccioValor) {
+            return ((gestio.enquestes.domini.models.RSeleccioValor) resposta).getValorEscollit();
+        } else if (resposta instanceof gestio.enquestes.domini.models.RSeleccioUnica) {
+            return ((gestio.enquestes.domini.models.RSeleccioUnica) resposta).getOpcioEscollida();
+        } else if (resposta instanceof gestio.enquestes.domini.models.RSeleccioMultiple) {
+            List<Integer> opcions = ((gestio.enquestes.domini.models.RSeleccioMultiple) resposta).getOpcionsEscollides();
+            int bitmask = 0;
+            for (int opcio : opcions) {
+                bitmask |= (1 << opcio);
+            }
+            return bitmask;
+        } else if (resposta instanceof gestio.enquestes.domini.models.RRespostaLliure) {
+            String contingut = ((gestio.enquestes.domini.models.RRespostaLliure) resposta).getContingut();
+            return contingut != null ? contingut.hashCode() : 0;
+        }
+        return 0.0;
     }
 
     /**

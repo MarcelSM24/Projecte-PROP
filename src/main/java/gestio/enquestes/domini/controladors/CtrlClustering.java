@@ -37,10 +37,8 @@ public class CtrlClustering {
                                      String nomAlgoritme,
                                      TipusDistancia tipusDistanciaGlobal) {
 
-        // Pas 2+3: Crear la funció de distància heterogènia
         IDistancia funcioDistancia = new DistanciaHeterogenia(tipusDistanciaGlobal, enquestesResoltes);
 
-        // Pas 4: Executar l'algoritme de clustering
         IAlgorismeClustering algoritme = algoritmes.get(nomAlgoritme);
         if (algoritme == null) {
             throw new IllegalArgumentException("Algoritme desconegut: " + nomAlgoritme);
