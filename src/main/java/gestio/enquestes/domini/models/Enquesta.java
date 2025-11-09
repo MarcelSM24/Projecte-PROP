@@ -16,8 +16,8 @@ public class Enquesta {
     private String categoria;
     private String creador;
     private TipusEstat estat;
-    private final List<Pregunta> preguntes;
-    private final List<Resposta> respostes;
+    private List<Pregunta> preguntes;
+    private List<RespostaAEnquesta> respostesAEnquesta;
     private final Date dataCreacio;
     private Date dataModificacio;
 
@@ -29,7 +29,7 @@ public class Enquesta {
         this.creador = creador != null ? creador.trim() : null;
         this.estat = TipusEstat.ACTIVA;
         this.preguntes = new ArrayList<>();
-        this.respostes = new ArrayList<>();
+        this.respostesAEnquesta = new ArrayList<>();
         this.dataCreacio = new Date();
         this.dataModificacio = new Date();
     }
@@ -42,7 +42,7 @@ public class Enquesta {
     public String getCreador() { return creador; }
     public TipusEstat getEstat() { return estat; }
     public List<Pregunta> getPreguntes() { return Collections.unmodifiableList(preguntes); }
-    public List<Resposta> getRespostes() { return Collections.unmodifiableList(respostes); }
+    public List<RespostaAEnquesta> getRespostes() { return Collections.unmodifiableList(respostesAEnquesta); }
 
     // --- Validació bàsica (per CREAR / DESAR) ---
     public void validarPerDesar() throws ValidationException {
@@ -75,7 +75,7 @@ public class Enquesta {
 
     // --- Operacions sobre metadades ---
     public void actualitzarMetadades(String nouTitol, String novaDescripcio, String novaCategoria) throws NotEditableException {
-        boolean teRespostes = !respostes.isEmpty();
+        boolean teRespostes = !respostesAEnquesta.isEmpty();
         if (teRespostes) {
             if (nouTitol != null && !nouTitol.trim().equalsIgnoreCase(this.titol)) {
                 throw new NotEditableException("No es pot canviar el títol: l'enquesta ja té respostes.");
@@ -93,18 +93,18 @@ public class Enquesta {
     }
 
     // --- Respostes ---
-    public void afegirResposta(Resposta r) {
+    public void afegirResposta(RespostaAEnquesta r) {
         Objects.requireNonNull(r, "resposta no pot ser null");
         if (r.getNumValors() != preguntes.size()) {
             throw new IllegalArgumentException("La resposta no té el mateix nombre de valors que preguntes (" + preguntes.size() + ").");
         }
-        respostes.add(r);
+        respostesAEnquesta.add(r);
         this.dataModificacio = new Date();
     }
 
-    public int getNumRespostes() { return respostes.size(); }
+    public int getNumRespostes() { return respostesAEnquesta.size(); }
 
-    public boolean esEditable() { return respostes.isEmpty(); }
+    public boolean esEditable() { return respostesAEnquesta.isEmpty(); }
 
     public void desactivar() {
         this.estat = TipusEstat.INACTIVA;
@@ -112,7 +112,7 @@ public class Enquesta {
     }
 
     public void validarEsborratPossible() throws NotDeletableException {
-        if (!respostes.isEmpty()) {
+        if (!respostesAEnquesta.isEmpty()) {
             throw new NotDeletableException("L'enquesta té respostes associades i no es pot eliminar.");
         }
     }
@@ -126,7 +126,7 @@ public class Enquesta {
                 ", creador='" + creador + '\'' +
                 ", estat=" + estat +
                 ", preguntes=" + preguntes.size() +
-                ", respostes=" + respostes.size() +
+                ", respostes=" + respostesAEnquesta.size() +
                 '}';
     }
 }

@@ -7,14 +7,12 @@ import java.util.List;
 
 public class RespostaAEnquesta {
 
-    private final Contestador contestador;
-    private final Enquesta enquesta;
-    private final List<RespostaAPregunta> respostes;
-    private final LocalDateTime dataResposta;
+    private String contestador;
+    private List<RespostaAPregunta> respostes;
+    private LocalDateTime dataResposta;
 
-    public RespostaAEnquesta(Contestador contestador, Enquesta enquesta, List<RespostaAPregunta> respostes) {
+    public RespostaAEnquesta(String contestador, Enquesta enquesta, List<RespostaAPregunta> respostes) {
         if (contestador == null) throw new IllegalArgumentException("Contestador no pot ser null");
-        if (enquesta == null) throw new IllegalArgumentException("Enquesta no pot ser null");
         if (respostes == null) throw new IllegalArgumentException("Llista de respostes no pot ser null");
         if (respostes.size() != enquesta.getPreguntes().size()) {
             throw new IllegalArgumentException(
@@ -23,17 +21,15 @@ public class RespostaAEnquesta {
         }
 
         this.contestador = contestador;
-        this.enquesta = enquesta;
         this.respostes = new ArrayList<>(respostes);
         this.dataResposta = LocalDateTime.now();
     }
 
-    public Contestador getContestador() {
-        return contestador;
-    }
 
-    public Enquesta getEnquesta() {
-        return enquesta;
+    public int getNumValors() {return respostes.size(); }
+
+    public String getContestador() {
+        return contestador;
     }
 
     public List<RespostaAPregunta> getRespostes() {
@@ -47,8 +43,7 @@ public class RespostaAEnquesta {
     @Override
     public String toString() {
         return "RespostaAEnquesta{" +
-                "contestador=" + contestador.getNomUsuari() +
-                ", enquesta=" + enquesta.getCodiEnquesta() +
+                "contestador=" + getContestador() +
                 ", respostes=" + respostes.size() +
                 ", dataResposta=" + dataResposta +
                 '}';
