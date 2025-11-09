@@ -1,33 +1,16 @@
 package gestio.enquestes.domini.models;
 
+import java.util.List;
+
+
 public abstract class RespostaAPregunta {
 
-    //Atributs bàsics
-    private Pregunta pregunta; //aclarir en el diagrama
-    private RespostaAEnquesta respostaAEnquesta;
 
-    // Constructor
-    public RespostaAPregunta(Pregunta pregunta, RespostaAEnquesta respostaAEnquesta) {
-        this.pregunta = pregunta;
-        this.respostaAEnquesta = respostaAEnquesta;
+    public RespostaAPregunta() {
     }
 
-    // Getters i setters
-    public Pregunta getPregunta() {
-        return pregunta;
-    }
-    public RespostaAEnquesta getRespostaAEnquesta() {
-        return respostaAEnquesta;
-    }
-    /*
-    public void setPregunta(Pregunta pregunta) {
-        this.pregunta = pregunta;
-    }
+    // Mètode abstracte per identificar el tipus de resposta
+    public abstract String getTipusResposta();
 
-    public void setRespostaAEnquesta(RespostaAEnquesta respostaAEnquesta) {
-        this.respostaAEnquesta = respostaAEnquesta;
-    }
-    */
-
+    public abstract Object getValorDeResposta();
 }
-

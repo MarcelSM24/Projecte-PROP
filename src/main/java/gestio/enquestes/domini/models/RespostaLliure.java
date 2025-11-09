@@ -4,8 +4,11 @@ public class RespostaLliure extends RespostaAPregunta {
 
     private String contingut;
 
-    public RespostaLliure(Pregunta pregunta, RespostaAEnquesta respostaAEnquesta, String contingut) {
-        super(pregunta, respostaAEnquesta);
+    public RespostaLliure(String contingut) {
+        this.contingut = contingut;
+    }
+
+    public void setContingut(String contingut) {
         this.contingut = contingut;
     }
 
@@ -13,9 +16,13 @@ public class RespostaLliure extends RespostaAPregunta {
         return contingut;
     }
 
-    public void setContingut(String contingut) {
-        this.contingut = contingut;
+    @Override
+    public String getTipusResposta() {
+        return "LLIURE";
     }
 
+    @Override
+    public Object getValorDeResposta() {
+        return contingut;
+    }
 }
-

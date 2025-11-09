@@ -3,20 +3,26 @@ package gestio.enquestes.domini.models;
 public class RespostaUnicaNoOrdenada extends RespostaAPregunta {
 
     private int opcioEscollida;
-    // eliminat numero d'opcions, es defineix en pregunta
-    public RespostaUnicaNoOrdenada(Pregunta pregunta, RespostaAEnquesta respostaAEnquesta, int opcioEscollida) {
-        super(pregunta, respostaAEnquesta);
+
+    public RespostaUnicaNoOrdenada(int opcioEscollida) {
+        this.opcioEscollida = opcioEscollida;
+    }
+
+    public void setOpcioEscollida(int opcioEscollida) {
         this.opcioEscollida = opcioEscollida;
     }
 
     public int getOpcioEscollida() {
-
         return opcioEscollida;
     }
 
-    public void setOpcioEscollida(int opcioEscollida) {
-
-        this.opcioEscollida = opcioEscollida;
+    @Override
+    public String getTipusResposta() {
+        return "UNICA_NO_ORDENADA";
     }
 
+    @Override
+    public Object getValorDeResposta() {
+        return opcioEscollida;
+    }
 }
