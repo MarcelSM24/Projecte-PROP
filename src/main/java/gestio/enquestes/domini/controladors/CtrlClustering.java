@@ -1,5 +1,6 @@
 package gestio.enquestes.domini.controladors;
 
+import gestio.enquestes.domini.models.Enquesta;
 import gestio.enquestes.domini.models.RespostaAEnquesta;
 import gestio.enquestes.domini.models.clustering.Clustering;
 import gestio.enquestes.domini.models.clustering.algoritmes.*;
@@ -33,19 +34,19 @@ public class CtrlClustering {
     /**
      * Executa clustering sobre enquestes resoltes.
      */
-    public String executarClustering(RespostaAEnquesta respostaAEnquesta,
+    public String executarClustering(Enquesta enquesta,
                                      int k,
                                      String nomAlgoritme,
                                      TipusDistancia tipusDistanciaGlobal) {
 
-        IDistancia funcioDistancia = new DistanciaHeterogenia(tipusDistanciaGlobal, respostaAEnquesta);
+        IDistancia funcioDistancia = new DistanciaHeterogenia(tipusDistanciaGlobal, enquesta.getRespostes());
 
         IAlgorismeClustering algoritme = algoritmes.get(nomAlgoritme);
         if (algoritme == null) {
             throw new IllegalArgumentException("Algoritme desconegut: " + nomAlgoritme);
         }
 
-        Clustering clustering = algoritme.executar(respostaAEnquesta, k, funcioDistancia);
+        Clustering clustering = algoritme.executar(enquesta, k, funcioDistancia);
 
         // Avaluar automàticament si està activat i k >= 2
         if (avaluarAutomaticament && k >= 2) {
@@ -64,10 +65,10 @@ public class CtrlClustering {
         return id; 
     }
 
-    public String executarClustering(RespostaAEnquesta RespostaAEnquesta,
+    public String executarClustering(Enquesta enquesta,
                                      int k,
                                      String nomAlgoritme) {
-        return executarClustering(RespostaAEnquesta, k, nomAlgoritme, TipusDistancia.MANHATTAN);
+        return executarClustering(enquesta, k, nomAlgoritme, TipusDistancia.MANHATTAN);
     }
 
     /**

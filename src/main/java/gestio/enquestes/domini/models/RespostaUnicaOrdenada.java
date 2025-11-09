@@ -4,8 +4,12 @@ public class RespostaUnicaOrdenada extends RespostaAPregunta {
 
     private int opcioEscollida;
 
-    public RespostaUnicaOrdenada(int opcioEscollida) {
+    private int numOpcions;
+
+    public RespostaUnicaOrdenada(int opcioEscollida, int numOpcions) {
+
         this.opcioEscollida = opcioEscollida;
+        this.numOpcions = numOpcions;
     }
 
     public void setOpcioEscollida(int opcioEscollida) {
@@ -14,6 +18,14 @@ public class RespostaUnicaOrdenada extends RespostaAPregunta {
 
     public int getOpcioEscollida() {
         return opcioEscollida;
+    }
+
+    public int getNumOpcions() {
+        return numOpcions;
+    }
+
+    public void setNumOpcions(int numOpcions) {
+        this.numOpcions = numOpcions;
     }
 
     @Override
