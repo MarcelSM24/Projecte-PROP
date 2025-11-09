@@ -13,27 +13,27 @@ import java.util.Set;
 public class DistanciaHeterogenia implements IDistancia {
 
     private TipusDistancia tipusAgregacio;
-    private EnquestesResoltes enquestesResoltes;
+    private RespostaAEnquesta RespostaAEnquesta;
     private List<Pregunta> preguntes;
 
     /**
      * Constructor que inicialitza la distància heterogènia.
      *
      * @param tipusAgregacio Tipus d'agregació (Manhattan o Euclidiana)
-     * @param enquestesResoltes Enquestes resoltes
+     * @param RespostaAEnquesta Enquestes resoltes
      */
-    public DistanciaHeterogenia(TipusDistancia tipusAgregacio, EnquestesResoltes enquestesResoltes) {
+    public DistanciaHeterogenia(TipusDistancia tipusAgregacio, RespostaAEnquesta RespostaAEnquesta) {
         if (tipusAgregacio == null) {
             throw new IllegalArgumentException("El tipus d'agregació no pot ser null");
         }
-        if (enquestesResoltes == null || enquestesResoltes.getNumIndividus() == 0) {
+        if (RespostaAEnquesta == null || RespostaAEnquesta.getNumIndividus() == 0) {
             throw new IllegalArgumentException("Les enquestes resoltes no poden ser null o buides");
         }
 
         this.tipusAgregacio = tipusAgregacio;
-        this.enquestesResoltes = enquestesResoltes;
+        this.RespostaAEnquesta = RespostaAEnquesta;
         // Obtenir l'estructura de preguntes de la primera enquesta
-        this.preguntes = enquestesResoltes.getEnquestesResoltes().get(0)
+        this.preguntes = RespostaAEnquesta.getRespostaAEnquesta().get(0)
                 .getEnquesta().getPreguntes();
     }
 
@@ -58,9 +58,9 @@ public class DistanciaHeterogenia implements IDistancia {
         }
 
         // Obtenir les respostes originals per poder accedir als valors reals
-        List<RespostaAPregunta> respostes1 = enquestesResoltes.getEnquestesResoltes()
+        List<RespostaAPregunta> respostes1 = RespostaAEnquesta.getRespostaAEnquesta()
                 .get(indexIndividu1).getRespostesAPreguntes();
-        List<RespostaAPregunta> respostes2 = enquestesResoltes.getEnquestesResoltes()
+        List<RespostaAPregunta> respostes2 = RespostaAEnquesta.getRespostaAEnquesta()
                 .get(indexIndividu2).getRespostesAPreguntes();
 
         // Calcular distàncies locals per cada pregunta

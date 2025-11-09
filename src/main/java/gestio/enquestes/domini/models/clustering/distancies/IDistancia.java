@@ -9,8 +9,8 @@ public interface IDistancia {
      *
      * @param vector1 Primer vector
      * @param vector2 Segon vector
-     * @param indexIndividu1 Índex del primer individu a enquestesResoltes
-     * @param indexIndividu2 Índex del segon individu a enquestesResoltes
+     * @param indexIndividu1 Índex del primer individu a RespostaAEnquesta
+     * @param indexIndividu2 Índex del segon individu a RespostaAEnquesta
      * @return Distància normalitzada [0,1]
      */
     double calcularDistancia(double[] vector1, double[] vector2,

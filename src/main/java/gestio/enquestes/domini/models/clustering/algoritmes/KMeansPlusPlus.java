@@ -1,7 +1,7 @@
 
 package gestio.enquestes.domini.models.clustering.algoritmes;
 
-import gestio.enquestes.domini.models.EnquestesResoltes;
+import gestio.enquestes.domini.models.RespostaAEnquesta;
 import gestio.enquestes.domini.models.RespostaAEnquesta;
 import gestio.enquestes.domini.models.clustering.*;
 import gestio.enquestes.domini.models.clustering.distancies.IDistancia;
@@ -39,30 +39,30 @@ public class KMeansPlusPlus implements IAlgorismeClustering {
     }
 
     @Override
-    public Clustering executar(EnquestesResoltes enquestesResoltes, int k, IDistancia funcioDistancia) {
-        validarParametres(enquestesResoltes, k, funcioDistancia);
+    public Clustering executar(RespostaAEnquesta RespostaAEnquesta, int k, IDistancia funcioDistancia) {
+        validarParametres(RespostaAEnquesta, k, funcioDistancia);
 
         if (executarKMeansComplet) {
             // Utilitzar K-means amb inicialització K-means++
             KMeans kmeans = new KMeans(KMeans.InicialitzacioKMeans.KMEANS_PLUS_PLUS);
-            return kmeans.executar(enquestesResoltes, k, funcioDistancia);
+            return kmeans.executar(RespostaAEnquesta, k, funcioDistancia);
         } else {
             // Només inicialització K-means++ i una assignació
-            return executarKMeansPlusPlusSuboptim(enquestesResoltes, k, funcioDistancia);
+            return executarKMeansPlusPlusSuboptim(RespostaAEnquesta, k, funcioDistancia);
         }
     }
 
     /**
      * Executa K-means++ com a algoritme "subòptim" (només inicialització + assignació final).
      */
-    private Clustering executarKMeansPlusPlusSuboptim(EnquestesResoltes enquestesResoltes,
+    private Clustering executarKMeansPlusPlusSuboptim(RespostaAEnquesta RespostaAEnquesta,
                                                       int k,
                                                       IDistancia funcioDistancia) {
         // Crear l'objecte Clustering
-        Clustering clustering = new Clustering(k, enquestesResoltes, funcioDistancia);
+        Clustering clustering = new Clustering(k, RespostaAEnquesta, funcioDistancia);
 
         // Inicialitzar centroides amb K-means++
-        List<Centroide> centroides = inicialitzarKMeansPlusPlus(enquestesResoltes, k, funcioDistancia);
+        List<Centroide> centroides = inicialitzarKMeansPlusPlus(RespostaAEnquesta, k, funcioDistancia);
 
         // Crear clusters
         List<Cluster> clusters = new ArrayList<>();
@@ -71,9 +71,9 @@ public class KMeansPlusPlus implements IAlgorismeClustering {
         }
 
         // Assignar cada individu al cluster més proper (una sola vegada)
-        int numIndividus = enquestesResoltes.getNumIndividus();
+        int numIndividus = RespostaAEnquesta.getNumIndividus();
         for (int i = 0; i < numIndividus; i++) {
-            int clusterMesProper = trobarClusterMesProper(i, clusters, enquestesResoltes, funcioDistancia);
+            int clusterMesProper = trobarClusterMesProper(i, clusters, RespostaAEnquesta, funcioDistancia);
             clusters.get(clusterMesProper).afegirIndividu(i);
         }
 
@@ -87,15 +87,15 @@ public class KMeansPlusPlus implements IAlgorismeClustering {
      * Inicialització K-means++: escull centroides de forma intel·ligent
      * per maximitzar la distància inicial entre ells.
      */
-    private List<Centroide> inicialitzarKMeansPlusPlus(EnquestesResoltes enquestesResoltes,
+    private List<Centroide> inicialitzarKMeansPlusPlus(RespostaAEnquesta RespostaAEnquesta,
                                                        int k,
                                                        IDistancia funcioDistancia) {
         List<Centroide> centroides = new ArrayList<>();
-        int numIndividus = enquestesResoltes.getNumIndividus();
+        int numIndividus = RespostaAEnquesta.getNumIndividus();
 
         // Pas 1: Escollir el primer centroide uniformement a l'atzar
         int primerIndex = random.nextInt(numIndividus);
-        centroides.add(new Centroide(getVectorIndividu(enquestesResoltes, primerIndex)));
+        centroides.add(new Centroide(getVectorIndividu(RespostaAEnquesta, primerIndex)));
 
         // Pas 2-4: Escollir la resta de centroides
         for (int i = 1; i < k; i++) {
@@ -104,7 +104,7 @@ public class KMeansPlusPlus implements IAlgorismeClustering {
 
             // Per cada punt, calcular la distància mínima als centroides existents
             for (int j = 0; j < numIndividus; j++) {
-                double[] vector = getVectorIndividu(enquestesResoltes, j);
+                double[] vector = getVectorIndividu(RespostaAEnquesta, j);
                 double distanciaMinima = Double.MAX_VALUE;
 
                 for (Centroide centroide : centroides) {
@@ -137,7 +137,7 @@ public class KMeansPlusPlus implements IAlgorismeClustering {
                 }
             }
 
-            centroides.add(new Centroide(getVectorIndividu(enquestesResoltes, indexEscollit)));
+            centroides.add(new Centroide(getVectorIndividu(RespostaAEnquesta, indexEscollit)));
         }
 
         return centroides;
@@ -148,11 +148,11 @@ public class KMeansPlusPlus implements IAlgorismeClustering {
      */
     private int trobarClusterMesProper(int indexIndividu,
                                        List<Cluster> clusters,
-                                       EnquestesResoltes enquestesResoltes,
+                                       RespostaAEnquesta RespostaAEnquesta,
                                        IDistancia funcioDistancia) {
         int clusterMesProper = 0;
         double distanciaMinima = Double.MAX_VALUE;
-        double[] vectorIndividu = getVectorIndividu(enquestesResoltes, indexIndividu);
+        double[] vectorIndividu = getVectorIndividu(RespostaAEnquesta, indexIndividu);
 
         for (int i = 0; i < clusters.size(); i++) {
             double distancia = funcioDistancia.calcularDistancia(
@@ -174,8 +174,8 @@ public class KMeansPlusPlus implements IAlgorismeClustering {
     /**
      * Mètode auxiliar per obtenir el vector d'un individu.
      */
-    private double[] getVectorIndividu(EnquestesResoltes enquestesResoltes, int index) {
-        RespostaAEnquesta respostaEnquesta = enquestesResoltes.getEnquestesResoltes().get(index);
+    private double[] getVectorIndividu(RespostaAEnquesta RespostaAEnquesta, int index) {
+        RespostaAEnquesta respostaEnquesta = RespostaAEnquesta.getRespostaAEnquesta().get(index);
         List<gestio.enquestes.domini.models.RespostaAPregunta> respostes = respostaEnquesta.getRespostesAPreguntes();
 
         double[] vector = new double[respostes.size()];
@@ -211,11 +211,11 @@ public class KMeansPlusPlus implements IAlgorismeClustering {
     /**
      * Valida els paràmetres d'entrada de l'algoritme.
      */
-    private void validarParametres(EnquestesResoltes enquestesResoltes, int k, IDistancia funcioDistancia) {
-        if (enquestesResoltes == null) {
+    private void validarParametres(RespostaAEnquesta RespostaAEnquesta, int k, IDistancia funcioDistancia) {
+        if (RespostaAEnquesta == null) {
             throw new IllegalArgumentException("Les dades no poden ser null");
         }
-        int numIndividus = enquestesResoltes.getNumIndividus();
+        int numIndividus = RespostaAEnquesta.getNumIndividus();
         if (numIndividus == 0) {
             throw new IllegalArgumentException("Les dades no poden estar buides");
         }

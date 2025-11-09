@@ -1,6 +1,6 @@
 package gestio.enquestes.domini.models.clustering;
 
-import gestio.enquestes.domini.models.EnquestesResoltes;
+import gestio.enquestes.domini.models.RespostaAEnquesta;
 import gestio.enquestes.domini.models.clustering.distancies.IDistancia;
 import gestio.enquestes.domini.models.clustering.distancies.TipusDistancia;
 
@@ -20,7 +20,7 @@ import java.util.List;
 public class Clustering {
 
     private List<Cluster> clusters;
-    private EnquestesResoltes dadesOriginals;
+    private RespostaAEnquesta dadesOriginals;
     private IDistancia funcioDistancia;
     private int k; // Nombre de clusters
     private Double coeficientSilhouette;
@@ -33,7 +33,7 @@ public class Clustering {
      * @param funcioDistancia Funció de distància a utilitzar
      * @throws IllegalArgumentException si els paràmetres no són vàlids
      */
-    public Clustering(int k, EnquestesResoltes dadesOriginals, IDistancia funcioDistancia) {
+    public Clustering(int k, RespostaAEnquesta dadesOriginals, IDistancia funcioDistancia) {
         if (k <= 0) {
             throw new IllegalArgumentException("El nombre de clusters (k) ha de ser positiu");
         }
@@ -93,7 +93,7 @@ public class Clustering {
      *
      * @return Enquestes resoltes
      */
-    public EnquestesResoltes getDadesOriginals() {
+    public RespostaAEnquesta getDadesOriginals() {
         return dadesOriginals;
     }
 
@@ -113,11 +113,11 @@ public class Clustering {
         }
 
         // Construir vector a partir de l'enquesta resolta
-        int numPreguntes = dadesOriginals.getEnquestesResoltes().get(index).getPreguntesResoltes().size();
+        int numPreguntes = dadesOriginals.getRespostaAEnquesta().get(index).getPreguntesResoltes().size();
         double[] vector = new double[numPreguntes];
 
         for (int j = 0; j < numPreguntes; j++) {
-            vector[j] = dadesOriginals.getEnquestesResoltes()
+            vector[j] = dadesOriginals.getRespostaAEnquesta()
                     .get(index)
                     .getPreguntesResoltes()
                     .get(j)

@@ -1,6 +1,6 @@
 package gestio.enquestes.domini.controladors;
 
-import gestio.enquestes.domini.models.EnquestesResoltes;
+import gestio.enquestes.domini.models.RespostaAEnquesta;
 import gestio.enquestes.domini.models.clustering.Clustering;
 import gestio.enquestes.domini.models.clustering.algoritmes.*;
 import gestio.enquestes.domini.models.clustering.distancies.*;
@@ -33,19 +33,19 @@ public class CtrlClustering {
     /**
      * Executa clustering sobre enquestes resoltes.
      */
-    public String executarClustering(EnquestesResoltes enquestesResoltes,
+    public String executarClustering(RespostaAEnquesta respostaAEnquesta,
                                      int k,
                                      String nomAlgoritme,
                                      TipusDistancia tipusDistanciaGlobal) {
 
-        IDistancia funcioDistancia = new DistanciaHeterogenia(tipusDistanciaGlobal, enquestesResoltes);
+        IDistancia funcioDistancia = new DistanciaHeterogenia(tipusDistanciaGlobal, respostaAEnquesta);
 
         IAlgorismeClustering algoritme = algoritmes.get(nomAlgoritme);
         if (algoritme == null) {
             throw new IllegalArgumentException("Algoritme desconegut: " + nomAlgoritme);
         }
 
-        Clustering clustering = algoritme.executar(enquestesResoltes, k, funcioDistancia);
+        Clustering clustering = algoritme.executar(respostaAEnquesta, k, funcioDistancia);
 
         // Avaluar automàticament si està activat i k >= 2
         if (avaluarAutomaticament && k >= 2) {
@@ -61,13 +61,13 @@ public class CtrlClustering {
         String id = generarIdClustering(nomAlgoritme, k);
         clusterings.put(id, clustering);
 
-        return id;
+        return id; 
     }
 
-    public String executarClustering(EnquestesResoltes enquestesResoltes,
+    public String executarClustering(RespostaAEnquesta RespostaAEnquesta,
                                      int k,
                                      String nomAlgoritme) {
-        return executarClustering(enquestesResoltes, k, nomAlgoritme, TipusDistancia.MANHATTAN);
+        return executarClustering(RespostaAEnquesta, k, nomAlgoritme, TipusDistancia.MANHATTAN);
     }
 
     /**
