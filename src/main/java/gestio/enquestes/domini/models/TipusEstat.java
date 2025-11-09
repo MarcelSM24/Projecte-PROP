@@ -1,4 +1,4 @@
-package org.example;
+package gestio.enquestes.domini.models;
 
 
 public enum TipusEstat {

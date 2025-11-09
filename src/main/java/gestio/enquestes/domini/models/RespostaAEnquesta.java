@@ -1,7 +1,9 @@
-package org.example;
+package gestio.enquestes.domini.models;
 
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class RespostaAEnquesta {
 
