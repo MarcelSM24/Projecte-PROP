@@ -45,6 +45,11 @@ public class DistanciaHeterogenia implements IDistancia {
     }
 
     private double calcularDistanciaLocal(RespostaAPregunta resposta1, RespostaAPregunta resposta2) {
+        // Tractament homogeni de valors en blanc: si alguna de les dues respostes és nul·la,
+        // ignorem aquest component a l'agregació (es marca amb -1.0).
+        if (resposta1 == null || resposta2 == null) {
+            return -1.0;
+        }
         if (resposta1 instanceof RespostaNumerica && resposta2 instanceof RespostaNumerica) {
             return calcularDistanciaQuantitativa((RespostaNumerica) resposta1, (RespostaNumerica) resposta2);
         } else if (resposta1 instanceof RespostaUnicaOrdenada && resposta2 instanceof RespostaUnicaOrdenada) {
@@ -88,12 +93,9 @@ public class DistanciaHeterogenia implements IDistancia {
 
     private double calcularDistanciaQualitativaNoOrdenada(RespostaUnicaNoOrdenada resposta1, RespostaUnicaNoOrdenada resposta2) {
 
-        if (resposta1 == null && resposta2 == null) {
-            return 0.0;
-        }
-        if (resposta1 == null || resposta2 == null) {
-            return 1.0;
-        }
+        // Missing: ignorar component
+        if (resposta1 == null && resposta2 == null) return -1.0;
+        if (resposta1 == null || resposta2 == null) return -1.0;
         if (resposta1.getOpcioEscollida() == resposta2.getOpcioEscollida()) {
             return 0.0;
         }
@@ -109,10 +111,12 @@ public class DistanciaHeterogenia implements IDistancia {
         boolean empty2 = opcions2 == null || opcions2.isEmpty();
 
         if (empty1 && empty2) {
-            return 0.0;
+            // Missing en ambdós: ignorar component
+            return -1.0;
         }
         if (empty1 || empty2) {
-            return 1.0;
+            // Missing en un dels dos: ignorar component
+            return -1.0;
         }
 
         Set<Integer> set1 = new HashSet<>(opcions1);
@@ -125,7 +129,8 @@ public class DistanciaHeterogenia implements IDistancia {
         union.addAll(set2);
 
         if (union.isEmpty()) {
-            return 0.0;
+            // Sense informació efectiva
+            return -1.0;
         }
 
         double jaccard = intersection.size() / (double) union.size();
@@ -137,9 +142,10 @@ public class DistanciaHeterogenia implements IDistancia {
         String s1 = resposta1.getContingut();
         String s2 = resposta2.getContingut();
 
-        if ((s1 == null || s1.isEmpty()) && (s2 == null || s2.isEmpty())) {
-            return 0.0;
-        }
+        // Missing: si algun és nul o buit, ignorem component
+        if (s1 == null || s2 == null) return -1.0;
+        if (s1.isEmpty() && s2.isEmpty()) return -1.0;
+        if (s1.isEmpty() || s2.isEmpty()) return -1.0;
 
         int levenshtein = calcularLevenshtein(s1, s2);
         int maxLength = Math.max(s1.length(), s2.length());
@@ -169,18 +175,27 @@ public class DistanciaHeterogenia implements IDistancia {
     }
 
     private double agregarDistancies(double[] distanciesLocals) {
+        int comptadorValids = 0;
         if (tipusAgregacio == TipusDistancia.MANHATTAN) {
             double suma = 0.0;
             for (double d : distanciesLocals) {
-                suma += d;
+                if (d >= 0.0) {
+                    suma += d;
+                    comptadorValids++;
+                }
             }
-            return suma / distanciesLocals.length;
+            if (comptadorValids == 0) return 0.0;
+            return suma / comptadorValids;
         } else if (tipusAgregacio == TipusDistancia.EUCLIDIANA) {
             double sumQuadrats = 0.0;
             for (double d : distanciesLocals) {
-                sumQuadrats += d * d;
+                if (d >= 0.0) {
+                    sumQuadrats += d * d;
+                    comptadorValids++;
+                }
             }
-            return Math.sqrt(sumQuadrats / distanciesLocals.length);
+            if (comptadorValids == 0) return 0.0;
+            return Math.sqrt(sumQuadrats / comptadorValids);
         } else {
             throw new IllegalStateException("Tipus d'agregació desconegut: " + tipusAgregacio);
         }

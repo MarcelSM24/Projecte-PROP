@@ -1,7 +1,6 @@
 package gestio.enquestes.domini.models.clustering.algoritmes;
 
-import gestio.enquestes.domini.models.RespostaAEnquesta;
-import gestio.enquestes.domini.models.RespostaAEnquesta;
+import gestio.enquestes.domini.models.Enquesta;
 import gestio.enquestes.domini.models.clustering.Centroide;
 import gestio.enquestes.domini.models.clustering.Cluster;
 import gestio.enquestes.domini.models.clustering.Clustering;
@@ -14,11 +13,9 @@ import java.util.Random;
 /**
  * Implementació de l'algoritme K-means per clustering.
  *
- * L'algoritme segueix aquests passos:
- * 1. Inicialització dels centroides (random o amb K-means++)
- * 2. Assignació de cada individu al cluster més proper
- * 3. Recàlcul dels centroides com la mitjana dels punts del cluster
- * 4. Repetició dels passos 2-3 fins a convergència o màxim d'iteracions
+ * En aquesta implementació utilitzem una variant basada en medoids (K-medoids),
+ * de manera que l'algoritme és totalment agnòstic del tipus de dades i només
+ * requereix una funció de distància.
  */
 public class KMeans implements IAlgorismeClustering {
 
@@ -64,21 +61,25 @@ public class KMeans implements IAlgorismeClustering {
     }
 
     @Override
-    public Clustering executar(RespostaAEnquesta RespostaAEnquesta, int k, IDistancia funcioDistancia) {
-        validarParametres(RespostaAEnquesta, k, funcioDistancia);
+    public Clustering executar(Enquesta enquesta, int k, IDistancia funcioDistancia) {
+        validarParametres(enquesta, k, funcioDistancia);
 
         // Crear l'objecte Clustering
-        Clustering clustering = new Clustering(k, RespostaAEnquesta, funcioDistancia);
+        Clustering clustering = new Clustering(k, enquesta, funcioDistancia);
 
-        int numIndividus = RespostaAEnquesta.getNumIndividus();
+        int numIndividus = enquesta.getNumRespostes();
 
-        // Inicialitzar centroides
-        List<Centroide> centroides = inicialitzarCentroides(RespostaAEnquesta, k, funcioDistancia);
+        // Inicialitzar medoids (índexs d'individus)
+        List<Integer> medoids = inicialitzarMedoids(enquesta, k, funcioDistancia);
 
         // Crear clusters inicials
         List<Cluster> clusters = new ArrayList<>();
         for (int i = 0; i < k; i++) {
-            clusters.add(new Cluster(i, centroides.get(i)));
+            // Definim un centroide "place-holder" (vector buit amb dimensió correcta) per compatibilitat
+            double[] placeholder = clustering.getVectorIndividu(medoids.get(i));
+            Cluster c = new Cluster(i, new Centroide(placeholder));
+            c.setRepresentantIndex(medoids.get(i));
+            clusters.add(c);
         }
 
         // Iteració principal de K-means
@@ -91,23 +92,25 @@ public class KMeans implements IAlgorismeClustering {
                 cluster.buidar();
             }
 
-            // Pas 2: Assignar cada individu al cluster més proper
+            // Pas 2: Assignar cada individu al cluster del medoid més proper
             for (int i = 0; i < numIndividus; i++) {
-                int clusterMesProper = trobarClusterMesProper(i, clusters, RespostaAEnquesta, funcioDistancia);
+                int clusterMesProper = trobarClusterMesProper(i, clusters, clustering, funcioDistancia);
                 clusters.get(clusterMesProper).afegirIndividu(i);
             }
 
-            // Pas 3: Recalcular centroides
-            List<Centroide> nousCentroides = recalcularCentroides(clusters, RespostaAEnquesta);
+            // Pas 3: Recalcular medoids per cada cluster
+            List<Integer> nousMedoids = recalcularMedoids(clusters, clustering, funcioDistancia);
 
             // Comprovar convergència
-            haConvergit = haConvergit(centroides, nousCentroides, funcioDistancia);
+            haConvergit = medoids.equals(nousMedoids);
 
-            // Actualitzar centroides
+            // Actualitzar medoids i centroides placeholders
             for (int i = 0; i < k; i++) {
-                clusters.get(i).setCentroide(nousCentroides.get(i));
+                clusters.get(i).setRepresentantIndex(nousMedoids.get(i));
+                double[] placeholder = clustering.getVectorIndividu(nousMedoids.get(i));
+                clusters.get(i).setCentroide(new Centroide(placeholder));
             }
-            centroides = nousCentroides;
+            medoids = nousMedoids;
 
             iteracio++;
         }
@@ -118,52 +121,44 @@ public class KMeans implements IAlgorismeClustering {
         return clustering;
     }
 
-    /**
-     * Inicialitza els centroides segons el mètode especificat.
-     */
-    private List<Centroide> inicialitzarCentroides(RespostaAEnquesta RespostaAEnquesta,
-                                                   int k,
-                                                   IDistancia funcioDistancia) {
+    private List<Integer> inicialitzarMedoids(Enquesta enquesta,
+                                              int k,
+                                              IDistancia funcioDistancia) {
         if (inicialitzacio == InicialitzacioKMeans.KMEANS_PLUS_PLUS) {
-            return inicialitzarKMeansPlusPlus(RespostaAEnquesta, k, funcioDistancia);
+            return inicialitzarKMeansPlusPlus(enquesta, k, funcioDistancia);
         } else {
-            return inicialitzarRandom(RespostaAEnquesta, k);
+            return inicialitzarRandom(enquesta, k);
         }
     }
 
-    /**
-     * Inicialització aleatòria: escull k individus a l'atzar com a centroides inicials.
-     */
-    private List<Centroide> inicialitzarRandom(RespostaAEnquesta RespostaAEnquesta, int k) {
-        List<Centroide> centroides = new ArrayList<>();
+    private List<Integer> inicialitzarRandom(Enquesta enquesta, int k) {
+        List<Integer> medoids = new ArrayList<>();
         List<Integer> indexsEscollits = new ArrayList<>();
-        int numIndividus = RespostaAEnquesta.getNumIndividus();
+        int numIndividus = enquesta.getNumRespostes();
 
-        while (centroides.size() < k) {
+        while (medoids.size() < k) {
             int index = random.nextInt(numIndividus);
             if (!indexsEscollits.contains(index)) {
-                double[] vector = getVectorIndividu(RespostaAEnquesta, index);
-                centroides.add(new Centroide(vector));
+                medoids.add(index);
                 indexsEscollits.add(index);
             }
         }
 
-        return centroides;
+        return medoids;
     }
 
-    /**
-     * Inicialització K-means++: escull centroides de forma intel·ligent
-     * per maximitzar la distància inicial entre ells.
-     */
-    private List<Centroide> inicialitzarKMeansPlusPlus(RespostaAEnquesta RespostaAEnquesta,
-                                                       int k,
-                                                       IDistancia funcioDistancia) {
-        List<Centroide> centroides = new ArrayList<>();
-        int numIndividus = RespostaAEnquesta.getNumIndividus();
+    private List<Integer> inicialitzarKMeansPlusPlus(Enquesta enquesta,
+                                                     int k,
+                                                     IDistancia funcioDistancia) {
+        List<Integer> medoids = new ArrayList<>();
+        int numIndividus = enquesta.getNumRespostes();
+        // vector placeholder per crides de distància
+        int dimensio = enquesta.getPreguntes().size();
+        double[] placeholder = new double[dimensio];
 
         // Escollir el primer centroide a l'atzar
         int primerIndex = random.nextInt(numIndividus);
-        centroides.add(new Centroide(getVectorIndividu(RespostaAEnquesta, primerIndex)));
+        medoids.add(primerIndex);
 
         // Escollir la resta de centroides
         for (int i = 1; i < k; i++) {
@@ -173,14 +168,13 @@ public class KMeans implements IAlgorismeClustering {
             // Calcular la distància mínima de cada punt als centroides existents
             for (int j = 0; j < numIndividus; j++) {
                 double distanciaMinima = Double.MAX_VALUE;
-                double[] vectorJ = getVectorIndividu(RespostaAEnquesta, j);
 
-                for (Centroide centroide : centroides) {
+                for (Integer medoid : medoids) {
                     double dist = funcioDistancia.calcularDistancia(
-                            vectorJ,
-                            centroide.getCoordenades(),
+                            placeholder,
+                            placeholder,
                             j,
-                            -1  // El centroide no té índex d'individu
+                            medoid
                     );
                     if (dist < distanciaMinima) {
                         distanciaMinima = dist;
@@ -204,29 +198,27 @@ public class KMeans implements IAlgorismeClustering {
                 }
             }
 
-            centroides.add(new Centroide(getVectorIndividu(RespostaAEnquesta, indexEscollit)));
+            medoids.add(indexEscollit);
         }
 
-        return centroides;
+        return medoids;
     }
 
-    /**
-     * Troba el cluster més proper a un individu.
-     */
     private int trobarClusterMesProper(int indexIndividu,
                                        List<Cluster> clusters,
-                                       RespostaAEnquesta RespostaAEnquesta,
+                                       Clustering clustering,
                                        IDistancia funcioDistancia) {
         int clusterMesProper = 0;
         double distanciaMinima = Double.MAX_VALUE;
-        double[] vectorIndividu = getVectorIndividu(RespostaAEnquesta, indexIndividu);
+        double[] placeholder = clustering.getVectorIndividu(indexIndividu);
 
         for (int i = 0; i < clusters.size(); i++) {
+            Integer medoid = clusters.get(i).getRepresentantIndex();
             double distancia = funcioDistancia.calcularDistancia(
-                    vectorIndividu,
-                    clusters.get(i).getCentroide().getCoordenades(),
+                    placeholder,
+                    placeholder,
                     indexIndividu,
-                    -1  // El centroide no té índex d'individu
+                    medoid
             );
 
             if (distancia < distanciaMinima) {
@@ -238,114 +230,49 @@ public class KMeans implements IAlgorismeClustering {
         return clusterMesProper;
     }
 
-    /**
-     * Recalcula els centroides de cada cluster com la mitjana dels seus punts.
-     */
-    private List<Centroide> recalcularCentroides(List<Cluster> clusters,
-                                                 RespostaAEnquesta RespostaAEnquesta) {
-        List<Centroide> nousCentroides = new ArrayList<>();
-        int dimensio = getVectorIndividu(RespostaAEnquesta, 0).length;
+    private List<Integer> recalcularMedoids(List<Cluster> clusters,
+                                            Clustering clustering,
+                                            IDistancia funcioDistancia) {
+        List<Integer> nousMedoids = new ArrayList<>();
+        double[] placeholder = new double[clustering.getEnquesta().getPreguntes().size()];
 
         for (Cluster cluster : clusters) {
             if (cluster.esBuit()) {
-                // Si el cluster està buit, mantenir el centroide actual
-                nousCentroides.add(cluster.getCentroide());
-            } else {
-                double[] sumatori = new double[dimensio];
+                // Si està buit, mantenim el representant anterior (si n'hi ha)
+                Integer existent = cluster.getRepresentantIndex();
+                nousMedoids.add(existent != null ? existent : 0);
+                continue;
+            }
+            List<Integer> membres = cluster.getIndexsIndividus();
+            double millorCost = Double.MAX_VALUE;
+            int millorMedoid = membres.get(0);
 
-                // Sumar tots els vectors del cluster
-                for (int indexIndividu : cluster.getIndexsIndividus()) {
-                    double[] vector = getVectorIndividu(RespostaAEnquesta, indexIndividu);
-                    for (int j = 0; j < dimensio; j++) {
-                        sumatori[j] += vector[j];
-                    }
+            for (int candidat : membres) {
+                double cost = 0.0;
+                for (int altre : membres) {
+                    if (candidat == altre) continue;
+                    cost += funcioDistancia.calcularDistancia(
+                            placeholder, placeholder, candidat, altre
+                    );
                 }
-
-                // Calcular la mitjana
-                int mida = cluster.getMida();
-                for (int j = 0; j < dimensio; j++) {
-                    sumatori[j] /= mida;
+                if (cost < millorCost) {
+                    millorCost = cost;
+                    millorMedoid = candidat;
                 }
-
-                nousCentroides.add(new Centroide(sumatori));
             }
+            nousMedoids.add(millorMedoid);
         }
-
-        return nousCentroides;
-    }
-
-    /**
-     * Comprova si l'algoritme ha convergit comparant els centroides antics i nous.
-     */
-    private boolean haConvergit(List<Centroide> centroidesAntics,
-                                List<Centroide> centroidesNous,
-                                IDistancia funcioDistancia) {
-        for (int i = 0; i < centroidesAntics.size(); i++) {
-            double distancia = funcioDistancia.calcularDistancia(
-                    centroidesAntics.get(i).getCoordenades(),
-                    centroidesNous.get(i).getCoordenades(),
-                    -1,  // Els centroides no tenen índex d'individu
-                    -1
-            );
-
-            if (distancia > tolerancia) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /**
-     * Mètode auxiliar per obtenir el vector d'un individu.
-     */
-    private double[] getVectorIndividu(RespostaAEnquesta RespostaAEnquesta, int index) {
-        RespostaAEnquesta respostaEnquesta = RespostaAEnquesta.getRespostaAEnquesta().get(index);
-        List<gestio.enquestes.domini.models.RespostaAPregunta> respostes = respostaEnquesta.getRespostesAPreguntes();
-
-        double[] vector = new double[respostes.size()];
-        for (int j = 0; j < respostes.size(); j++) {
-            // Aquí has de tenir un mètode per convertir RespostaAPregunta a double
-            // Per ara deixo un placeholder
-            vector[j] = convertirRespostaADouble(respostes.get(j));
-        }
-
-        return vector;
-    }
-
-    /**
-     * Converteix una resposta a pregunta a un valor double.
-     * Aquest mètode s'ha d'implementar segons com es vulguin codificar les respostes.
-     */
-    private double convertirRespostaADouble(gestio.enquestes.domini.models.RespostaAPregunta resposta) {
-        // TODO: Implementar conversió segons el tipus de resposta
-        if (resposta instanceof gestio.enquestes.domini.models.RSeleccioValor) {
-            return ((gestio.enquestes.domini.models.RSeleccioValor) resposta).getValorEscollit();
-        } else if (resposta instanceof gestio.enquestes.domini.models.RSeleccioUnica) {
-            return ((gestio.enquestes.domini.models.RSeleccioUnica) resposta).getOpcioEscollida();
-        } else if (resposta instanceof gestio.enquestes.domini.models.RSeleccioMultiple) {
-            // Per conjunts, codificar com a bitmask o similar
-            List<Integer> opcions = ((gestio.enquestes.domini.models.RSeleccioMultiple) resposta).getOpcionsEscollides();
-            int bitmask = 0;
-            for (int opcio : opcions) {
-                bitmask |= (1 << opcio);
-            }
-            return bitmask;
-        } else if (resposta instanceof gestio.enquestes.domini.models.RRespostaLliure) {
-            // Per strings, utilitzar hashCode o similar
-            String contingut = ((gestio.enquestes.domini.models.RRespostaLliure) resposta).getContingut();
-            return contingut != null ? contingut.hashCode() : 0;
-        }
-        return 0.0;
+        return nousMedoids;
     }
 
     /**
      * Valida els paràmetres d'entrada de l'algoritme.
      */
-    private void validarParametres(RespostaAEnquesta RespostaAEnquesta, int k, IDistancia funcioDistancia) {
-        if (RespostaAEnquesta == null) {
+    private void validarParametres(Enquesta enquesta, int k, IDistancia funcioDistancia) {
+        if (enquesta == null) {
             throw new IllegalArgumentException("Les dades no poden ser null");
         }
-        int numIndividus = RespostaAEnquesta.getNumIndividus();
+        int numIndividus = enquesta.getNumRespostes();
         if (numIndividus == 0) {
             throw new IllegalArgumentException("Les dades no poden estar buides");
         }

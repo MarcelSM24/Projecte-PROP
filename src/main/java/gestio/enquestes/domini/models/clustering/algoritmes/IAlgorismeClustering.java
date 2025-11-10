@@ -1,6 +1,6 @@
 package gestio.enquestes.domini.models.clustering.algoritmes;
 
-import gestio.enquestes.domini.models.RespostaAEnquesta;
+import gestio.enquestes.domini.models.Enquesta;
 import gestio.enquestes.domini.models.clustering.Clustering;
 import gestio.enquestes.domini.models.clustering.distancies.IDistancia;
 
@@ -12,12 +12,12 @@ public interface IAlgorismeClustering {
     /**
      * Executa l'algoritme de clustering.
      *
-     * @param RespostaAEnquesta Dades d'entrada (enquestes resoltes)
+     * @param enquesta Dades d'entrada (enquesta amb respostes)
      * @param k Nombre de clusters desitjat
      * @param funcioDistancia Funció de distància a utilitzar
      * @return Resultat del clustering
      */
-    Clustering executar(RespostaAEnquesta RespostaAEnquesta, int k, IDistancia funcioDistancia);
+    Clustering executar(Enquesta enquesta, int k, IDistancia funcioDistancia);
 
     /**
      * Retorna el nom de l'algoritme.

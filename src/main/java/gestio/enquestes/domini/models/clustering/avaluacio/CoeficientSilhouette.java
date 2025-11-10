@@ -119,16 +119,16 @@ public class CoeficientSilhouette implements IAvaluacioClustering {
         
         double sumaDistancies = 0.0;
         int count = 0;
-        double[] vectorIndividu = clustering.getVectorIndividu(indexIndividu);
         IDistancia funcioDistancia = clustering.getFuncioDistancia();
+        // Placeholder per a distància; l'IDistancia utilitza els índexs per accedir a les respostes
+        double[] placeholder = clustering.getVectorIndividu(indexIndividu);
         
         // Calcular distància a tots els altres membres del cluster
         for (int indexAltre : membresCluster) {
             if (indexAltre != indexIndividu) {
-                double[] vectorAltre = clustering.getVectorIndividu(indexAltre);
                 double distancia = funcioDistancia.calcularDistancia(
-                    vectorIndividu,
-                    vectorAltre,
+                    placeholder,
+                    placeholder,
                     indexIndividu,
                     indexAltre
                 );
@@ -153,8 +153,8 @@ public class CoeficientSilhouette implements IAvaluacioClustering {
     private double calcularSeparacio(int indexIndividu, Cluster clusterPropi, Clustering clustering) {
         List<Cluster> clusters = clustering.getClusters();
         double distanciaMinima = Double.MAX_VALUE;
-        double[] vectorIndividu = clustering.getVectorIndividu(indexIndividu);
         IDistancia funcioDistancia = clustering.getFuncioDistancia();
+        double[] placeholder = clustering.getVectorIndividu(indexIndividu);
         
         // Per cada cluster diferent del propi
         for (Cluster altreCluster : clusters) {
@@ -172,10 +172,9 @@ public class CoeficientSilhouette implements IAvaluacioClustering {
             double sumaDistancies = 0.0;
             
             for (int indexAltre : membresAltreCluster) {
-                double[] vectorAltre = clustering.getVectorIndividu(indexAltre);
                 double distancia = funcioDistancia.calcularDistancia(
-                    vectorIndividu,
-                    vectorAltre,
+                    placeholder,
+                    placeholder,
                     indexIndividu,
                     indexAltre
                 );

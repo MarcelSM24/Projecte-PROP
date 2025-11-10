@@ -16,6 +16,8 @@ public class Cluster {
     private int id;
     private Centroide centroide;
     private List<Integer> indexsIndividus;
+    // Índex de l'individu representant (medoide) del cluster per a algoritmes basats en distància
+    private Integer representantIndex;
     
     /**
      * Constructor que crea un cluster buit amb un centroide inicial.
@@ -34,6 +36,7 @@ public class Cluster {
         this.id = id;
         this.centroide = centroide;
         this.indexsIndividus = new ArrayList<>();
+        this.representantIndex = null;
     }
     
     /**
@@ -65,6 +68,20 @@ public class Cluster {
             throw new IllegalArgumentException("El centroide no pot ser null");
         }
         this.centroide = nouCentroide;
+    }
+    
+    /**
+     * Defineix l'índex de l'individu representant (medoide) del cluster.
+     */
+    public void setRepresentantIndex(Integer index) {
+        this.representantIndex = index;
+    }
+    
+    /**
+     * Retorna l'índex del representant (medoide) o null si no està definit.
+     */
+    public Integer getRepresentantIndex() {
+        return representantIndex;
     }
     
     /**
