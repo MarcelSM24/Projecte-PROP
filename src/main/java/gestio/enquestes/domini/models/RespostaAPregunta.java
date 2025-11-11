@@ -1,7 +1,5 @@
 package gestio.enquestes.domini.models;
 
-import java.util.List;
-
 
 public abstract class RespostaAPregunta {
 

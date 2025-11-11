@@ -1,7 +1,6 @@
 package gestio.enquestes.domini.controladors;
 
 import gestio.enquestes.domini.models.Enquesta;
-import gestio.enquestes.domini.models.RespostaAEnquesta;
 import gestio.enquestes.domini.models.clustering.Clustering;
 import gestio.enquestes.domini.models.clustering.algoritmes.*;
 import gestio.enquestes.domini.models.clustering.distancies.*;
