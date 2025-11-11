@@ -1,7 +1,5 @@
 package gestio.enquestes.domini.models.clustering.distancies;
 
-import gestio.enquestes.domini.models.clustering.distancies.TipusDistancia;
-
 public interface IDistancia {
 
     /**
