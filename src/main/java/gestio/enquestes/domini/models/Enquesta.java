@@ -17,7 +17,7 @@ public class Enquesta {
     private final int codiEnquesta;
     private String titol;
     private String descripcio;
-    private String categoria;
+    private Categoria categoria;
     private String creador;
     private TipusEstat estat;
     private List<Pregunta> preguntes;
@@ -25,11 +25,11 @@ public class Enquesta {
     private final Date dataCreacio;
     private Date dataModificacio;
 
-    public Enquesta(String titol, String descripcio, String categoria, String creador) {
+    public Enquesta(String titol, String descripcio, Categoria categoria, String creador) {
         this.codiEnquesta = nextCodi++;
         this.titol = titol != null ? titol.trim() : null;
         this.descripcio = descripcio;
-        this.categoria = categoria != null ? categoria.trim() : null;
+        this.categoria = categoria;
         this.creador = creador != null ? creador.trim() : null;
         this.estat = TipusEstat.ACTIVA;
         this.preguntes = new ArrayList<>();
@@ -42,7 +42,7 @@ public class Enquesta {
     public int getCodiEnquesta() { return codiEnquesta; }
     public String getTitol() { return titol; }
     public String getDescripcio() { return descripcio; }
-    public String getCategoria() { return categoria; }
+    public Categoria getCategoria() { return categoria; }
     public String getCreador() { return creador; }
     public TipusEstat getEstat() { return estat; }
     public List<Pregunta> getPreguntes() { return Collections.unmodifiableList(preguntes); }
@@ -52,7 +52,7 @@ public class Enquesta {
     public void validarPerDesar() throws IllegalArgumentException {
         List<String> errs = new ArrayList<>();
         if (titol == null || titol.isBlank()) errs.add("Títol obligatori");
-        if (categoria == null || categoria.isBlank()) errs.add("Categoria obligatòria");
+        if (categoria == null || categoria.getNom().isBlank()) errs.add("Categoria obligatòria");
         if (creador == null || creador.isBlank()) errs.add("Creador obligatori");
         if (preguntes.isEmpty()) errs.add("L'enquesta ha de tenir almenys una pregunta");
         if (!errs.isEmpty()) throw new IllegalArgumentException(String.join("; ", errs));
@@ -78,20 +78,20 @@ public class Enquesta {
     }
 
     // --- Operacions sobre metadades ---
-    public void actualitzarMetadades(String nouTitol, String novaDescripcio, String novaCategoria) throws IllegalArgumentException {
+    public void actualitzarMetadades(String nouTitol, String novaDescripcio, Categoria novaCategoria) throws IllegalArgumentException {
         boolean teRespostes = !respostesAEnquesta.isEmpty();
         if (teRespostes) {
             if (nouTitol != null && !nouTitol.trim().equalsIgnoreCase(this.titol)) {
                 throw new IllegalArgumentException("No es pot canviar el títol: l'enquesta ja té respostes.");
             }
-            if (novaCategoria != null && !novaCategoria.trim().equalsIgnoreCase(this.categoria)) {
+            if (novaCategoria != null && !novaCategoria.getNom().equalsIgnoreCase(this.categoria.getNom())) {
                 throw new IllegalArgumentException("No es pot canviar la categoria: l'enquesta ja té respostes.");
             }
             if (novaDescripcio != null) this.descripcio = novaDescripcio;
         } else {
             if (nouTitol != null) this.titol = nouTitol.trim();
             if (novaDescripcio != null) this.descripcio = novaDescripcio;
-            if (novaCategoria != null) this.categoria = novaCategoria.trim();
+            if (novaCategoria != null) this.categoria = novaCategoria;
         }
         this.dataModificacio = new Date();
     }
