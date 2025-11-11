@@ -7,11 +7,11 @@ import java.util.List;
 
 public class RespostaAEnquesta {
 
-    private String contestador;
+    private Contestador contestador;
     private List<RespostaAPregunta> respostes;
     private LocalDateTime dataResposta;
 
-    public RespostaAEnquesta(String contestador, Enquesta enquesta, List<RespostaAPregunta> respostes) {
+    public RespostaAEnquesta(Contestador contestador, Enquesta enquesta, List<RespostaAPregunta> respostes) {
         if (contestador == null) throw new IllegalArgumentException("Contestador no pot ser null");
         if (respostes == null) throw new IllegalArgumentException("Llista de respostes no pot ser null");
         if (respostes.size() != enquesta.getPreguntes().size()) {
@@ -28,7 +28,7 @@ public class RespostaAEnquesta {
 
     public int getNumValors() {return respostes.size(); }
 
-    public String getContestador() {
+    public Contestador getContestador() {
         return contestador;
     }
 
