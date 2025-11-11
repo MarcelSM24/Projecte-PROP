@@ -26,7 +26,7 @@ public class ClusteringTest {
 
     @Before
     public void setUp() {
-        MockitoAnnotations.initMocks(this);
+        MockitoAnnotations.openMocks(this);
         //mock Enquesta
         mockEnquesta = Mockito.mock(Enquesta.class);
         when(mockEnquesta.getNumRespostes()).thenReturn(10);
@@ -90,12 +90,12 @@ public class ClusteringTest {
     }
 
     @Test
-    public void agegirCluster_validCluster_addsCluster() {
+    public void afegirCluster_validCluster_addsCluster() {
         Clustering clustering = new Clustering(3, mockEnquesta, mockDistancia);
         Cluster mockCluster = Mockito.mock(Cluster.class);
         clustering.afegirCluster(mockCluster);
         assertEquals(1, clustering.getClusters().size());
-        assertSame(mockCluster, clustering.getClusters().getFirst());
+        assertSame(mockCluster, clustering.getClusters().get(0));
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -125,14 +125,6 @@ public class ClusteringTest {
 
 
     @Test
-    public void getK() {
-    }
-
-    @Test
-    public void getEnquesta() {
-    }
-
-    @Test
     public void getVectorIndividu_indexOK_ReturnsArrayWithPreguntaSize() {
         //getPreguntes devuelve 2 objetos
         Clustering clustering = new Clustering(3, mockEnquesta, mockDistancia);
@@ -153,17 +145,6 @@ public class ClusteringTest {
         clustering.getVectorIndividu(10); //10 es igual al num de individuos, fuera de rang
     }
 
-    @Test
-    public void getNumIndividus() {
-    }
-
-    @Test
-    public void getFuncioDistancia() {
-    }
-
-    @Test
-    public void getTipusDistancia() {
-    }
 
     @Test
     public void setCoefficientSilhouette_validValue_setsValue() {

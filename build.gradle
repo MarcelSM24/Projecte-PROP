@@ -20,3 +20,9 @@ test {
         events "passed", "skipped", "failed"
     }
 }
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
