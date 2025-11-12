@@ -24,10 +24,13 @@ public class CtrlClustering {
     }
 
     private void inicialitzarAlgorismes() {
-        algoritmes.put("kmeans-random", new KMeans(KMeans.InicialitzacioKMeans.RANDOM));
-        algoritmes.put("kmeans-plusplus", new KMeans(KMeans.InicialitzacioKMeans.KMEANS_PLUS_PLUS));
-        algoritmes.put("kmeanspp-suboptim", new KMeansPlusPlus(false));
-        algoritmes.put("kmeanspp-complet", new KMeansPlusPlus(true));
+        // K-means iteratiu amb diferents inicialitzacions
+        algoritmes.put("kmeans-random", new KMeans(new InicialitzacioRandom()));
+        algoritmes.put("kmeans-plusplus", new KMeans(new InicialitzacioKMeansPlusPlus()));
+        
+        // K-means d'una sola passada (sense iteracions) amb diferents inicialitzacions
+        algoritmes.put("kmeans-singlepass-random", new KMeansPassadaUnica(new InicialitzacioRandom()));
+        algoritmes.put("kmeans-singlepass-plusplus", new KMeansPassadaUnica(new InicialitzacioKMeansPlusPlus()));
     }
 
     /**

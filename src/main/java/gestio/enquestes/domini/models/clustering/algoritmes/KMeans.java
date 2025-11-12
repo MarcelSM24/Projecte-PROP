@@ -8,56 +8,94 @@ import gestio.enquestes.domini.models.clustering.distancies.IDistancia;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 /**
- * Implementació de l'algoritme K-means per clustering.
+ * Implementació de l'algoritme K-means iteratiu per clustering.
  *
- * En aquesta implementació utilitzem una variant basada en medoids (K-medoids),
+ * <p><strong>Com funciona K-means:</strong>
+ * K-means és un algoritme iteratiu que busca dividir les dades en k clusters
+ * minimitzant la suma de distàncies entre els punts i els seus medoids.
+ * </p>
+ *
+ * <p><strong>Algoritme:</strong>
+ * <ol>
+ *   <li><strong>Inicialització:</strong> Escollir k medoids inicials (amb l'estratègia seleccionada)</li>
+ *   <li><strong>Iteració (fins a convergència):</strong>
+ *     <ul>
+ *       <li>Assignar cada individu al cluster del medoid més proper</li>
+ *       <li>Recalcular els medoids de cada cluster (trobar el millor representant)</li>
+ *       <li>Comprovar si els medoids han canviat (convergència)</li>
+ *     </ul>
+ *   </li>
+ *   <li><strong>Resultat:</strong> Clustering òptim amb medoids ajustats</li>
+ * </ol>
+ * </p>
+ *
+ * <p><strong>Per què recalcular medoids?</strong>
+ * Els medoids inicials poden no ser els millors representants dels clusters.
+ * Recalcular-los després de cada assignació millora la qualitat del clustering
+ * i permet que l'algoritme convergeixi cap a una solució òptima.
+ * </p>
+ *
+ * <p>En aquesta implementació utilitzem una variant basada en medoids (K-medoids),
  * de manera que l'algoritme és totalment agnòstic del tipus de dades i només
- * requereix una funció de distància.
+ * requereix una funció de distància.</p>
+ *
+ * <p><strong>Diferenciació amb Single Pass:</strong>
+ * Aquest és el K-means estàndard (iteratiu). Per a una variant d'una sola passada
+ * sense iteracions, vegeu {@link KMeansPassadaUnica}.
+ * </p>
  */
-public class KMeans implements IAlgorismeClustering {
+public class KMeans extends KMeansBase {
 
     private static final int MAX_ITERACIONS_DEFAULT = 100;
     private static final double TOLERANCIA_DEFAULT = 1e-4;
 
     private int maxIteracions;
     private double tolerancia;
-    private Random random;
-    private InicialitzacioKMeans inicialitzacio;
 
     /**
-     * Enum per especificar el tipus d'inicialització dels centroides.
+     * Constructor per defecte amb inicialització aleatòria.
      */
-    public enum InicialitzacioKMeans {
-        RANDOM,      // Inicialització aleatòria
-        KMEANS_PLUS_PLUS  // Inicialització amb K-means++
-    }
-
     public KMeans() {
-        this(InicialitzacioKMeans.RANDOM, MAX_ITERACIONS_DEFAULT, TOLERANCIA_DEFAULT, new Random());
+        this(new InicialitzacioRandom(), MAX_ITERACIONS_DEFAULT, TOLERANCIA_DEFAULT);
     }
 
+    /**
+     * Constructor amb una llavor per a la inicialització aleatòria.
+     *
+     * @param seed Llavor per al generador aleatori
+     */
     public KMeans(long seed) {
-        this(InicialitzacioKMeans.RANDOM, MAX_ITERACIONS_DEFAULT, TOLERANCIA_DEFAULT, new Random(seed));
+        this(new InicialitzacioRandom(seed), MAX_ITERACIONS_DEFAULT, TOLERANCIA_DEFAULT);
     }
 
-    public KMeans(InicialitzacioKMeans inicialitzacio) {
-        this(inicialitzacio, MAX_ITERACIONS_DEFAULT, TOLERANCIA_DEFAULT, new Random());
+    /**
+     * Constructor amb una estratègia d'inicialització personalitzada.
+     *
+     * @param inicialitzacio Estratègia d'inicialització
+     */
+    public KMeans(IInicialitzacioKMeans inicialitzacio) {
+        this(inicialitzacio, MAX_ITERACIONS_DEFAULT, TOLERANCIA_DEFAULT);
     }
 
-    public KMeans(InicialitzacioKMeans inicialitzacio, int maxIteracions, double tolerancia, Random random) {
+    /**
+     * Constructor complet amb tots els paràmetres.
+     *
+     * @param inicialitzacio Estratègia d'inicialització
+     * @param maxIteracions Nombre màxim d'iteracions
+     * @param tolerancia Tolerància per a la convergència
+     */
+    public KMeans(IInicialitzacioKMeans inicialitzacio, int maxIteracions, double tolerancia) {
+        super(inicialitzacio);
         if (maxIteracions <= 0) {
             throw new IllegalArgumentException("El nombre màxim d'iteracions ha de ser positiu");
         }
         if (tolerancia < 0) {
             throw new IllegalArgumentException("La tolerància no pot ser negativa");
         }
-        this.inicialitzacio = inicialitzacio;
         this.maxIteracions = maxIteracions;
         this.tolerancia = tolerancia;
-        this.random = random;
     }
 
     @Override
@@ -70,17 +108,10 @@ public class KMeans implements IAlgorismeClustering {
         int numIndividus = enquesta.getNumRespostes();
 
         // Inicialitzar medoids (índexs d'individus)
-        List<Integer> medoids = inicialitzarMedoids(enquesta, k, funcioDistancia);
+        List<Integer> medoids = inicialitzacio.inicialitzarMedoids(enquesta, k, funcioDistancia);
 
         // Crear clusters inicials
-        List<Cluster> clusters = new ArrayList<>();
-        for (int i = 0; i < k; i++) {
-            // Definim un centroide "place-holder" (vector buit amb dimensió correcta) per compatibilitat
-            double[] placeholder = clustering.getVectorIndividu(medoids.get(i));
-            Cluster c = new Cluster(i, new Centroide(placeholder));
-            c.setRepresentantIndex(medoids.get(i));
-            clusters.add(c);
-        }
+        List<Cluster> clusters = crearClustersInicials(medoids, clustering);
 
         // Iteració principal de K-means
         boolean haConvergit = false;
@@ -93,10 +124,7 @@ public class KMeans implements IAlgorismeClustering {
             }
 
             // Pas 2: Assignar cada individu al cluster del medoid més proper
-            for (int i = 0; i < numIndividus; i++) {
-                int clusterMesProper = trobarClusterMesProper(i, clusters, clustering, funcioDistancia);
-                clusters.get(clusterMesProper).afegirIndividu(i);
-            }
+            assignarIndividusAClusters(clusters, clustering, funcioDistancia, numIndividus);
 
             // Pas 3: Recalcular medoids per cada cluster
             List<Integer> nousMedoids = recalcularMedoids(clusters, clustering, funcioDistancia);
@@ -121,113 +149,23 @@ public class KMeans implements IAlgorismeClustering {
         return clustering;
     }
 
-    private List<Integer> inicialitzarMedoids(Enquesta enquesta,
-                                              int k,
-                                              IDistancia funcioDistancia) {
-        if (inicialitzacio == InicialitzacioKMeans.KMEANS_PLUS_PLUS) {
-            return inicialitzarKMeansPlusPlus(enquesta, k, funcioDistancia);
-        } else {
-            return inicialitzarRandom(enquesta, k);
+
+    /**
+     * Assigna cada individu al cluster més proper.
+     *
+     * @param clusters Llista de clusters
+     * @param clustering Objecte Clustering que conté les dades
+     * @param funcioDistancia Funció de distància
+     * @param numIndividus Nombre d'individus
+     */
+    private void assignarIndividusAClusters(List<Cluster> clusters,
+                                            Clustering clustering,
+                                            IDistancia funcioDistancia,
+                                            int numIndividus) {
+        for (int i = 0; i < numIndividus; i++) {
+            int clusterMesProper = trobarClusterMesProper(i, clusters, clustering, funcioDistancia);
+            clusters.get(clusterMesProper).afegirIndividu(i);
         }
-    }
-
-    private List<Integer> inicialitzarRandom(Enquesta enquesta, int k) {
-        List<Integer> medoids = new ArrayList<>();
-        List<Integer> indexsEscollits = new ArrayList<>();
-        int numIndividus = enquesta.getNumRespostes();
-
-        while (medoids.size() < k) {
-            int index = random.nextInt(numIndividus);
-            if (!indexsEscollits.contains(index)) {
-                medoids.add(index);
-                indexsEscollits.add(index);
-            }
-        }
-
-        return medoids;
-    }
-
-    private List<Integer> inicialitzarKMeansPlusPlus(Enquesta enquesta,
-                                                     int k,
-                                                     IDistancia funcioDistancia) {
-        List<Integer> medoids = new ArrayList<>();
-        int numIndividus = enquesta.getNumRespostes();
-        // vector placeholder per crides de distància
-        int dimensio = enquesta.getPreguntes().size();
-        double[] placeholder = new double[dimensio];
-
-        // Escollir el primer centroide a l'atzar
-        int primerIndex = random.nextInt(numIndividus);
-        medoids.add(primerIndex);
-
-        // Escollir la resta de centroides
-        for (int i = 1; i < k; i++) {
-            double[] distanciesMinimes = new double[numIndividus];
-            double sumaDistancies = 0.0;
-
-            // Calcular la distància mínima de cada punt als centroides existents
-            for (int j = 0; j < numIndividus; j++) {
-                double distanciaMinima = Double.MAX_VALUE;
-
-                for (Integer medoid : medoids) {
-                    double dist = funcioDistancia.calcularDistancia(
-                            placeholder,
-                            placeholder,
-                            j,
-                            medoid
-                    );
-                    if (dist < distanciaMinima) {
-                        distanciaMinima = dist;
-                    }
-                }
-
-                distanciesMinimes[j] = distanciaMinima * distanciaMinima; // D²
-                sumaDistancies += distanciesMinimes[j];
-            }
-
-            // Escollir el següent centroide proporcionalment a D²
-            double valorAleatori = random.nextDouble() * sumaDistancies;
-            double acumulat = 0.0;
-            int indexEscollit = 0;
-
-            for (int j = 0; j < numIndividus; j++) {
-                acumulat += distanciesMinimes[j];
-                if (acumulat >= valorAleatori) {
-                    indexEscollit = j;
-                    break;
-                }
-            }
-
-            medoids.add(indexEscollit);
-        }
-
-        return medoids;
-    }
-
-    private int trobarClusterMesProper(int indexIndividu,
-                                       List<Cluster> clusters,
-                                       Clustering clustering,
-                                       IDistancia funcioDistancia) {
-        int clusterMesProper = 0;
-        double distanciaMinima = Double.MAX_VALUE;
-        double[] placeholder = clustering.getVectorIndividu(indexIndividu);
-
-        for (int i = 0; i < clusters.size(); i++) {
-            Integer medoid = clusters.get(i).getRepresentantIndex();
-            double distancia = funcioDistancia.calcularDistancia(
-                    placeholder,
-                    placeholder,
-                    indexIndividu,
-                    medoid
-            );
-
-            if (distancia < distanciaMinima) {
-                distanciaMinima = distancia;
-                clusterMesProper = i;
-            }
-        }
-
-        return clusterMesProper;
     }
 
     private List<Integer> recalcularMedoids(List<Cluster> clusters,
@@ -265,33 +203,10 @@ public class KMeans implements IAlgorismeClustering {
         return nousMedoids;
     }
 
-    /**
-     * Valida els paràmetres d'entrada de l'algoritme.
-     */
-    private void validarParametres(Enquesta enquesta, int k, IDistancia funcioDistancia) {
-        if (enquesta == null) {
-            throw new IllegalArgumentException("Les dades no poden ser null");
-        }
-        int numIndividus = enquesta.getNumRespostes();
-        if (numIndividus == 0) {
-            throw new IllegalArgumentException("Les dades no poden estar buides");
-        }
-        if (k <= 0) {
-            throw new IllegalArgumentException("k ha de ser positiu");
-        }
-        if (k > numIndividus) {
-            throw new IllegalArgumentException(
-                    "k (" + k + ") no pot ser superior al nombre d'individus (" + numIndividus + ")"
-            );
-        }
-        if (funcioDistancia == null) {
-            throw new IllegalArgumentException("La funció de distància no pot ser null");
-        }
-    }
 
     @Override
     public String getNom() {
-        return "K-Means (" + inicialitzacio + ")";
+        return "K-Means (" + inicialitzacio.getNom() + ")";
     }
 
     // Getters i setters
@@ -316,13 +231,5 @@ public class KMeans implements IAlgorismeClustering {
             throw new IllegalArgumentException("La tolerància no pot ser negativa");
         }
         this.tolerancia = tolerancia;
-    }
-
-    public InicialitzacioKMeans getInicialitzacio() {
-        return inicialitzacio;
-    }
-
-    public void setInicialitzacio(InicialitzacioKMeans inicialitzacio) {
-        this.inicialitzacio = inicialitzacio;
     }
 }

@@ -34,8 +34,16 @@ import java.util.Locale;
  * Paràmetres opcionals:
  * <ul>
  *   <li>k: nombre de clusters (per defecte 2)</li>
- *   <li>algoritme: {kmeans-random, kmeans-plusplus, kmeanspp-suboptim, kmeanspp-complet}</li>
+ *   <li>algoritme: {kmeans-random, kmeans-plusplus, kmeans-singlepass-random, kmeans-singlepass-plusplus}</li>
  *   <li>distancia: {MANHATTAN, EUCLIDIANA}</li>
+ * </ul>
+ * 
+ * <p>Algoritmes disponibles:
+ * <ul>
+ *   <li>kmeans-random: K-means iteratiu amb inicialització aleatòria</li>
+ *   <li>kmeans-plusplus: K-means iteratiu amb inicialització K-means++</li>
+ *   <li>kmeans-singlepass-random: K-means d'una sola passada (sense iteracions) amb inicialització aleatòria</li>
+ *   <li>kmeans-singlepass-plusplus: K-means d'una sola passada (sense iteracions) amb inicialització K-means++</li>
  * </ul>
  * </p>
  */

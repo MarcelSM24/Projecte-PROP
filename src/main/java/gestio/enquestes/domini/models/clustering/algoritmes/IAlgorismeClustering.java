@@ -19,8 +19,4 @@ public interface IAlgorismeClustering {
      */
     Clustering executar(Enquesta enquesta, int k, IDistancia funcioDistancia);
 
-    /**
-     * Retorna el nom de l'algoritme.
-     */
-    String getNom();
 }
