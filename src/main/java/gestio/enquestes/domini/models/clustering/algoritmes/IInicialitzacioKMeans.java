@@ -1,7 +1,7 @@
 package gestio.enquestes.domini.models.clustering.algoritmes;
 
 import gestio.enquestes.domini.models.Enquesta;
-import gestio.enquestes.domini.models.clustering.distancies.IDistancia;
+import gestio.enquestes.domini.models.clustering.distancies.DistanciaHeterogenia;
 
 import java.util.List;
 
@@ -21,7 +21,7 @@ public interface IInicialitzacioKMeans {
      * @param funcioDistancia Funció de distància a utilitzar
      * @return Llista d'índexs dels medoids inicials (ha de contenir exactament k elements)
      */
-    List<Integer> inicialitzarMedoids(Enquesta enquesta, int k, IDistancia funcioDistancia);
+    List<Integer> inicialitzarMedoids(Enquesta enquesta, int k, DistanciaHeterogenia funcioDistancia);
 
     /**
      * Retorna el nom de l'estratègia d'inicialització.

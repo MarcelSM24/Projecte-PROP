@@ -4,7 +4,7 @@ import gestio.enquestes.domini.models.Enquesta;
 import gestio.enquestes.domini.models.clustering.Centroide;
 import gestio.enquestes.domini.models.clustering.Cluster;
 import gestio.enquestes.domini.models.clustering.Clustering;
-import gestio.enquestes.domini.models.clustering.distancies.IDistancia;
+import gestio.enquestes.domini.models.clustering.distancies.DistanciaHeterogenia;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -99,7 +99,7 @@ public class KMeans extends KMeansBase {
     }
 
     @Override
-    public Clustering executar(Enquesta enquesta, int k, IDistancia funcioDistancia) {
+    public Clustering executar(Enquesta enquesta, int k, DistanciaHeterogenia funcioDistancia) {
         validarParametres(enquesta, k, funcioDistancia);
 
         // Crear l'objecte Clustering
@@ -160,7 +160,7 @@ public class KMeans extends KMeansBase {
      */
     private void assignarIndividusAClusters(List<Cluster> clusters,
                                             Clustering clustering,
-                                            IDistancia funcioDistancia,
+                                            DistanciaHeterogenia funcioDistancia,
                                             int numIndividus) {
         for (int i = 0; i < numIndividus; i++) {
             int clusterMesProper = trobarClusterMesProper(i, clusters, clustering, funcioDistancia);
@@ -170,7 +170,7 @@ public class KMeans extends KMeansBase {
 
     private List<Integer> recalcularMedoids(List<Cluster> clusters,
                                             Clustering clustering,
-                                            IDistancia funcioDistancia) {
+                                            DistanciaHeterogenia funcioDistancia) {
         List<Integer> nousMedoids = new ArrayList<>();
         double[] placeholder = new double[clustering.getEnquesta().getPreguntes().size()];
 
@@ -202,13 +202,6 @@ public class KMeans extends KMeansBase {
         }
         return nousMedoids;
     }
-
-
-    @Override
-    public String getNom() {
-        return "K-Means (" + inicialitzacio.getNom() + ")";
-    }
-
     // Getters i setters
 
     public int getMaxIteracions() {

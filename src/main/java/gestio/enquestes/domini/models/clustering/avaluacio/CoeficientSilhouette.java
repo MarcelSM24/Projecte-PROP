@@ -2,7 +2,7 @@ package gestio.enquestes.domini.models.clustering.avaluacio;
 
 import gestio.enquestes.domini.models.clustering.Cluster;
 import gestio.enquestes.domini.models.clustering.Clustering;
-import gestio.enquestes.domini.models.clustering.distancies.IDistancia;
+import gestio.enquestes.domini.models.clustering.distancies.DistanciaHeterogenia;
 
 import java.util.List;
 
@@ -119,8 +119,8 @@ public class CoeficientSilhouette implements IAvaluacioClustering {
         
         double sumaDistancies = 0.0;
         int count = 0;
-        IDistancia funcioDistancia = clustering.getFuncioDistancia();
-        // Placeholder per a distància; l'IDistancia utilitza els índexs per accedir a les respostes
+        DistanciaHeterogenia funcioDistancia = clustering.getFuncioDistancia();
+        // Placeholder per a distància; la DistanciaHeterogenia utilitza els índexs per accedir a les respostes
         double[] placeholder = clustering.getVectorIndividu(indexIndividu);
         
         // Calcular distància a tots els altres membres del cluster
@@ -153,7 +153,7 @@ public class CoeficientSilhouette implements IAvaluacioClustering {
     private double calcularSeparacio(int indexIndividu, Cluster clusterPropi, Clustering clustering) {
         List<Cluster> clusters = clustering.getClusters();
         double distanciaMinima = Double.MAX_VALUE;
-        IDistancia funcioDistancia = clustering.getFuncioDistancia();
+        DistanciaHeterogenia funcioDistancia = clustering.getFuncioDistancia();
         double[] placeholder = clustering.getVectorIndividu(indexIndividu);
         
         // Per cada cluster diferent del propi

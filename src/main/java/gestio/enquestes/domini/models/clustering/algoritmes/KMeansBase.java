@@ -4,7 +4,7 @@ import gestio.enquestes.domini.models.Enquesta;
 import gestio.enquestes.domini.models.clustering.Centroide;
 import gestio.enquestes.domini.models.clustering.Cluster;
 import gestio.enquestes.domini.models.clustering.Clustering;
-import gestio.enquestes.domini.models.clustering.distancies.IDistancia;
+import gestio.enquestes.domini.models.clustering.distancies.DistanciaHeterogenia;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,7 +49,7 @@ public abstract class KMeansBase implements IAlgorismeClustering {
      * @param funcioDistancia Funció de distància
      * @throws IllegalArgumentException si els paràmetres no són vàlids
      */
-    protected void validarParametres(Enquesta enquesta, int k, IDistancia funcioDistancia) {
+    protected void validarParametres(Enquesta enquesta, int k, DistanciaHeterogenia funcioDistancia) {
         if (enquesta == null) {
             throw new IllegalArgumentException("Les dades no poden ser null");
         }
@@ -82,7 +82,7 @@ public abstract class KMeansBase implements IAlgorismeClustering {
     protected int trobarClusterMesProper(int indexIndividu,
                                          List<Cluster> clusters,
                                          Clustering clustering,
-                                         IDistancia funcioDistancia) {
+                                         DistanciaHeterogenia funcioDistancia) {
         int clusterMesProper = 0;
         double distanciaMinima = Double.MAX_VALUE;
         double[] placeholder = clustering.getVectorIndividu(indexIndividu);
@@ -132,6 +132,5 @@ public abstract class KMeansBase implements IAlgorismeClustering {
         return inicialitzacio;
     }
 
-    public abstract String getNom();
 }
 

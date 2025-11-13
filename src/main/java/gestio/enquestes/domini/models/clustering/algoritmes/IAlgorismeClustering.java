@@ -2,7 +2,7 @@ package gestio.enquestes.domini.models.clustering.algoritmes;
 
 import gestio.enquestes.domini.models.Enquesta;
 import gestio.enquestes.domini.models.clustering.Clustering;
-import gestio.enquestes.domini.models.clustering.distancies.IDistancia;
+import gestio.enquestes.domini.models.clustering.distancies.DistanciaHeterogenia;
 
 /**
  * Interfície per als algoritmes de clustering.
@@ -17,6 +17,6 @@ public interface IAlgorismeClustering {
      * @param funcioDistancia Funció de distància a utilitzar
      * @return Resultat del clustering
      */
-    Clustering executar(Enquesta enquesta, int k, IDistancia funcioDistancia);
+    Clustering executar(Enquesta enquesta, int k, DistanciaHeterogenia funcioDistancia);
 
 }

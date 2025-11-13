@@ -1,7 +1,7 @@
 package gestio.enquestes.domini.models.clustering.algoritmes;
 
 import gestio.enquestes.domini.models.Enquesta;
-import gestio.enquestes.domini.models.clustering.distancies.IDistancia;
+import gestio.enquestes.domini.models.clustering.distancies.DistanciaHeterogenia;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,7 +46,7 @@ public class InicialitzacioRandom implements IInicialitzacioKMeans {
     }
 
     @Override
-    public List<Integer> inicialitzarMedoids(Enquesta enquesta, int k, IDistancia funcioDistancia) {
+    public List<Integer> inicialitzarMedoids(Enquesta enquesta, int k, DistanciaHeterogenia funcioDistancia) {
         List<Integer> medoids = new ArrayList<>();
         List<Integer> indexsEscollits = new ArrayList<>();
         int numIndividus = enquesta.getNumRespostes();

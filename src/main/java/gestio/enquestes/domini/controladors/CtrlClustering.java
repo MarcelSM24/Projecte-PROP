@@ -41,7 +41,7 @@ public class CtrlClustering {
                                      String nomAlgoritme,
                                      TipusDistancia tipusDistanciaGlobal) {
 
-        IDistancia funcioDistancia = new DistanciaHeterogenia(tipusDistanciaGlobal, enquesta.getRespostes());
+        DistanciaHeterogenia funcioDistancia = new DistanciaHeterogenia(tipusDistanciaGlobal, enquesta.getRespostes());
 
         IAlgorismeClustering algoritme = algoritmes.get(nomAlgoritme);
         if (algoritme == null) {

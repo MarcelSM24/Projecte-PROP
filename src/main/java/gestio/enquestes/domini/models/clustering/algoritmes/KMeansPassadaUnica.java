@@ -3,7 +3,7 @@ package gestio.enquestes.domini.models.clustering.algoritmes;
 import gestio.enquestes.domini.models.Enquesta;
 import gestio.enquestes.domini.models.clustering.Cluster;
 import gestio.enquestes.domini.models.clustering.Clustering;
-import gestio.enquestes.domini.models.clustering.distancies.IDistancia;
+import gestio.enquestes.domini.models.clustering.distancies.DistanciaHeterogenia;
 
 import java.util.List;
 
@@ -60,7 +60,7 @@ public class KMeansPassadaUnica extends KMeansBase {
     }
 
     @Override
-    public Clustering executar(Enquesta enquesta, int k, IDistancia funcioDistancia) {
+    public Clustering executar(Enquesta enquesta, int k, DistanciaHeterogenia funcioDistancia) {
         validarParametres(enquesta, k, funcioDistancia);
 
         // Crear l'objecte Clustering
@@ -83,11 +83,6 @@ public class KMeansPassadaUnica extends KMeansBase {
         clustering.setClusters(clusters);
 
         return clustering;
-    }
-
-    @Override
-    public String getNom() {
-        return "K-Means Single Pass (" + inicialitzacio.getNom() + ")";
     }
 
 }

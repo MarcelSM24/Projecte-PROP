@@ -2,7 +2,7 @@ package gestio.enquestes.domini.models.clustering;
 
 import gestio.enquestes.domini.models.Pregunta;
 import gestio.enquestes.domini.models.Enquesta;
-import gestio.enquestes.domini.models.clustering.distancies.IDistancia;
+import gestio.enquestes.domini.models.clustering.distancies.DistanciaHeterogenia;
 import gestio.enquestes.domini.models.clustering.distancies.TipusDistancia;
 import org.junit.Before;
 import org.junit.Test;
@@ -22,7 +22,7 @@ import static org.mockito.Mockito.*;
 public class ClusteringTest {
 
     private Enquesta mockEnquesta;
-    private IDistancia mockDistancia;
+    private DistanciaHeterogenia mockDistancia;
 
     @Before
     public void setUp() {
@@ -34,8 +34,8 @@ public class ClusteringTest {
         Pregunta p2 = mock(Pregunta.class);
         List<Pregunta> preguntas = Arrays.asList(p1, p2, mock(Pregunta.class));
         when(mockEnquesta.getPreguntes()).thenReturn(preguntas);
-        //mock IDistancia
-        mockDistancia = mock(IDistancia.class);
+        //mock DistanciaHeterogenia
+        mockDistancia = mock(DistanciaHeterogenia.class);
         when(mockDistancia.getTipus()).thenReturn(TipusDistancia.EUCLIDIANA);
     }
 
@@ -180,18 +180,5 @@ public class ClusteringTest {
         c.afegirCluster(cluster);
         Cluster found = c.getClusterDeIndividu(1);
         assertNull(found);
-    }
-
-    @Test
-    public void toString_containsKeyFields() {
-        Clustering c = new Clustering(2, mockEnquesta, mockDistancia);
-        // añadimos clusters para que el tamaño cambie
-        c.afegirCluster(mock(Cluster.class));
-        c.afegirCluster(mock(Cluster.class));
-        c.setCoeficientSilhouette(0.1);
-        String s = c.toString();
-        assertTrue(s.contains("k=" + c.getK()));
-        assertTrue(s.contains("clusters=" + c.getClusters().size()));
-        assertTrue(s.contains("coeficientSilhouette=") || s.contains("coeficientSilhouette")); // al menos aparece la etiqueta
     }
 }

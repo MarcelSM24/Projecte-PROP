@@ -150,11 +150,4 @@ public class Cluster {
     public boolean conteIndividu(int indexIndividu) {
         return indexsIndividus.contains(indexIndividu);
     }
-    
-    @Override
-    public String toString() {
-        return "Cluster{id=" + id + 
-               ", mida=" + getMida() + 
-               ", centroide=" + centroide + "}";
-    }
 }

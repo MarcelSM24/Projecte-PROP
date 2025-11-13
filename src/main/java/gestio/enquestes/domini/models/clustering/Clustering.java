@@ -1,7 +1,7 @@
 package gestio.enquestes.domini.models.clustering;
 
 import gestio.enquestes.domini.models.Enquesta;
-import gestio.enquestes.domini.models.clustering.distancies.IDistancia;
+import gestio.enquestes.domini.models.clustering.distancies.DistanciaHeterogenia;
 import gestio.enquestes.domini.models.clustering.distancies.TipusDistancia;
 
 import java.util.ArrayList;
@@ -21,7 +21,7 @@ public class Clustering {
 
     private List<Cluster> clusters;
     private Enquesta enquesta;
-    private IDistancia funcioDistancia;
+    private DistanciaHeterogenia funcioDistancia;
     private int k; // Nombre de clusters
     private Double coeficientSilhouette;
 
@@ -33,7 +33,7 @@ public class Clustering {
      * @param funcioDistancia Funció de distància a utilitzar
      * @throws IllegalArgumentException si els paràmetres no són vàlids
      */
-    public Clustering(int k, Enquesta enquesta, IDistancia funcioDistancia) {
+    public Clustering(int k, Enquesta enquesta, DistanciaHeterogenia funcioDistancia) {
         if (k <= 0) {
             throw new IllegalArgumentException("El nombre de clusters (k) ha de ser positiu");
         }
@@ -119,7 +119,7 @@ public class Clustering {
         return enquesta.getNumRespostes();
     }
 
-    public IDistancia getFuncioDistancia() {
+    public DistanciaHeterogenia getFuncioDistancia() {
         return funcioDistancia;
     }
 
@@ -147,16 +147,5 @@ public class Clustering {
             }
         }
         return null;
-    }
-
-    @Override
-    public String toString() {
-        return "Clustering{" +
-                "k=" + k +
-                ", numIndividus=" + getNumIndividus() +
-                ", tipusDistancia=" + getTipusDistancia() +
-                ", coeficientSilhouette=" + coeficientSilhouette +
-                ", clusters=" + clusters.size() +
-                "}";
     }
 }

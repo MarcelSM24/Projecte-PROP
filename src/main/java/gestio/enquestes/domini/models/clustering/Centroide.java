@@ -65,11 +65,6 @@ public class Centroide {
     }
     
     @Override
-    public String toString() {
-        return "Centroide" + Arrays.toString(coordenades);
-    }
-    
-    @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (obj == null || getClass() != obj.getClass()) return false;
