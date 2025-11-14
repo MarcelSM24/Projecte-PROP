@@ -36,7 +36,7 @@ import java.util.stream.Collectors;
  *     - Múltiple: índexs separats per ; o , (ex: "0;2;3" o "0,2,3")
  *     - Lliure: text directe
  * 
- * Per un exemple de fitxer CSV, vegeu el fitxer "enquesta_exemple.csv".
+ * Per un exemple de fitxer CSV, vegeu el fitxer "enquesta_exemple.csv" a la carpeta "csv-files".
  * 
  * @author Marcel Sanz Magnusson
  */
