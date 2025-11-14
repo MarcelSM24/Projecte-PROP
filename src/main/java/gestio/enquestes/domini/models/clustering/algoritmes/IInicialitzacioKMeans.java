@@ -7,9 +7,8 @@ import java.util.List;
 
 /**
  * Interfície per als mètodes d'inicialització de medoids en K-means.
- *
- * <p>Aquesta interfície permet definir diferents estratègies d'inicialització
- * dels medoids inicials en l'algoritme K-means, fent el codi més modular i extensible.</p>
+ * 
+ * @author Marcel Sanz Magnusson
  */
 public interface IInicialitzacioKMeans {
 
@@ -26,7 +25,7 @@ public interface IInicialitzacioKMeans {
     /**
      * Retorna el nom de l'estratègia d'inicialització.
      *
-     * @return Nom descriptiu de l'inicialització
+     * @return Nom
      */
     String getNom();
 }

@@ -5,9 +5,7 @@ import java.util.Arrays;
 /**
  * Representa el centroide (punt representatiu) d'un cluster.
  * 
- * El centroide és un vector que representa el "centre" d'un cluster,
- * calculat com la mitjana (o moda/mediana segons el tipus de variable)
- * de tots els vectors del cluster.
+ * @author Marcel Sanz Magnusson
  */
 public class Centroide {
     
@@ -17,7 +15,6 @@ public class Centroide {
      * Constructor que crea un centroide amb les coordenades especificades.
      * 
      * @param coordenades Array amb les coordenades del centroide
-     * @throws IllegalArgumentException si coordenades és null o buit
      */
     public Centroide(double[] coordenades) {
         if (coordenades == null || coordenades.length == 0) {
@@ -48,8 +45,6 @@ public class Centroide {
      * Actualitza les coordenades del centroide.
      * 
      * @param novesCoordenades Noves coordenades
-     * @throws IllegalArgumentException si les coordenades són null o buides,
-     *         o si la dimensió no coincideix amb la dimensió actual
      */
     public void setCoordenades(double[] novesCoordenades) {
         if (novesCoordenades == null || novesCoordenades.length == 0) {

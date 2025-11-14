@@ -8,6 +8,8 @@ import gestio.enquestes.domini.models.clustering.Clustering;
  * 
  * Les mètriques internes mesuren la qualitat dels clusters basant-se en
  * la cohesió (distàncies dins del cluster) i la separació (distàncies entre clusters).
+ * 
+ * @author Marcel Sanz Magnusson
  */
 public interface IAvaluacioClustering {
     
@@ -20,17 +22,4 @@ public interface IAvaluacioClustering {
      */
     double avaluar(Clustering clustering);
     
-    /**
-     * Retorna el nom de la mètrica.
-     * 
-     * @return Nom de la mètrica
-     */
-    String getNom();
-    
-    /**
-     * Retorna una descripció de com interpretar els valors de la mètrica.
-     * 
-     * @return Descripció de la interpretació
-     */
-    String getInterpretacio();
 }

@@ -5,6 +5,8 @@ import gestio.enquestes.domini.models.RespostaNumerica;
 
 /**
  * Calcula la distància entre dues respostes numèriques normalitzada pel rang.
+ * 
+ * @author Marcel Sanz Magnusson
  */
 public class DistanciaLocalNumerica implements IDistanciaLocal {
     

@@ -10,19 +10,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Classe base abstracta per algoritmes de clustering basats en K-means.
- *
- * <p>Aquesta classe proporciona funcionalitat comuna compartida entre
- * diferents variants de K-means (iteratiu, single pass, etc.), incloent:
- * <ul>
- *   <li>Validació de paràmetres</li>
- *   <li>Càlcul de distàncies per trobar el cluster més proper</li>
- *   <li>Creació inicial de clusters</li>
- * </ul>
- * </p>
- *
- * <p>Les classes derivades implementen la lògica específica d'execució
- * del clustering (iteratiu, single pass, etc.).</p>
+ * Classe base abstracta per algorismes de clustering basats en K-means.
+ * 
+ * @author Marcel Sanz Magnusson
  */
 public abstract class KMeansBase implements IAlgorismeClustering {
 
@@ -32,7 +22,6 @@ public abstract class KMeansBase implements IAlgorismeClustering {
      * Constructor amb una estratègia d'inicialització.
      *
      * @param inicialitzacio Estratègia d'inicialització dels medoids
-     * @throws IllegalArgumentException si la inicialització és null
      */
     protected KMeansBase(IInicialitzacioKMeans inicialitzacio) {
         if (inicialitzacio == null) {
@@ -47,7 +36,6 @@ public abstract class KMeansBase implements IAlgorismeClustering {
      * @param enquesta Enquesta amb les dades
      * @param k Nombre de clusters
      * @param funcioDistancia Funció de distància
-     * @throws IllegalArgumentException si els paràmetres no són vàlids
      */
     protected void validarParametres(Enquesta enquesta, int k, DistanciaHeterogenia funcioDistancia) {
         if (enquesta == null) {

@@ -6,6 +6,8 @@ import gestio.enquestes.domini.models.RespostaUnicaNoOrdenada;
 /**
  * Calcula la distància entre dues respostes d'una pregunta no ordenada.
  * Retorna 0.0 si són iguals, 1.0 si són diferents.
+ * 
+ * @author Marcel Sanz Magnusson
  */
 public class DistanciaLocalNoOrdenada implements IDistanciaLocal {
     

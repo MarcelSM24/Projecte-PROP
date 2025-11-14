@@ -11,40 +11,8 @@ import java.util.List;
 
 /**
  * Implementació de l'algoritme K-means iteratiu per clustering.
- *
- * <p><strong>Com funciona K-means:</strong>
- * K-means és un algoritme iteratiu que busca dividir les dades en k clusters
- * minimitzant la suma de distàncies entre els punts i els seus medoids.
- * </p>
- *
- * <p><strong>Algoritme:</strong>
- * <ol>
- *   <li><strong>Inicialització:</strong> Escollir k medoids inicials (amb l'estratègia seleccionada)</li>
- *   <li><strong>Iteració (fins a convergència):</strong>
- *     <ul>
- *       <li>Assignar cada individu al cluster del medoid més proper</li>
- *       <li>Recalcular els medoids de cada cluster (trobar el millor representant)</li>
- *       <li>Comprovar si els medoids han canviat (convergència)</li>
- *     </ul>
- *   </li>
- *   <li><strong>Resultat:</strong> Clustering òptim amb medoids ajustats</li>
- * </ol>
- * </p>
- *
- * <p><strong>Per què recalcular medoids?</strong>
- * Els medoids inicials poden no ser els millors representants dels clusters.
- * Recalcular-los després de cada assignació millora la qualitat del clustering
- * i permet que l'algoritme convergeixi cap a una solució òptima.
- * </p>
- *
- * <p>En aquesta implementació utilitzem una variant basada en medoids (K-medoids),
- * de manera que l'algoritme és totalment agnòstic del tipus de dades i només
- * requereix una funció de distància.</p>
- *
- * <p><strong>Diferenciació amb Single Pass:</strong>
- * Aquest és el K-means estàndard (iteratiu). Per a una variant d'una sola passada
- * sense iteracions, vegeu {@link KMeansPassadaUnica}.
- * </p>
+ * 
+ * @author Marcel Sanz Magnusson
  */
 public class KMeans extends KMeansBase {
 
@@ -53,22 +21,6 @@ public class KMeans extends KMeansBase {
 
     private int maxIteracions;
     private double tolerancia;
-
-    /**
-     * Constructor per defecte amb inicialització aleatòria.
-     */
-    public KMeans() {
-        this(new InicialitzacioRandom(), MAX_ITERACIONS_DEFAULT, TOLERANCIA_DEFAULT);
-    }
-
-    /**
-     * Constructor amb una llavor per a la inicialització aleatòria.
-     *
-     * @param seed Llavor per al generador aleatori
-     */
-    public KMeans(long seed) {
-        this(new InicialitzacioRandom(seed), MAX_ITERACIONS_DEFAULT, TOLERANCIA_DEFAULT);
-    }
 
     /**
      * Constructor amb una estratègia d'inicialització personalitzada.
@@ -102,12 +54,12 @@ public class KMeans extends KMeansBase {
     public Clustering executar(Enquesta enquesta, int k, DistanciaHeterogenia funcioDistancia) {
         validarParametres(enquesta, k, funcioDistancia);
 
-        // Crear l'objecte Clustering
+        // Crear Clustering
         Clustering clustering = new Clustering(k, enquesta, funcioDistancia);
 
         int numIndividus = enquesta.getNumRespostes();
 
-        // Inicialitzar medoids (índexs d'individus)
+        // Inicialitzar medoids
         List<Integer> medoids = inicialitzacio.inicialitzarMedoids(enquesta, k, funcioDistancia);
 
         // Crear clusters inicials
@@ -118,21 +70,21 @@ public class KMeans extends KMeansBase {
         int iteracio = 0;
 
         while (!haConvergit && iteracio < maxIteracions) {
-            // Pas 1: Buidar clusters
+            //Buidar clusters
             for (Cluster cluster : clusters) {
                 cluster.buidar();
             }
 
-            // Pas 2: Assignar cada individu al cluster del medoid més proper
+            //Assinar culster mes proper a cada individu
             assignarIndividusAClusters(clusters, clustering, funcioDistancia, numIndividus);
 
-            // Pas 3: Recalcular medoids per cada cluster
+            //Recalcular medoids per cada cluster
             List<Integer> nousMedoids = recalcularMedoids(clusters, clustering, funcioDistancia);
 
             // Comprovar convergència
             haConvergit = medoids.equals(nousMedoids);
 
-            // Actualitzar medoids i centroides placeholders
+            //Actualitzar medoids i centroides
             for (int i = 0; i < k; i++) {
                 clusters.get(i).setRepresentantIndex(nousMedoids.get(i));
                 double[] placeholder = clustering.getVectorIndividu(nousMedoids.get(i));
@@ -143,7 +95,7 @@ public class KMeans extends KMeansBase {
             iteracio++;
         }
 
-        // Assignar clusters al resultat
+        //Assignar clusters al resultat
         clustering.setClusters(clusters);
 
         return clustering;
@@ -176,7 +128,7 @@ public class KMeans extends KMeansBase {
 
         for (Cluster cluster : clusters) {
             if (cluster.esBuit()) {
-                // Si està buit, mantenim el representant anterior (si n'hi ha)
+                // Si està buit, mantenim el representant anterior
                 Integer existent = cluster.getRepresentantIndex();
                 nousMedoids.add(existent != null ? existent : 0);
                 continue;

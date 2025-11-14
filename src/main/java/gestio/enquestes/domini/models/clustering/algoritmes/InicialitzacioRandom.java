@@ -12,6 +12,8 @@ import java.util.Random;
  *
  * <p>Aquest mètode escull k medoids aleatòriament entre els individus disponibles,
  * assegurant que tots siguin diferents.</p>
+ * 
+ * @author Marcel Sanz Magnusson
  */
 public class InicialitzacioRandom implements IInicialitzacioKMeans {
 

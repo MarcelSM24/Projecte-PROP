@@ -8,6 +8,8 @@ import gestio.enquestes.domini.models.clustering.distancies.TipusDistancia;
  * Les classes que implementen aquesta interfície defineixen com s'agreguen
  * les distàncies locals (per pregunta) en una única distància global entre
  * dos individus.
+ * 
+ * @author Marcel Sanz Magnusson
  */
 public interface IAgregacioDistancia {
     

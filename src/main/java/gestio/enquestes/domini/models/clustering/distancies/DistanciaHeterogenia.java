@@ -18,6 +18,8 @@ import java.util.List;
  * Aquesta classe calcula la distància entre dues persones basant-se en les seves respostes.
  * Com que les preguntes poden ser de diferents tipus (numèriques, text, opcions múltiples, etc.),
  * hem de calcular la distància de manera diferent per cada tipus de pregunta.
+ * 
+ * @author Marcel Sanz Magnusson
  */
 public class DistanciaHeterogenia {
     
@@ -37,7 +39,6 @@ public class DistanciaHeterogenia {
      * @param respostesAEnquesta Llista amb totes les respostes de tots els individus
      */
     public DistanciaHeterogenia(TipusDistancia tipusAgregacio, List<RespostaAEnquesta> respostesAEnquesta) {
-        // Validacions bàsiques
         if (tipusAgregacio == null) {
             throw new IllegalArgumentException("El tipus d'agregació no pot ser null");
         }
@@ -45,14 +46,11 @@ public class DistanciaHeterogenia {
             throw new IllegalArgumentException("Les enquestes resoltes no poden ser null o buides");
         }
 
-        // Guardem el tipus de distància
         this.tipusDistancia = tipusAgregacio;
         
-        // Creem l'objecte d'agregació segons el tipus que ens han passat
         if (tipusAgregacio == TipusDistancia.MANHATTAN) {
             this.agregacio = new AgregacioManhattan();
         } else {
-            // Si no és Manhattan, aleshores és Euclidiana
             this.agregacio = new AgregacioEuclidiana();
         }
         
@@ -62,36 +60,30 @@ public class DistanciaHeterogenia {
     /**
      * Calcula la distància entre dos individus.
      * 
-     * @param vector1 Primer vector (no s'utilitza realment, però cal per la signatura)
-     * @param vector2 Segon vector (no s'utilitza realment, però cal per la signatura)
+     * @param vector1 Primer vector 
+     * @param vector2 Segon vector 
      * @param indexIndividu1 Índex del primer individu a la llista de respostes
      * @param indexIndividu2 Índex del segon individu a la llista de respostes
      * @return La distància entre els dos individus (un valor entre 0 i 1)
      */
     public double calcularDistancia(double[] vector1, double[] vector2, int indexIndividu1, int indexIndividu2) {
-        // Comprovem que els vectors tinguin la mateixa mida
         if (vector1.length != vector2.length) {
             throw new IllegalArgumentException("Els vectors han de tenir la mateixa dimensió.");
         }
-
-        // Comprovem que la mida dels vectors coincideixi amb el nombre de preguntes
         if (vector1.length != respostesAEnquesta.get(indexIndividu1).getRespostes().size()) {
             throw new IllegalArgumentException("La dimensió dels vectors no coincideix amb el nombre de preguntes resoltes.");
         }
 
-        // Array on guardarem les distàncies locals (una per cada pregunta)
         double[] distanciesLocals = new double[vector1.length];
         
-        // Agafem les respostes dels dos individus
         List<RespostaAPregunta> respostesIndividu1 = respostesAEnquesta.get(indexIndividu1).getRespostes();
         List<RespostaAPregunta> respostesIndividu2 = respostesAEnquesta.get(indexIndividu2).getRespostes();
 
-        // Per cada pregunta, calculem la distància local
+        // Distancia Local entre respostes
         for (int i = 0; i < vector1.length; i++) {
             distanciesLocals[i] = calcularDistanciaLocal(respostesIndividu1.get(i), respostesIndividu2.get(i));
         }
 
-        // Finalment, agreguem totes les distàncies locals en una sola distància global
         return agregacio.agregar(distanciesLocals);
     }
 
@@ -102,14 +94,11 @@ public class DistanciaHeterogenia {
      * @param resposta2 Segona resposta
      * @return Distància entre 0 i 1, o -1 si alguna resposta és null (per indicar que s'ha d'ignorar)
      */
+    //TODO: si dues respostes son null, la distancia local entre respostes ha de ser 0
     private double calcularDistanciaLocal(RespostaAPregunta resposta1, RespostaAPregunta resposta2) {
-        // Si alguna resposta és null, retornem -1 per indicar que s'ha d'ignorar
         if (resposta1 == null || resposta2 == null) {
             return -1.0;
         }
-        
-        // Depenent del tipus de resposta, utilitzem un calculador diferent
-        // Comprovem quin tipus és fent servir instanceof
         if (resposta1 instanceof RespostaNumerica) {
             DistanciaLocalNumerica calculador = new DistanciaLocalNumerica();
             return calculador.calcular(resposta1, resposta2);
@@ -126,7 +115,6 @@ public class DistanciaHeterogenia {
             DistanciaLocalLliure calculador = new DistanciaLocalLliure();
             return calculador.calcular(resposta1, resposta2);
         } else {
-            // Si no és cap dels tipus que coneixem, llencem una excepció
             throw new IllegalArgumentException(
                     "No s'ha trobat un calculador de distància per al tipus: " + resposta1.getClass().getName()
             );

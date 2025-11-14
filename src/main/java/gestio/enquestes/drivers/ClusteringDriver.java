@@ -13,18 +13,18 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * Driver interactiu per provar totes les funcionalitats de clustering.
+ * Driver interactiu per provar les funcionalitats de clustering.
  * 
- * <p>Permet:
- * <ul>
- *   <li>Crear enquestes i respostes manualment</li>
- *   <li>Importar enquestes des d'un fitxer CSV</li>
- *   <li>Provar tots els algoritmes i tipus de distància</li>
- *   <li>Gestionar múltiples clusterings</li>
- * </ul>
+ * Es pot utilitzar el driver de manera interactiva desde la linia de comandes.
  * 
- * <p>Format CSV esperat:
- * <pre>
+ * 
+ * Per la gestió de l'enquesta, es poden crear, afegir preguntes, afegir respostes de manera interactiva.
+ * Ademes tambe hem afegit la funcionalitat d'importar enquestes des d'un fitxer CSV.
+ * 
+ * En un futur es podran manejar més d'una enquesta alhora. Actualment esta limitat a una sola.
+ * 
+ * Format CSV esperat:
+ * 
  *   Línia 1: Nom, Descripció, categoria, creador
  *   Línies següents (preguntes): TipusPregunta, enunciat, valormax/min o opcions
  *     - NUMERICA: TipusPregunta, enunciat, min-max (ex: "18-80" o "18,80")
@@ -35,7 +35,10 @@ import java.util.stream.Collectors;
  *     - Ordenada/No ordenada: índex (0-based)
  *     - Múltiple: índexs separats per ; o , (ex: "0;2;3" o "0,2,3")
  *     - Lliure: text directe
- * </pre>
+ * 
+ * Per un exemple de fitxer CSV, vegeu el fitxer "enquesta_exemple.csv".
+ * 
+ * @author Marcel Sanz Magnusson
  */
 public class ClusteringDriver {
 
@@ -48,7 +51,6 @@ public class ClusteringDriver {
         scanner = new Scanner(System.in);
         enquestaActual = null;
 
-        // Bucle principal
         boolean continuar = true;
         while (continuar) {
             try {
@@ -304,7 +306,6 @@ public class ClusteringDriver {
             String linia;
             int numLinia = 0;
             
-            // Llegir metadades (primera línia: Nom, Descripció, categoria, creador)
             linia = br.readLine();
             if (linia == null || linia.trim().isEmpty()) {
                 System.out.println("Error: El fitxer està buit.");
@@ -321,10 +322,8 @@ public class ClusteringDriver {
             String categoria = metadades[2].trim();
             String creador = metadades[3].trim();
             
-            // Crear enquesta
             enquestaActual = new Enquesta(titol, descripcio, new Categoria(categoria), creador);
             
-            // Llegir preguntes (format: TipusPregunta, enunciat, valormax/min o opcions)
             while ((linia = br.readLine()) != null) {
                 numLinia++;
                 if (linia.trim().isEmpty()) continue;
@@ -339,12 +338,9 @@ public class ClusteringDriver {
                 String enunciat = parts[1].trim();
                 String tercerCamp = (parts.length > 2) ? parts[2].trim() : "";
                 
-                // Si el tercer camp està buit, potser és una línia de resposta (comença amb un nom que no és un tipus de pregunta)
-                // Tipus vàlids: NUMERICA, ORDENADA, NO_ORDENADA, MULTIPLE, LLIURE
                 if (!tipusPreg.equals("NUMERICA") && !tipusPreg.equals("ORDENADA") && 
                     !tipusPreg.equals("NO_ORDENADA") && !tipusPreg.equals("MULTIPLE") && 
                     !tipusPreg.equals("LLIURE")) {
-                    // Això probablement és una línia de resposta, tornar enrere
                     break;
                 }
                 
@@ -360,7 +356,6 @@ public class ClusteringDriver {
                                     min = Integer.parseInt(minMax[0].trim());
                                     max = Integer.parseInt(minMax[1].trim());
                                 } catch (NumberFormatException e) {
-                                    // Intentar amb coma
                                     minMax = tercerCamp.split(",");
                                     if (minMax.length == 2) {
                                         min = Integer.parseInt(minMax[0].trim());
@@ -375,7 +370,6 @@ public class ClusteringDriver {
                     case "ORDENADA":
                         List<String> opcionsList = new ArrayList<>();
                         if (!tercerCamp.isEmpty()) {
-                            // Opcions separades per ; o ,
                             String[] opcions = tercerCamp.contains(";") ? tercerCamp.split(";") : tercerCamp.split(",");
                             for (String op : opcions) {
                                 opcionsList.add(op.trim());
@@ -420,16 +414,12 @@ public class ClusteringDriver {
                 }
             }
             
-            // Si hem sortit del bucle perquè hem trobat una línia que no és pregunta,
-            // processar-la com a resposta i continuar amb les següents
             int numResposta = 0;
             if (linia != null && !linia.trim().isEmpty()) {
-                // Processar la primera línia de resposta
                 processarLiniaResposta(linia, numLinia);
                 numResposta++;
             }
             
-            // Continuar llegint respostes
             while ((linia = br.readLine()) != null) {
                 numLinia++;
                 if (linia.trim().isEmpty()) continue;
@@ -503,7 +493,6 @@ public class ClusteringDriver {
                 }
             } catch (Exception e) {
                 System.out.println("Advertència: Error processant resposta " + (i + 1) + " de la línia " + numLinia + ": " + e.getMessage());
-                // Crear una resposta per defecte segons el tipus
                 if (p instanceof PreguntaNumerica) {
                     PreguntaNumerica pNum = (PreguntaNumerica) p;
                     resposta = new RespostaNumerica(0, pNum.getValorMax(), pNum.getValorMin());
@@ -580,7 +569,7 @@ public class ClusteringDriver {
         }
         
         System.out.println("Algoritmes disponibles:");
-        System.out.println("1. KMeans amb inicialització random");
+        System.out.println("1. KMeans amb inicialització Random");
         System.out.println("2. KMeans amb inicialització KMeansPlusPlus");
         System.out.println("3. KMeansPlusPlus subòptim");
         System.out.print("Escull algoritme (1-3): ");
@@ -590,7 +579,7 @@ public class ClusteringDriver {
         switch (algoOpcio) {
             case 1: algoritme = "kmeans-random"; break;
             case 2: algoritme = "kmeans-plusplus"; break;
-            case 3: algoritme = "kmeans-singlepass-plusplus"; break;
+            case 3: algoritme = "kmeansplusplus-suboptim"; break;
             default:
                 System.out.println("Opció no vàlida. S'utilitzarà KMeans amb inicialització KMeansPlusPlus.");
                 algoritme = "kmeans-plusplus";

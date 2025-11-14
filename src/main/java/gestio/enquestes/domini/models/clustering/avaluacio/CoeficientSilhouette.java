@@ -12,16 +12,12 @@ import java.util.List;
  * El coeficient de Silhouette mesura com de similar és cada individu als membres
  * del seu propi cluster en comparació amb els individus d'altres clusters.
  * 
- * Fórmules:
- * - s(i) = (b(i) - a(i)) / max{a(i), b(i)}
- * - a(i): distància mitjana entre i i la resta d'elements del seu cluster (cohesió)
- * - b(i): distància mitjana mínima entre i i els elements de qualsevol altre cluster (separació)
- * - S = (1/n) * Σ s(i)
- * 
  * Interpretació:
  * - S ≈ 1: Clusters ben separats i compactes (excel·lent)
  * - S ≈ 0: Individus propers a les fronteres entre clusters (acceptable)
  * - S < 0: Molts individus incorrectament assignats (dolent)
+ * 
+ * @author Marcel Sanz Magnusson
  */
 public class CoeficientSilhouette implements IAvaluacioClustering {
     
@@ -34,14 +30,13 @@ public class CoeficientSilhouette implements IAvaluacioClustering {
         int numIndividus = clustering.getNumIndividus();
         List<Cluster> clusters = clustering.getClusters();
         
-        // Cas especial: si només hi ha 1 cluster, el coeficient no té sentit
         if (clusters.size() <= 1) {
             throw new IllegalArgumentException(
                 "El coeficient de Silhouette requereix almenys 2 clusters. Clusters: " + clusters.size()
             );
         }
         
-        // Cas especial: si tots els clusters tenen mida 1, retornar 0
+        // Si tots els clusters tenen mida 1, retornar 0
         boolean totsSingulars = true;
         for (Cluster cluster : clusters) {
             if (cluster.getMida() > 1) {
@@ -55,7 +50,7 @@ public class CoeficientSilhouette implements IAvaluacioClustering {
         
         double sumaSilhouettes = 0.0;
         
-        // Calcular s(i) per cada individu
+        // Calcular silhouette per cada individu
         for (int i = 0; i < numIndividus; i++) {
             double silhouette = calcularSilhouetteIndividu(i, clustering);
             sumaSilhouettes += silhouette;
@@ -79,18 +74,18 @@ public class CoeficientSilhouette implements IAvaluacioClustering {
             throw new IllegalStateException("L'individu " + indexIndividu + " no pertany a cap cluster");
         }
         
-        // Calcular a(i): cohesió (distància mitjana dins del cluster propi)
+        // Distància mitjana dins del cluster propi
         double cohesio = calcularCohesio(indexIndividu, clusterPropi, clustering);
         
-        // Calcular b(i): separació (distància mitjana mínima a altres clusters)
+        // Distància mitjana mínima a altres clusters
         double separacio = calcularSeparacio(indexIndividu, clusterPropi, clustering);
         
-        // Cas especial: si el cluster només té 1 element, s(i) = 0
+        // Si el cluster només té 1 element, silhouette = 0
         if (clusterPropi.getMida() == 1) {
             return 0.0;
         }
         
-        // Calcular s(i) = (b(i) - a(i)) / max{a(i), b(i)}
+        // S(i) = (b(i) - a(i)) / max{a(i), b(i)}
         double maxim = Math.max(cohesio, separacio);
         
         if (maxim == 0.0) {
@@ -101,8 +96,7 @@ public class CoeficientSilhouette implements IAvaluacioClustering {
     }
     
     /**
-     * Calcula a(i): la distància mitjana entre l'individu i la resta d'elements
-     * del seu propi cluster (cohesió).
+     * Distància mitjana entre l'individu i la resta d'elementsdel seu propi cluster.
      * 
      * @param indexIndividu Índex de l'individu
      * @param clusterPropi Cluster al qual pertany l'individu
@@ -120,10 +114,9 @@ public class CoeficientSilhouette implements IAvaluacioClustering {
         double sumaDistancies = 0.0;
         int count = 0;
         DistanciaHeterogenia funcioDistancia = clustering.getFuncioDistancia();
-        // Placeholder per a distància; la DistanciaHeterogenia utilitza els índexs per accedir a les respostes
         double[] placeholder = clustering.getVectorIndividu(indexIndividu);
         
-        // Calcular distància a tots els altres membres del cluster
+        // Distàncies a tots els altres membres del cluster
         for (int indexAltre : membresCluster) {
             if (indexAltre != indexIndividu) {
                 double distancia = funcioDistancia.calcularDistancia(
@@ -142,8 +135,7 @@ public class CoeficientSilhouette implements IAvaluacioClustering {
     }
     
     /**
-     * Calcula b(i): la distància mitjana mínima entre l'individu i els elements
-     * de qualsevol altre cluster (separació).
+     * Distància mitjana mínima entre l'individu i els elements de qualsevol altre cluster.
      * 
      * @param indexIndividu Índex de l'individu
      * @param clusterPropi Cluster al qual pertany l'individu
@@ -156,17 +148,17 @@ public class CoeficientSilhouette implements IAvaluacioClustering {
         DistanciaHeterogenia funcioDistancia = clustering.getFuncioDistancia();
         double[] placeholder = clustering.getVectorIndividu(indexIndividu);
         
-        // Per cada cluster diferent del propi
+        
         for (Cluster altreCluster : clusters) {
             if (altreCluster.getId() == clusterPropi.getId()) {
                 continue; // Saltar el cluster propi
             }
             
-            // Calcular distància mitjana a aquest cluster
+            // Distàncies a tots els altres membres del cluster
             List<Integer> membresAltreCluster = altreCluster.getIndexsIndividus();
             
             if (membresAltreCluster.isEmpty()) {
-                continue; // Saltar clusters buits
+                continue;
             }
             
             double sumaDistancies = 0.0;
@@ -192,16 +184,4 @@ public class CoeficientSilhouette implements IAvaluacioClustering {
         return distanciaMinima == Double.MAX_VALUE ? 0.0 : distanciaMinima;
     }
     
-    @Override
-    public String getNom() {
-        return "Coeficient de Silhouette";
-    }
-    
-    @Override
-    public String getInterpretacio() {
-        return "Valors entre -1 i 1:\n" +
-               "  S ≈ 1:  Clusters ben separats i compactes (excel·lent)\n" +
-               "  S ≈ 0:  Individus propers a fronteres entre clusters (acceptable)\n" +
-               "  S < 0:  Molts individus incorrectament assignats (dolent)";
-    }
 }

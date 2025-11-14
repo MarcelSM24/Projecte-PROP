@@ -7,6 +7,8 @@ import gestio.enquestes.domini.models.clustering.distancies.TipusDistancia;
  * 
  * Calcula l'arrel quadrada de la mitjana dels quadrats de les distàncies locals vàlides.
  * Les distàncies locals amb valor -1.0 (valors faltants) s'ignoren.
+ * 
+ * @author Marcel Sanz Magnusson
  */
 public class AgregacioEuclidiana implements IAgregacioDistancia {
     

@@ -8,38 +8,10 @@ import gestio.enquestes.domini.models.clustering.distancies.DistanciaHeterogenia
 import java.util.List;
 
 /**
- * Implementació d'un algoritme de clustering amb una sola passada (sense iteracions).
- *
- * <p><strong>NOTA IMPORTANT:</strong> Aquest NO és l'algoritme K-means estàndard.
- * K-means per definició és un algoritme iteratiu que recalcula els medoids fins
- * a la convergència. Aquest algoritme és una variant simplificada que només
- * fa una assignació inicial sense iteracions.</p>
- *
- * <p><strong>Com funciona:</strong>
- * <ol>
- *   <li>Inicialitza k medoids amb l'estratègia seleccionada (aleatòria o K-means++)</li>
- *   <li>Assigna cada individu al cluster del medoid més proper</li>
- *   <li>FI (no recalcula medoids, no itera)</li>
- * </ol>
- * </p>
- *
- * <p><strong>Quan utilitzar:</strong>
- * <ul>
- *   <li>✅ Quan la velocitat és crítica i acceptes una qualitat lleugerament menor</li>
- *   <li>✅ Quan les dades estan ben separades i utilitzes inicialització K-means++</li>
- *   <li>❌ NO per a la majoria de casos: utilitza {@link KMeans} iteratiu per millor qualitat</li>
- * </ul>
- * </p>
- *
- * <p><strong>Comparació amb K-means iteratiu:</strong>
- * <ul>
- *   <li><strong>K-means iteratiu:</strong> Inicialitza → Assigna → Recalcula medoids → Itera fins a convergència</li>
- *   <li><strong>Single Pass:</strong> Inicialitza → Assigna → FI</li>
- * </ul>
- * </p>
- *
- * <p>Aquest algoritme accepta qualsevol estratègia d'inicialització, maximitzant
- * la modularitat del sistema.</p>
+ * Implementació d'un algorisme de clustering amb una sola passada (sense iteracions).
+ * Classe utilitzada per l'algorisme K-MeansPlusPlus.
+ * 
+ * @author Marcel Sanz Magnusson
  */
 public class KMeansPassadaUnica extends KMeansBase {
 

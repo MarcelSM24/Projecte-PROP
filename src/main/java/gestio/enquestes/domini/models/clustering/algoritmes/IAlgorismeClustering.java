@@ -6,6 +6,8 @@ import gestio.enquestes.domini.models.clustering.distancies.DistanciaHeterogenia
 
 /**
  * Interfície per als algoritmes de clustering.
+ * 
+ * @author Marcel Sanz Magnusson
  */
 public interface IAlgorismeClustering {
 

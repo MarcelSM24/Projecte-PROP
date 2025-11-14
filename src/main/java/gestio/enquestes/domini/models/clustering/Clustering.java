@@ -1,6 +1,8 @@
 package gestio.enquestes.domini.models.clustering;
 
 import gestio.enquestes.domini.models.Enquesta;
+import gestio.enquestes.domini.models.clustering.avaluacio.CoeficientSilhouette;
+import gestio.enquestes.domini.models.clustering.avaluacio.IAvaluacioClustering;
 import gestio.enquestes.domini.models.clustering.distancies.DistanciaHeterogenia;
 import gestio.enquestes.domini.models.clustering.distancies.TipusDistancia;
 
@@ -16,6 +18,8 @@ import java.util.List;
  * - Les dades originals (enquestes resoltes)
  * - La funció de distància utilitzada
  * - Mètriques d'avaluació (coeficient de silhouette, etc.)
+ * 
+ * @author Marcel Sanz Magnusson
  */
 public class Clustering {
 
@@ -31,7 +35,6 @@ public class Clustering {
      * @param k Nombre de clusters
      * @param dadesOriginals Enquestes resoltes originals
      * @param funcioDistancia Funció de distància a utilitzar
-     * @throws IllegalArgumentException si els paràmetres no són vàlids
      */
     public Clustering(int k, Enquesta enquesta, DistanciaHeterogenia funcioDistancia) {
         if (k <= 0) {
@@ -61,15 +64,41 @@ public class Clustering {
         this.coeficientSilhouette = null;
     }
 
-    public List<Cluster> getClusters() {
-        return Collections.unmodifiableList(clusters);
-    }
 
     public void afegirCluster(Cluster cluster) {
         if (cluster == null) {
             throw new IllegalArgumentException("El cluster no pot ser null");
         }
         clusters.add(cluster);
+    }
+
+    /**
+     * Avalua aquest clustering amb el Coeficient de Silhouette i actualitza el coeficient.
+     * 
+     * @return Coeficient de Silhouette calculat
+     */
+    public double avaluarAmbSilhouette() {
+        CoeficientSilhouette silhouette = new CoeficientSilhouette();
+        double coeficient = silhouette.avaluar(this);
+        this.setCoeficientSilhouette(coeficient);
+        return coeficient;
+    }
+    
+    /**
+     * Avalua aquest clustering amb una mètrica específica.
+     * 
+     * @param metrica Mètrica a utilitzar
+     * @return Valor de la mètrica
+     */
+    public double avaluar(IAvaluacioClustering metrica) {
+        return metrica.avaluar(this);
+    }
+
+
+    //Getters i setters
+
+    public List<Cluster> getClusters() {
+        return Collections.unmodifiableList(clusters);
     }
 
     public void setClusters(List<Cluster> clusters) {
@@ -90,13 +119,6 @@ public class Clustering {
 
     public Enquesta getEnquesta() { return enquesta; }
 
-    /**
-     * Retorna el vector de respostes d'un individu específic.
-     *
-     * @param index Índex de l'individu
-     * @return Vector de respostes
-     * @throws IndexOutOfBoundsException si l'índex és invàlid
-     */
     public double[] getVectorIndividu(int index) {
         int numIndividus = enquesta.getNumRespostes();
         if (index < 0 || index >= numIndividus) {
@@ -104,17 +126,10 @@ public class Clustering {
                     "Índex invàlid: " + index + ". Rang vàlid: [0, " + (numIndividus - 1) + "]"
             );
         }
-        // Per algoritmes basats exclusivament en distància, el contingut del vector no s'utilitza.
-        // Només cal mantenir la dimensió per satisfer la signatura de la funció de distància.
         int dimensio = enquesta.getPreguntes().size();
         return new double[dimensio];
     }
 
-    /**
-     * Retorna el nombre total d'individus.
-     *
-     * @return Nombre d'individus
-     */
     public int getNumIndividus() {
         return enquesta.getNumRespostes();
     }
@@ -148,4 +163,5 @@ public class Clustering {
         }
         return null;
     }
+    
 }

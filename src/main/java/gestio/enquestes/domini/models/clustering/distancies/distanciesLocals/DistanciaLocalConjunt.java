@@ -10,6 +10,8 @@ import java.util.Set;
 /**
  * Calcula la distància entre dues respostes de conjunts utilitzant la distància de Jaccard.
  * Retorna 1 - Jaccard, on Jaccard és la intersecció sobre la unió.
+ * 
+ * @author Marcel Sanz Magnusson
  */
 public class DistanciaLocalConjunt implements IDistanciaLocal {
     

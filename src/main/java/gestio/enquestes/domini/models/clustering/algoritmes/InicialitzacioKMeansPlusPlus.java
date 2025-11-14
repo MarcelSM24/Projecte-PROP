@@ -9,14 +9,8 @@ import java.util.Random;
 
 /**
  * Implementació d'inicialització K-means++ per a K-means.
- *
- * <p>Aquest mètode utilitza l'estratègia K-means++ per escollir els medoids inicials:
- * <ol>
- *   <li>Escull el primer medoid uniformement a l'atzar</li>
- *   <li>Per cada medoid restant, escull un individu amb probabilitat proporcional
- *       al quadrat de la distància mínima als medoids ja seleccionats</li>
- * </ol>
- * Això garanteix una millor distribució inicial dels medoids.</p>
+ * 
+ * @author Marcel Sanz Magnusson
  */
 public class InicialitzacioKMeansPlusPlus implements IInicialitzacioKMeans {
 
