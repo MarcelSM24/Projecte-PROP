@@ -3,17 +3,27 @@ package gestio.enquestes.domini.models;
 public class RespostaNumerica extends RespostaAPregunta {
 
     private int valorEscollit;
-
     private int max;
     private int min;
 
     public RespostaNumerica(int valorEscollit, int max, int min) {
-        this.valorEscollit = valorEscollit;
         this.max = max;
         this.min = min;
+        if (valorEscollit < min || valorEscollit > max) {
+            throw new IllegalArgumentException(
+                    String.format("El valor escollit (%d) ha d'estar entre %d i %d.", valorEscollit, min, max)
+            );
+        }
+
+        this.valorEscollit = valorEscollit;
     }
 
     public void setValorEscollit(int valor) {
+        if (valor < min || valor > max) {
+            throw new IllegalArgumentException(
+                    String.format("El valor escollit (%d) ha d'estar entre %d i %d.", valor, min, max)
+            );
+        }
         this.valorEscollit = valor;
     }
 
@@ -37,10 +47,6 @@ public class RespostaNumerica extends RespostaAPregunta {
         this.min = min;
     }
 
-    @Override
-    public String getTipusResposta() {
-        return "NUMERICA";
-    }
 
     @Override
     public Object getValorDeResposta() {

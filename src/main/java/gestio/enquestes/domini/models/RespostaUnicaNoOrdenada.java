@@ -17,11 +17,6 @@ public class RespostaUnicaNoOrdenada extends RespostaAPregunta {
     }
 
     @Override
-    public String getTipusResposta() {
-        return "UNICA_NO_ORDENADA";
-    }
-
-    @Override
     public Object getValorDeResposta() {
         return opcioEscollida;
     }

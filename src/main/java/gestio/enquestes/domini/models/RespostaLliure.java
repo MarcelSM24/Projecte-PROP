@@ -17,11 +17,6 @@ public class RespostaLliure extends RespostaAPregunta {
     }
 
     @Override
-    public String getTipusResposta() {
-        return "LLIURE";
-    }
-
-    @Override
     public Object getValorDeResposta() {
         return contingut;
     }

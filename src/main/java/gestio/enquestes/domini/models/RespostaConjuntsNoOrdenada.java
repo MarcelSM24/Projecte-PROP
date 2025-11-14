@@ -38,10 +38,6 @@ public class RespostaConjuntsNoOrdenada extends RespostaAPregunta {
         return numOpcions;
     }
 
-    @Override
-    public String getTipusResposta() {
-        return "CONJUNT_NO_ORDENAT";
-    }
 
     @Override
     public Object getValorDeResposta() {
