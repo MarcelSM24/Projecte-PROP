@@ -18,7 +18,7 @@ public class Cluster {
     private int id;
     private Centroide centroide;
     private List<Integer> indexsIndividus;
-    /** Índex de l'individu representant (medoide) del cluster per a algoritmes basats en distància */
+    /** Índex de l'individu representant (medoide) del cluster */
     private Integer representantIndex;
     
     /**
