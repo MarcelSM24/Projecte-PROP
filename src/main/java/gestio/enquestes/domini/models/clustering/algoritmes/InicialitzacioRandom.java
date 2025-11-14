@@ -10,8 +10,7 @@ import java.util.Random;
 /**
  * Implementació d'inicialització aleatòria per a K-means.
  *
- * <p>Aquest mètode escull k medoids aleatòriament entre els individus disponibles,
- * assegurant que tots siguin diferents.</p>
+ * Aquest mètode escull k medoids aleatòriament entre els individus disponibles.
  * 
  * @author Marcel Sanz Magnusson
  */
@@ -64,16 +63,7 @@ public class InicialitzacioRandom implements IInicialitzacioKMeans {
         return medoids;
     }
 
-    @Override
-    public String getNom() {
-        return "Random";
-    }
-
-    /**
-     * Obté el generador aleatori utilitzat.
-     *
-     * @return Generador aleatori
-     */
+    //Getter
     public Random getRandom() {
         return random;
     }

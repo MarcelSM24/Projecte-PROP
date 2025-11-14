@@ -111,11 +111,7 @@ public abstract class KMeansBase implements IAlgorismeClustering {
         return clusters;
     }
 
-    /**
-     * Obté l'estratègia d'inicialització utilitzada.
-     *
-     * @return Estratègia d'inicialització
-     */
+    //Getter
     public IInicialitzacioKMeans getInicialitzacio() {
         return inicialitzacio;
     }

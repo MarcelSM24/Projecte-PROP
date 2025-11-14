@@ -130,8 +130,12 @@ public class CoeficientSilhouette implements IAvaluacioClustering {
             }
         }
         
-        // Retornar la mitjana
-        return count > 0 ? sumaDistancies / count : 0.0;
+        //Si hi ha almenys una distància calculada, retornem la mitjana.
+        if (count > 0) {
+            return sumaDistancies / count;
+        } else {
+            return 0.0;
+        }
     }
     
     /**
@@ -181,7 +185,12 @@ public class CoeficientSilhouette implements IAvaluacioClustering {
             }
         }
         
-        return distanciaMinima == Double.MAX_VALUE ? 0.0 : distanciaMinima;
+        //Si no s'ha trobat cap distància mínima, retornem 0.0.
+        if (distanciaMinima == Double.MAX_VALUE) {
+            return 0.0;
+        } else {
+            return distanciaMinima;
+        }
     }
     
 }

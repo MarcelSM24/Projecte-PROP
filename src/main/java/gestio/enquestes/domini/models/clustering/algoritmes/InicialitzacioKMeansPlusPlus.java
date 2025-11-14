@@ -99,16 +99,7 @@ public class InicialitzacioKMeansPlusPlus implements IInicialitzacioKMeans {
         return medoids;
     }
 
-    @Override
-    public String getNom() {
-        return "K-Means++";
-    }
-
-    /**
-     * Obté el generador aleatori utilitzat.
-     *
-     * @return Generador aleatori
-     */
+    //Getter
     public Random getRandom() {
         return random;
     }

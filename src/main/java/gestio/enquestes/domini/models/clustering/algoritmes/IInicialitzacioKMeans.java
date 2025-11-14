@@ -22,11 +22,5 @@ public interface IInicialitzacioKMeans {
      */
     List<Integer> inicialitzarMedoids(Enquesta enquesta, int k, DistanciaHeterogenia funcioDistancia);
 
-    /**
-     * Retorna el nom de l'estratègia d'inicialització.
-     *
-     * @return Nom
-     */
-    String getNom();
 }
 
