@@ -3,14 +3,17 @@ package gestio.enquestes.domini.models;
 import org.junit.Before;
 import org.junit.Test;
 
+import static org.mockito.Mockito.*;
 import static org.junit.Assert.*;
 
 public class AdministradorTest {
     private Administrador administrador;
+    private Enquesta mockEnquesta;
 
     @Before
     public void setUp() {
         administrador = new Administrador("admin1", "Admin Name", "mailadmin@ejemplo.com", "adminpass", "SuperAdmin");
+        mockEnquesta = mock(Enquesta.class);
     }
 
     @Test
@@ -18,7 +21,7 @@ public class AdministradorTest {
         assertNotNull(administrador);
         assertEquals("admin1", administrador.getIdUsuari());
         assertEquals("Admin Name", administrador.getNom());
-        assertEquals("maildeadmin@ejemplo.com", administrador.getEmail());
+        assertEquals("mailadmin@ejemplo.com", administrador.getEmail());
         assertEquals("adminpass", administrador.getPassword());
         assertEquals("SuperAdmin", administrador.getCodiAdmin());
     }
@@ -39,13 +42,12 @@ public class AdministradorTest {
         assertTrue(administrador.getEnquestes().isEmpty());
     }
 
-    /**@Test
+    @Test
     public void afegirEnquesta_ok_addsEnquesta() {
-        Enquesta enquesta = new Enquesta("enq1", "Survey 1");
-        administrador.afegirEnquesta(enquesta);
+        administrador.afegirEnquesta(mockEnquesta);
         assertEquals(1, administrador.getEnquestes().size());
-        assertTrue(administrador.getEnquestes().contains(enquesta));
-    }*/
+        assertTrue(administrador.getEnquestes().contains(mockEnquesta));
+    }
 
     @Test
     public void incrementarEnquestesCreades_ok_incrementsCount() {

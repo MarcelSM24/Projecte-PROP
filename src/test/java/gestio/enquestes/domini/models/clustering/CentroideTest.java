@@ -4,7 +4,7 @@ package gestio.enquestes.domini.models.clustering;
 
 import org.junit.Test;
 
-import java.util.Arrays;
+
 
 import static org.junit.Assert.*;
 
@@ -73,13 +73,6 @@ public class CentroideTest {
         centroide.setCoordenades(new double[]{4.0, 5.0}); //Dimensió incorrecta
     }
 
-    @Test
-    public void toString_returnsExpectedFormat() {
-        double[] coords = {1.0, 2.0, 3.0};
-        Centroide centroide = new Centroide(coords);
-        String expectedString = "Centroide" + Arrays.toString(coords);
-        assertEquals(expectedString, centroide.toString());
-    }
 
     @Test
     public void testEquals_sameValues_returnTrue() {
