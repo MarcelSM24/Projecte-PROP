@@ -26,3 +26,15 @@ java {
         languageVersion = JavaLanguageVersion.of(21)
     }
 }
+
+javadoc {
+    options.encoding = 'UTF-8'
+    options.memberLevel = JavadocMemberLevel.PUBLIC
+    options.author = true
+    options.version = true
+    options.addStringOption('Xdoclint:none', '-quiet') // evita errors estrictes
+    destinationDir = file("$buildDir/docs/javadoc")
+}
+
+
+
