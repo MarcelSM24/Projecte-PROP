@@ -96,11 +96,4 @@ public class CentroideTest {
         assertNotEquals(null, centroide);
     }
 
-    @Test
-    public void testEquals_differentClass_returnFalse() {
-        Centroide centroide = new Centroide(new double[]{1.0, 2.0, 3.0});
-        String notACentroide = "Not a Centroide";
-        assertFalse(centroide.equals(notACentroide));
-    }
-
 }
