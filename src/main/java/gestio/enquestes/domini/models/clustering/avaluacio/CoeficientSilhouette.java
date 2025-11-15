@@ -15,7 +15,7 @@ import java.util.List;
  * Interpretació:
  * - S ≈ 1: Clusters ben separats i compactes (excel·lent)
  * - S ≈ 0: Individus propers a les fronteres entre clusters (acceptable)
- * - S < 0: Molts individus incorrectament assignats (dolent)
+ * - S ≈ -1: Molts individus incorrectament assignats (dolent)
  * 
  * @author Marcel Sanz Magnusson
  */

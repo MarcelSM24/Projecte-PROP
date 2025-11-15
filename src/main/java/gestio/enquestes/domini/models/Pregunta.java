@@ -1,24 +1,54 @@
 package gestio.enquestes.domini.models;
 
+
+/**
+ * Implementació de la classe abstracta pregunta.
+ * Conté l’enunciat de la pregunta i la referència a l'enquesta a la qual pertany.
+ *
+ * @author Carles Ramon Fortuny
+ */
+
+
 public abstract class Pregunta {
 
-    // Atributs
+    /** Text que descriu l’enunciat*/
     private String enunciatPregunta;
+
+    /** Enquesta a la qual pertany aquesta pregunta.*/
     private Enquesta enquesta;    // Relació amb Enquesta
 
-    // Constructor
+    /**
+     * Constructor de la classe Pregunta.
+     *
+     * @param enunciatPregunta Enunciat o text de la pregunta.
+     * @param enquesta Enquesta a la qual pertany la pregunta.
+     */
     public Pregunta(String enunciatPregunta, Enquesta enquesta) {
+        if (enunciatPregunta == null || enunciatPregunta.isEmpty()) {
+            throw new IllegalArgumentException("L'enunciat de la pregunta no pot estar buit.");
+        }
         this.enunciatPregunta = enunciatPregunta;
         this.enquesta = enquesta;
     }
 
+    /**
+     * Retorna el tipus concret de la pregunta.
+     *
+     * @return Tipus de pregunta en format text.
+     */
     public abstract String getTipusPregunta();
 
-    // Getters i setters
+    /**@return Enunciat de la pregunta.*/
     public String getEnunciatPregunta() {
         return enunciatPregunta;
     }
 
+    /**
+     * Modifica l’enunciat de la pregunta.
+     *
+     * @param enunciatPregunta Nou enunciat de la pregunta.
+     * @throws IllegalArgumentException si l’enunciat és nul o buit.
+     */
     public void setEnunciatPregunta(String enunciatPregunta) {
         if (enunciatPregunta == null || enunciatPregunta.isEmpty()) {
             throw new IllegalArgumentException("L'enunciat de la pregunta no pot estar buit.");
@@ -26,6 +56,7 @@ public abstract class Pregunta {
         this.enunciatPregunta = enunciatPregunta;
     }
 
+    /** @return Enquesta associada.*/
     public Enquesta getEnquesta() {
         return enquesta;
     }

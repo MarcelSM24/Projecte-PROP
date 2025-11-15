@@ -33,7 +33,7 @@ public class Clustering {
      * Constructor que crea un clustering amb els paràmetres especificats.
      *
      * @param k Nombre de clusters
-     * @param dadesOriginals Enquestes resoltes originals
+     * @param enquesta Enquestes resoltes originals
      * @param funcioDistancia Funció de distància a utilitzar
      */
     public Clustering(int k, Enquesta enquesta, DistanciaHeterogenia funcioDistancia) {
