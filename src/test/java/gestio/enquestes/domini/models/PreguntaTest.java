@@ -7,17 +7,12 @@ import static org.junit.Assert.*;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * Proves JUnit 4 per a la jerarquia de classes Pregunta.
- * Inclou validacions de rang i proves polimòrfiques.
- */
 public class PreguntaTest {
 
     private Enquesta enquestaDummy;
     private static final String ENUNCIAT_BASE = "Enunciat de prova";
 
     @Before
-
     public void setUp() {
         Categoria categoriaDummy = new Categoria("T");
         enquestaDummy = new Enquesta("E001", "Enquesta de prova", categoriaDummy, "S");

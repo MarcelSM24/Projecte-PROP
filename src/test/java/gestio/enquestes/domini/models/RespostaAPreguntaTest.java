@@ -6,10 +6,7 @@ import static org.junit.Assert.*;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * Proves JUnit 4 per a la jerarquia de classes RespostaAPregunta.
- * Inclou validacions específiques per a cada subclasse.
- */
+
 public class RespostaAPreguntaTest {
 
     // =======================================================
