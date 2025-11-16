@@ -8,7 +8,11 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Implementació d'inicialització K-means++ per a K-means.
+ * Implementació d'inicialització K-means++ per a algorismes de clustering.
+ * 
+ * Aquest mètode implementa l'algoritme K-means++ que selecciona els representants
+ * inicials (centroides o medoids) de manera intel·ligent per millorar la qualitat
+ * del clustering. Funciona tant per K-means com per K-medoids.
  * 
  * @author Marcel Sanz Magnusson
  */
@@ -45,7 +49,7 @@ public class InicialitzacioKMeansPlusPlus implements IInicialitzacioKMeans {
     }
 
     @Override
-    public List<Integer> inicialitzarMedoids(Enquesta enquesta, int k, DistanciaHeterogenia funcioDistancia) {
+    public List<Integer> inicialitzarIndexInicials(Enquesta enquesta, int k, DistanciaHeterogenia funcioDistancia) {
         List<Integer> indicesSeleccionats = new ArrayList<>();
         int numIndividus = enquesta.getNumRespostes();
 
@@ -53,9 +57,8 @@ public class InicialitzacioKMeansPlusPlus implements IInicialitzacioKMeans {
         int primerIndex = random.nextInt(numIndividus);
         indicesSeleccionats.add(primerIndex);
 
-        // Escollir la resta de centroides/medoids
+        // Escollir la resta de representants inicials
         // Utilitzem distàncies entre individus perquè funciona tant per K-means com per K-medoids
-        // (durant la inicialització, els "centroides" són simplement vectors d'individus seleccionats)
         for (int i = 1; i < k; i++) {
             double[] distanciesMinimes = new double[numIndividus];
             double sumaDistancies = 0.0;

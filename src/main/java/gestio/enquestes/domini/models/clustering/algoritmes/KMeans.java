@@ -59,11 +59,11 @@ public class KMeans extends KMeansBase {
 
         int numIndividus = enquesta.getNumRespostes();
 
-        // Inicialitzar medoids inicials (utilitzats només per obtenir coordenades inicials)
-        List<Integer> medoids = inicialitzacio.inicialitzarMedoids(enquesta, k, funcioDistancia);
+        // Inicialitzar índexs inicials (utilitzats per obtenir coordenades inicials dels centroides)
+        List<Integer> indicesInicials = inicialitzacio.inicialitzarIndexInicials(enquesta, k, funcioDistancia);
 
-        // Crear clusters inicials amb Centroides (els centroides inicials seran els vectors dels medoids)
-        List<Cluster> clusters = crearClustersInicialsAmbCentroides(medoids, clustering);
+        // Crear clusters inicials amb Centroides (els centroides inicials seran els vectors dels individus seleccionats)
+        List<Cluster> clusters = crearClustersInicialsAmbCentroides(indicesInicials, clustering);
 
         // Iteració principal de K-means
         boolean haConvergit = false;

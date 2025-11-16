@@ -8,9 +8,10 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Implementació d'inicialització aleatòria per a K-means.
+ * Implementació d'inicialització aleatòria per a algorismes de clustering.
  *
- * Aquest mètode escull k medoids aleatòriament entre els individus disponibles.
+ * Aquest mètode escull k índexs d'individus aleatòriament entre els disponibles.
+ * Aquests índexs poden ser utilitzats per crear centroides (K-means) o medoids (K-medoids).
  * 
  * @author Marcel Sanz Magnusson
  */
@@ -47,20 +48,20 @@ public class InicialitzacioRandom implements IInicialitzacioKMeans {
     }
 
     @Override
-    public List<Integer> inicialitzarMedoids(Enquesta enquesta, int k, DistanciaHeterogenia funcioDistancia) {
-        List<Integer> medoids = new ArrayList<>();
+    public List<Integer> inicialitzarIndexInicials(Enquesta enquesta, int k, DistanciaHeterogenia funcioDistancia) {
+        List<Integer> indicesSeleccionats = new ArrayList<>();
         List<Integer> indexsEscollits = new ArrayList<>();
         int numIndividus = enquesta.getNumRespostes();
 
-        while (medoids.size() < k) {
+        while (indicesSeleccionats.size() < k) {
             int index = random.nextInt(numIndividus);
             if (!indexsEscollits.contains(index)) {
-                medoids.add(index);
+                indicesSeleccionats.add(index);
                 indexsEscollits.add(index);
             }
         }
 
-        return medoids;
+        return indicesSeleccionats;
     }
 
     //Getter

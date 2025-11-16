@@ -20,7 +20,7 @@ public abstract class KMeansBase implements IAlgorismeClustering {
     /**
      * Constructor amb una estratègia d'inicialització.
      *
-     * @param inicialitzacio Estratègia d'inicialització dels medoids
+     * @param inicialitzacio Estratègia d'inicialització dels representants inicials
      */
     protected KMeansBase(IInicialitzacioKMeans inicialitzacio) {
         if (inicialitzacio == null) {

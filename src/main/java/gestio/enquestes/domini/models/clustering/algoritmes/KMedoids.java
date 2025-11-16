@@ -56,8 +56,8 @@ public class KMedoids extends KMeansBase {
 
         int numIndividus = enquesta.getNumRespostes();
 
-        // Inicialitzar medoids
-        List<Integer> medoids = inicialitzacio.inicialitzarMedoids(enquesta, k, funcioDistancia);
+        // Inicialitzar índexs inicials que es faran servir com a medoids
+        List<Integer> medoids = inicialitzacio.inicialitzarIndexInicials(enquesta, k, funcioDistancia);
 
         // Crear clusters inicials
         List<Cluster> clusters = crearClustersInicials(medoids, clustering);
