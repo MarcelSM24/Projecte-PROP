@@ -569,17 +569,24 @@ public class ClusteringDriver {
         }
         
         System.out.println("Algoritmes disponibles:");
-        System.out.println("1. KMeans amb inicialització Random");
-        System.out.println("2. KMeans amb inicialització KMeansPlusPlus");
-        System.out.println("3. KMeansPlusPlus subòptim");
-        System.out.print("Escull algoritme (1-3): ");
+        System.out.println("K-Means (centroides calculats):");
+        System.out.println("  1. KMeans amb inicialització Random");
+        System.out.println("  2. KMeans amb inicialització KMeansPlusPlus");
+        System.out.println("K-Medoids (medoids reals):");
+        System.out.println("  3. KMedoids amb inicialització Random");
+        System.out.println("  4. KMedoids amb inicialització KMeansPlusPlus");
+        System.out.println("Altres:");
+        System.out.println("  5. KMeansPlusPlus subòptim (una passada)");
+        System.out.print("Escull algoritme (1-5): ");
         int algoOpcio = llegirOpcio();
         
         String algoritme = null;
         switch (algoOpcio) {
             case 1: algoritme = "kmeans-random"; break;
             case 2: algoritme = "kmeans-plusplus"; break;
-            case 3: algoritme = "kmeansplusplus-suboptim"; break;
+            case 3: algoritme = "kmedoids-random"; break;
+            case 4: algoritme = "kmedoids-plusplus"; break;
+            case 5: algoritme = "kmeansplusplus-suboptim"; break;
             default:
                 System.out.println("Opció no vàlida. S'utilitzarà KMeans amb inicialització KMeansPlusPlus.");
                 algoritme = "kmeans-plusplus";

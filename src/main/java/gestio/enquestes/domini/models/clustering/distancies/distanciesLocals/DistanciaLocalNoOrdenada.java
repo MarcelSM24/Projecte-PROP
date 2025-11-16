@@ -31,6 +31,19 @@ public class DistanciaLocalNoOrdenada implements IDistanciaLocal {
     }
     
     @Override
+    public double convertirANumero(RespostaAPregunta resposta) {
+        if (resposta == null) {
+            return 0.0;
+        }
+        
+        RespostaUnicaNoOrdenada rNoOrd = (RespostaUnicaNoOrdenada) resposta;
+        // Per a preguntes no ordenades, utilitzem l'índex com a valor numèric
+        // Necessitem el nombre d'opcions de la pregunta, però no el tenim aquí
+        // Per tant, retornem l'índex directament (serà normalitzat a nivell superior si cal)
+        return rNoOrd.getOpcioEscollida();
+    }
+    
+    @Override
     public boolean potProcessar(RespostaAPregunta resposta) {
         return resposta instanceof RespostaUnicaNoOrdenada;
     }

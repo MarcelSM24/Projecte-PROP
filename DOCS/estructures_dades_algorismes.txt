@@ -1,0 +1,247 @@
+BREU DESCRIPCIO DE LES ESTRUCTURES DE DADES I ALGORISMES UTILITZATS
+
+AQUEST DOCUMENT descriu les principals estructures de dades i algorismes utilitzats
+per implementar les funcionalitats principals d'aquesta entrega del projecte
+GestioEnquestes, especialment les relacionades amb el clustering d'enquestes.
+
+================================================================================
+ESTRUCTURES DE DADES PRINCIPALS
+================================================================================
+
+1. MODEL DE DOMINI D'ENQUESTES
+
+   - ENQUESTA
+     Llista dinamica (ArrayList) que conté:
+     * Metadades: titol, descripcio, categoria, creador, estat, dates
+     * Llista de preguntes (ArrayList<Pregunta>)
+     * Llista de respostes completes (ArrayList<RespostaAEnquesta>)
+     
+     Cada enquesta es identificada per un codi numeric unic generat automaticament.
+
+   - PREGUNTA (Classe abstracta)
+     Cada pregunta conté:
+     * Enunciat de la pregunta (String)
+     * Referencia a l'enquesta (Enquesta)
+     * Tipus de pregunta (enum: NUMERICA, ORDENADA, NO_ORDENADA, MULTIPLE, LLIURE)
+     
+     Implementacions especifiques:
+     * PreguntaNumerica: valors minim i maxim
+     * PreguntaUnicaOrdenada: llista d'opcions ordenades
+     * PreguntaUnicaNoOrdenada: llista d'opcions no ordenades
+     * PreguntaConjuntsNoOrdenada: llista d'opcions per seleccio multiple
+     * PreguntaLliure: sense restriccions
+
+   - RESPOSTA
+     Jerarquia de classes que representa respostes als diferents tipus de preguntes:
+     * RespostaNumerica: valor numeric (int)
+     * RespostaUnicaOrdenada: index de l'opcio seleccionada
+     * RespostaUnicaNoOrdenada: index de l'opcio seleccionada
+     * RespostaConjuntsNoOrdenada: llista d'indexs (List<Integer>) de les opcions
+     * RespostaLliure: text lliure (String)
+
+   - RESPOSTA A ENQUESTA
+     Contenidor que agrupa:
+     * Referencia al contestador (Contestador)
+     * Referencia a l'enquesta (Enquesta)
+     * Llista de respostes (ArrayList<RespostaAPregunta>) - una per cada pregunta
+
+2. ESTRUCTURES PER CLUSTERING
+
+   - CLUSTERING
+     Estructura principal que representa el resultat d'un proces de clustering:
+     * Llista de clusters (ArrayList<Cluster>)
+     * Referencia a l'enquesta original (Enquesta)
+     * Funcio de distancia utilitzada (DistanciaHeterogenia)
+     * Nombre de clusters (k)
+     * Coeficient de Silhouette (Double) - calculat opcionalment
+     
+     Permet accedir als individus per index i obtenir informacio sobre
+     la qualitat del clustering.
+
+   - CLUSTER
+     Representa un cluster individual dins d'un clustering:
+     * Identificador numeric (int)
+     * Centroide del cluster (Centroide)
+     * Llista d'indexs dels individus (ArrayList<Integer>) que pertanyen al cluster
+     * Index del representant/medoide (Integer)
+     
+     Proporciona operacions per afegir, esborrar i consultar individus.
+
+   - CENTROIDE
+     Representa el punt central d'un cluster:
+     * Array de coordenades (double[]) amb una dimensio igual al nombre
+       de preguntes de l'enquesta
+     
+     Les coordenades es mantenen com un array de doubles per permetre
+     calculs matematicos precisos.
+
+3. ESTRUCTURES PER CALCUL DE DISTANCIES
+
+   - DISTANCIA HETEROGENIA
+     Classe que gestiona el calcul de distancies entre individus:
+     * Tipus de distancia global (enum: MANHATTAN o EUCLIDIANA)
+     * Llista de respostes completes (List<RespostaAEnquesta>)
+     * Estrategia d'agregacio (IAgregacioDistancia)
+     
+     Calcula distancies locals per cada tipus de pregunta i les agrega
+     segons l'estrategia seleccionada.
+
+   - DISTANCIES LOCALS
+     Implementacions especifiques per cada tipus de pregunta:
+     * DistanciaLocalNumerica: distancia normalitzada entre valors numerics
+     * DistanciaLocalOrdenada: distancia basada en la diferencia de posicio
+       en una escala ordenada
+     * DistanciaLocalNoOrdenada: distancia binaria (0 si iguals, 1 si diferents)
+     * DistanciaLocalConjunt: distancia de Jaccard per a conjunts
+     * DistanciaLocalLliure: distancia de Levenshtein normalitzada per textos
+
+   - AGREGACIONS
+     Classes que agregen distancies locals en una distancia global:
+     * AgregacioManhattan: suma de valors absoluts
+     * AgregacioEuclidiana: arrel quadrada de la suma de quadrats
+
+================================================================================
+ALGORISMES PRINCIPALS
+================================================================================
+
+1. ALGORISME K-MEANS
+
+   Implementat a la classe KMeans, segueix el seguent proces:
+
+   a) INICIALITZACIO
+      S'inicialitza amb k medoids (punts representatius inicials) utilitzant
+      una estrategia d'inicialitzacio:
+      
+      * InicialitzacioRandom: selecciona k medoids aleatoris
+      * InicialitzacioKMeansPlusPlus: utilitza l'algoritme K-Means++
+        per escollir medoids mes distribuits:
+        - Primer medoid: seleccio aleatoria
+        - Seguents medoids: seleccio proporcional a D² (distancia al quadrat
+          al medoid mes proper)
+        
+        Aixo garanteix millor cobertura de l'espai de dades.
+
+   b) ITERACIO PRINCIPAL
+      Es repeteix fins a convergencia o fins al maxim d'iteracions:
+      
+      * ASSIGNACIO: Cada individu s'assigna al cluster amb el medoid mes proper
+        (basat en la distancia heterogenia).
+      
+      * RECALCUL DE MEDOIDS: Per cada cluster, es troba el medoid (l'individu
+        que minimitza la suma de distancies a tots els altres membres del cluster).
+        Això es fa explorant tots els membres del cluster i calculant el cost total.
+      
+      * CONVERGENCIA: L'algoritme convergeix quan els medoids no canvien entre
+        iteracions consecutives.
+      
+      * ACTUALITZACIO: S'actualitzen els centroides i medoids de cada cluster.
+
+   Complexitat temporal: O(n * k * i * d) on:
+   - n: nombre d'individus
+   - k: nombre de clusters
+   - i: nombre d'iteracions
+   - d: nombre de preguntes (dimensio)
+
+2. ALGORISME K-MEANS++
+
+   Implementat a InicialitzacioKMeansPlusPlus:
+   
+   * Escull el primer medoid aleatoriament
+   * Per cada seguent medoid (fins a k):
+     - Calcula la distancia minima D(x) de cada punt als medoids ja seleccionats
+     - Calcula D²(x) per cada punt
+     - Selecciona un nou medoid amb probabilitat proporcional a D²(x)
+   
+   Aquest algoritme millora significativament la qualitat inicial dels clusters
+   i redueix el nombre d'iteracions necessaries per convergir.
+
+3. CALCUL DE DISTANCIES HETEROGENIES
+
+   Per calcular la distancia entre dos individus:
+   
+   a) Per cada pregunta (component):
+      * S'identifica el tipus de pregunta corresponent
+      * S'aplica la distancia local adequada per aquest tipus
+      * S'obte un valor entre 0 i 1 (o -1 si alguna resposta es null)
+   
+   b) Agregacio de distancies locals:
+      * Manhattan: suma de les distancies locals
+      * Euclidiana: arrel quadrada de la suma de quadrats de les distancies locals
+   
+   c) Normalitzacio: La distancia final pot normalitzar-se segons el nombre
+     de components no-nuls per tenir una mesura coherent.
+
+   Aquest proces permet comparar individus amb respostes de diferents tipus
+   de manera homogenia.
+
+4. COEFICIENT DE SILHOUETTE
+
+   Implementat a la classe CoeficientSilhouette per avaluar la qualitat del
+   clustering:
+   
+   * Per cada individu, calcula:
+     - a(i): distancia mitja a tots els altres individus del seu cluster
+     - b(i): distancia mitja minima a tots els individus de qualsevol altre
+       cluster
+   
+   * Silhouette individual: s(i) = (b(i) - a(i)) / max(a(i), b(i))
+   
+   * Coeficient global: mitjana de tots els s(i)
+   
+   El valor esta entre -1 i 1, on valors mes alts indiquen millor qualitat:
+   * Valors propers a 1: individus ben assignats
+   * Valors propers a 0: individu en la frontera entre clusters
+   * Valors negatius: individu possiblement assignat al cluster incorrecte
+
+5. CALCUL DE MEDOIDS
+
+   Algoritme per trobar el medoid d'un cluster (utilitzat a K-Means):
+   
+   * Per cada individu del cluster:
+     - Calcula la suma de distancies a tots els altres membres
+   
+   * Selecciona l'individu amb la suma minima com a medoid
+   
+   Complexitat: O(m²) on m es el nombre de membres del cluster.
+
+================================================================================
+ESTRUCTURES AUXILIARS
+================================================================================
+
+1. CONTROLADORS
+
+   - CTRLCLUSTERING
+     Gestiona l'execucio de clusterings:
+     * Map<String, Clustering> per guardar multiples resultats de clustering
+     * Metodes per executar, recuperar, esborrar i llistar clusterings
+     * Delegacio a les implementacions especifiques d'algoritmes
+
+2. GESTIO DE DADES
+
+   - Estructures utilitzades:
+     * ArrayList: per llistes dinamiques de preguntes, respostes i clusters
+     * HashMap/Map: per associar identificadors amb objectes (clusterings)
+     * Arrays de primitius: per coordenades i vectors temporals
+
+================================================================================
+OBSERVACIONS IMPORTANTS
+================================================================================
+
+- Les distancies es calculen sempre sobre les respostes originals, no sobre
+  representacions vectorials pre-calculades, per permetre manejar dades
+  heterogenies de manera eficient.
+
+- L'algoritme utilitza medoids (punts reals de les dades) en lloc de centroides
+  calculats, cosa que facilita la interpretacio dels resultats i es adequa
+  millor per dades heterogenies.
+
+- Les operacions de distancia local s'implementen amb polimorfisme i estrategies,
+  permetent afegir nous tipus de preguntes sense modificar el codi existent.
+
+- La normalitzacio de distancies permet comparar enquestes amb diferent nombre
+  de preguntes de manera coherent.
+
+- Les estructures estan dissenyades per ser immutables quan es retornen fora
+  de les classes (usant Collections.unmodifiableList) per garantir la integritat
+  de les dades.
+

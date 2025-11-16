@@ -1,10 +1,11 @@
 package gestio.enquestes.domini.models.clustering;
 
-import gestio.enquestes.domini.models.Enquesta;
+import gestio.enquestes.domini.models.*;
 import gestio.enquestes.domini.models.clustering.avaluacio.CoeficientSilhouette;
 import gestio.enquestes.domini.models.clustering.avaluacio.IAvaluacioClustering;
 import gestio.enquestes.domini.models.clustering.distancies.DistanciaHeterogenia;
 import gestio.enquestes.domini.models.clustering.distancies.TipusDistancia;
+import gestio.enquestes.domini.models.clustering.distancies.distanciesLocals.IDistanciaLocal;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -94,6 +95,70 @@ public class Clustering {
         return metrica.avaluar(this);
     }
 
+    /**
+     * Calcula el centroide d'un cluster com a mitjana aritmètica dels vectors
+     * dels individus que pertanyen al cluster.
+     * 
+     * @param cluster Cluster per al qual calcular el centroide
+     * @return Vector del centroide calculat
+     */
+    public double[] calcularCentroideCluster(Cluster cluster) {
+        List<Integer> membres = cluster.getIndexsIndividus();
+        if (membres == null || membres.isEmpty()) {
+            // Si el cluster està buit, retornem les coordenades del representant actual
+            return cluster.getRepresentant().getCoordenades();
+        }
+        
+        int dimensio = enquesta.getPreguntes().size();
+        double[] suma = new double[dimensio];
+        int nombreValid = 0;
+        
+        // Sumar tots els vectors dels membres del cluster
+        for (int indexIndividu : membres) {
+            double[] vector = getVectorIndividu(indexIndividu);
+            for (int i = 0; i < dimensio; i++) {
+                suma[i] += vector[i];
+            }
+            nombreValid++;
+        }
+        
+        // Calcular la mitjana
+        if (nombreValid == 0) {
+            return cluster.getRepresentant().getCoordenades();
+        }
+        
+        double[] centroide = new double[dimensio];
+        for (int i = 0; i < dimensio; i++) {
+            centroide[i] = suma[i] / nombreValid;
+        }
+        
+        return centroide;
+    }
+    
+    /**
+     * Calcula la distància entre un individu i un centroide.
+     * 
+     * @param indexIndividu Índex de l'individu
+     * @param centroideCoordenades Coordenades del centroide
+     * @return Distància calculada
+     */
+    public double calcularDistanciaACentroide(int indexIndividu, double[] centroideCoordenades) {
+        double[] vectorIndividu = getVectorIndividu(indexIndividu);
+        
+        if (vectorIndividu.length != centroideCoordenades.length) {
+            throw new IllegalArgumentException("Les dimensions no coincideixen");
+        }
+        
+        // Utilitzem la distància euclidiana normalitzada
+        double sumaQuadrats = 0.0;
+        for (int i = 0; i < vectorIndividu.length; i++) {
+            double diferencia = vectorIndividu[i] - centroideCoordenades[i];
+            sumaQuadrats += diferencia * diferencia;
+        }
+        
+        return Math.sqrt(sumaQuadrats);
+    }
+
 
     //Getters i setters
 
@@ -119,17 +184,95 @@ public class Clustering {
 
     public Enquesta getEnquesta() { return enquesta; }
 
+    /**
+     * Retorna el vector numèric normalitzat d'un individu.
+     * 
+     * @param index Índex de l'individu
+     * @return Vector numèric amb les coordenades normalitzades
+     */
     public double[] getVectorIndividu(int index) {
         int numIndividus = enquesta.getNumRespostes();
         if (index < 0 || index >= numIndividus) {
             throw new IndexOutOfBoundsException(
-                    "Índex invàlid: " + index + ". Rang vàlid: [0, " + (numIndividus - 1) + "]"
+                "Índex invàlid: " + index + ". Rang vàlid: [0, " + (numIndividus - 1) + "]"
             );
         }
-        int dimensio = enquesta.getPreguntes().size();
-        return new double[dimensio];
+        
+        List<RespostaAEnquesta> respostes = enquesta.getRespostes();
+        RespostaAEnquesta resposta = respostes.get(index);
+        
+        return convertirRespostaAEnquestaAVector(resposta, enquesta);
     }
-
+    
+    /**
+     * Converteix una resposta completa d'enquesta a un vector numèric.
+     * Cada component del vector correspon a una pregunta de l'enquesta.
+     * 
+     * @param respostaEnquesta Resposta completa a l'enquesta
+     * @param enquesta Enquesta de referència amb les preguntes
+     * @return Vector numèric amb les coordenades normalitzades
+     */
+    private double[] convertirRespostaAEnquestaAVector(RespostaAEnquesta respostaEnquesta, Enquesta enquesta) {
+        if (respostaEnquesta == null || enquesta == null) {
+            throw new IllegalArgumentException("La resposta i l'enquesta no poden ser null");
+        }
+        
+        List<RespostaAPregunta> respostesPreguntes = respostaEnquesta.getRespostes();
+        List<Pregunta> preguntes = enquesta.getPreguntes();
+        
+        if (respostesPreguntes.size() != preguntes.size()) {
+            throw new IllegalArgumentException(
+                "El nombre de respostes (" + respostesPreguntes.size() + 
+                ") no coincideix amb el nombre de preguntes (" + preguntes.size() + ")"
+            );
+        }
+        
+        int dimensio = preguntes.size();
+        double[] vector = new double[dimensio];
+        
+        for (int i = 0; i < dimensio; i++) {
+            RespostaAPregunta resp = respostesPreguntes.get(i);
+            Pregunta preg = preguntes.get(i);
+            vector[i] = convertirRespostaANumero(resp, preg);
+        }
+        
+        return vector;
+    }
+    
+    /**
+     * Converteix una resposta a un valor numèric normalitzat (entre 0 i 1).
+     * Utilitza les classes de distància local per reutilitzar la lògica existent.
+     * 
+     * @param resposta Resposta a convertir
+     * @param pregunta Pregunta associada (per tenir context, especialment per RespostaUnicaNoOrdenada)
+     * @return Valor numèric entre 0 i 1
+     */
+    private double convertirRespostaANumero(RespostaAPregunta resposta, Pregunta pregunta) {
+        if (resposta == null) {
+            return 0.0;
+        }
+        
+        // Utilitzar les classes de distància local per reutilitzar la lògica
+        IDistanciaLocal calculador = funcioDistancia.obtenirCalculadorDistanciaLocal(resposta);
+        
+        if (calculador != null) {
+            double valor = calculador.convertirANumero(resposta);
+            
+            // Cas especial: RespostaUnicaNoOrdenada necessita normalització amb el nombre d'opcions de la pregunta
+            if (resposta instanceof RespostaUnicaNoOrdenada && pregunta instanceof PreguntaUnicaNoOrdenada) {
+                PreguntaUnicaNoOrdenada pNoOrd = (PreguntaUnicaNoOrdenada) pregunta;
+                int numOpcions = pNoOrd.getOpcions().size();
+                if (numOpcions <= 1) return 0.0;
+                // Normalitzar l'índex retornat pel calculador
+                return valor / (numOpcions - 1);
+            }
+            
+            return valor;
+        }
+        
+        return 0.0; // Valor per defecte per a tipus desconeguts
+    }
+    
     public int getNumIndividus() {
         return enquesta.getNumRespostes();
     }

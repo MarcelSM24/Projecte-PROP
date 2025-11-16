@@ -32,6 +32,25 @@ public class DistanciaLocalNumerica implements IDistanciaLocal {
     }
     
     @Override
+    public double convertirANumero(RespostaAPregunta resposta) {
+        if (resposta == null) {
+            return 0.0;
+        }
+        
+        RespostaNumerica rNum = (RespostaNumerica) resposta;
+        int valor = rNum.getValorEscollit();
+        int min = rNum.getMin();
+        int max = rNum.getMax();
+        
+        if (max == min) {
+            return 0.0;
+        }
+        
+        // Normalitzar entre 0 i 1
+        return (valor - min) / (double) (max - min);
+    }
+    
+    @Override
     public boolean potProcessar(RespostaAPregunta resposta) {
         return resposta instanceof RespostaNumerica;
     }

@@ -1,0 +1,107 @@
+DESCRIPCIO DEL JOC DE PROVES - ClusteringDriver
+
+AQUEST DRIVER:
+El ClusteringDriver es un driver interactiu que permet provar totes les funcionalitats
+relacionades amb la gestio d'enquestes i l'execucio d'algoritmes de clustering sobre les
+respostes obtingudes.
+
+FUNCIONALITATS PROVADES:
+
+1. GESTIO D'ENQUESTA:
+   - Crear noves enquestes amb titol, descripcio, categoria i creador
+   - Afegir preguntes de diferents tipus (Numerica, Unica Ordenada, Unica No Ordenada,
+     Conjunts No Ordenada, Text Lliure)
+   - Afegir respostes als diferents tipus de preguntes
+   - Importar enquestes completes desde fitxers CSV
+   - Visualitzar la informacio de l'enquesta actual
+
+2. EXECUCIO DE CLUSTERING:
+   - Executar algoritmes K-Means amb diferents estrategies d'inicialitzacio:
+     * K-Means amb inicialitzacio Random
+     * K-Means amb inicialitzacio K-Means++
+     * K-Means++ suboptim
+   - Seleccionar el nombre de clusters (k)
+   - Seleccionar el tipus de distancia (Manhattan o Euclidiana)
+   - Obtenir el coeficient de Silhouette per avaluar la qualitat del clustering
+
+3. VISUALITZACIO DE RESULTATS:
+   - Visualitzar els clusters obtinguts amb la seva mida, medoide i membres
+   - Consultar el coeficient de Silhouette del clustering
+
+4. GESTIO DE CLUSTERINGS:
+   - Esborrar clusterings guardats
+
+COM EXECUTAR EL JOC DE PROVES:
+
+OPCIO 1: Executar el JAR directament
+  1. Obriu una terminal al directori EXE/ClusteringDriver/
+  2. Executeu: java -jar GestioEnquestes.jar
+  3. Seguiu les instruccions del menu interactiu
+
+OPCIO 2: Importar una enquesta desde CSV (recomanat per provar rapidament)
+  1. Executeu el JAR com a l'opcio 1
+  2. Seleccioneu opcio 1 (Gestionar Enquesta)
+  3. Seleccioneu opcio 4 (Importar enquesta des de CSV)
+  4. Introduiu la ruta del fitxer CSV (per exemple: enquesta_exemple.csv)
+  5. Despres podeu executar clustering amb opcio 2 (Executar Clustering)
+
+ESTRUCTURA DELS FITXERS CSV:
+
+Format esperat per a fitxers CSV d'enquestes:
+
+Linia 1: Metadades de l'enquesta
+  Format: Nom, Descripcio, categoria, creador
+  Exemple: Enquesta de Prova,Enquesta de prova per clustering,Demo,Driver
+
+Linies seguents: Definicio de preguntes
+  Cada linia representa una pregunta amb el seu tipus:
+  
+  - NUMERICA: TipusPregunta, enunciat, min-max
+    Exemple: NUMERICA,Edat,18-80
+    
+  - ORDENADA: TipusPregunta, enunciat, opcions_separades_per_;_o_,
+    Exemple: ORDENADA,Frequencia d'us del transport public,Mai;Poc;Normal;Sovint;Cada dia
+    
+  - NO_ORDENADA: TipusPregunta, enunciat, opcions_separades_per_;_o_,
+    Exemple: NO_ORDENADA,Color preferit,Blau;Vermell;Verd;Groc
+    
+  - MULTIPLE: TipusPregunta, enunciat, opcions_separades_per_;_o_,
+    Exemple: MULTIPLE,Aficions,Esport;Lectura;Musica;Cuina;Videojocs
+    
+  - LLIURE: TipusPregunta, enunciat, (buit)
+    Exemple: LLIURE,Comentari lliure,
+
+Linies seguents: Respostes dels contestadors
+  Format: nom_contestador, resposta1, resposta2, ...
+  
+  Per preguntes NUMERICA: valor numeric
+    Exemple: Anna,24,...
+  
+  Per preguntes ORDENADA/NO_ORDENADA: index (0-based)
+    Exemple: Anna,24,3,...
+  
+  Per preguntes MULTIPLE: indexs separats per ; o ,
+    Exemple: Anna,24,3,0,0;1,...
+  
+  Per preguntes LLIURE: text directe
+    Exemple: Anna,24,3,0,0;1,M'agrada la ciutat
+
+FITXERS DE PROVA INCLOSOS:
+
+- enquesta_exemple.csv:
+  Enquesta completa d'exemple amb preguntes de tots els tipus i diverses respostes.
+  Inclou: pregunta numerica (Edat), pregunta ordenada (Frequencia transport),
+  pregunta no ordenada (Color preferit), pregunta multiple (Aficions) i pregunta
+  lliure (Comentari lliure). Conté 6 respostes de diferents contestadors.
+
+- loan-test.csv i loan-train.csv:
+  Fitxers CSV amb dades de prestecs bancaris. Poden utilitzar-se per provar el
+  sistema amb dades mes complexes.
+
+
+REQUISITS:
+
+- Java 21 o superior
+- El fitxer GestioEnquestes.jar
+- Fitxers CSV amb dades de prova (opcional si es crea l'enquesta interactivament)
+

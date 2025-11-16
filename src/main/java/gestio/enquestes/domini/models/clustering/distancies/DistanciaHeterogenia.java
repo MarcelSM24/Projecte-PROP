@@ -4,6 +4,7 @@ import gestio.enquestes.domini.models.*;
 import gestio.enquestes.domini.models.clustering.distancies.agregacions.AgregacioEuclidiana;
 import gestio.enquestes.domini.models.clustering.distancies.agregacions.AgregacioManhattan;
 import gestio.enquestes.domini.models.clustering.distancies.agregacions.IAgregacioDistancia;
+import gestio.enquestes.domini.models.clustering.distancies.distanciesLocals.IDistanciaLocal;
 import gestio.enquestes.domini.models.clustering.distancies.distanciesLocals.DistanciaLocalConjunt;
 import gestio.enquestes.domini.models.clustering.distancies.distanciesLocals.DistanciaLocalLliure;
 import gestio.enquestes.domini.models.clustering.distancies.distanciesLocals.DistanciaLocalNoOrdenada;
@@ -89,6 +90,7 @@ public class DistanciaHeterogenia {
 
     /**
      * Calcula la distància local entre dues respostes del mateix tipus.
+     * Utilitza el factory intern per obtenir el calculador adequat.
      * 
      * @param resposta1 Primera resposta
      * @param resposta2 Segona resposta
@@ -99,26 +101,42 @@ public class DistanciaHeterogenia {
         if (resposta1 == null || resposta2 == null) {
             return -1.0;
         }
-        if (resposta1 instanceof RespostaNumerica) {
-            DistanciaLocalNumerica calculador = new DistanciaLocalNumerica();
-            return calculador.calcular(resposta1, resposta2);
-        } else if (resposta1 instanceof RespostaUnicaOrdenada) {
-            DistanciaLocalOrdenada calculador = new DistanciaLocalOrdenada();
-            return calculador.calcular(resposta1, resposta2);
-        } else if (resposta1 instanceof RespostaUnicaNoOrdenada) {
-            DistanciaLocalNoOrdenada calculador = new DistanciaLocalNoOrdenada();
-            return calculador.calcular(resposta1, resposta2);
-        } else if (resposta1 instanceof RespostaConjuntsNoOrdenada) {
-            DistanciaLocalConjunt calculador = new DistanciaLocalConjunt();
-            return calculador.calcular(resposta1, resposta2);
-        } else if (resposta1 instanceof RespostaLliure) {
-            DistanciaLocalLliure calculador = new DistanciaLocalLliure();
-            return calculador.calcular(resposta1, resposta2);
-        } else {
+        
+        IDistanciaLocal calculador = obtenirCalculadorDistanciaLocalIntern(resposta1);
+        if (calculador == null) {
             throw new IllegalArgumentException(
-                    "No s'ha trobat un calculador de distància per al tipus: " + resposta1.getClass().getName()
+                "No s'ha trobat un calculador de distància per al tipus: " + resposta1.getClass().getName()
             );
         }
+        
+        return calculador.calcular(resposta1, resposta2);
+    }
+    
+    /**
+     * Obté el calculador de distància local adequat per al tipus de resposta donat.
+     * Aquest és el mètode intern que centralitza la lògica de selecció del calculador.
+     * 
+     * @param resposta Resposta per a la qual obtenir el calculador
+     * @return Calculador de distància local o null si no n'hi ha cap disponible
+     */
+    private IDistanciaLocal obtenirCalculadorDistanciaLocalIntern(RespostaAPregunta resposta) {
+        if (resposta == null) {
+            return null;
+        }
+        
+        if (resposta instanceof RespostaNumerica) {
+            return new DistanciaLocalNumerica();
+        } else if (resposta instanceof RespostaUnicaOrdenada) {
+            return new DistanciaLocalOrdenada();
+        } else if (resposta instanceof RespostaUnicaNoOrdenada) {
+            return new DistanciaLocalNoOrdenada();
+        } else if (resposta instanceof RespostaConjuntsNoOrdenada) {
+            return new DistanciaLocalConjunt();
+        } else if (resposta instanceof RespostaLliure) {
+            return new DistanciaLocalLliure();
+        }
+        
+        return null;
     }
 
     /**
@@ -128,5 +146,59 @@ public class DistanciaHeterogenia {
      */
     public TipusDistancia getTipus() {
         return tipusDistancia;
+    }
+    
+    /**
+     * Obté el calculador de distància local adequat per al tipus de resposta donat.
+     * 
+     * @param resposta Resposta per a la qual obtenir el calculador
+     * @return Calculador de distància local o null si no n'hi ha cap disponible
+     */
+    public IDistanciaLocal obtenirCalculadorDistanciaLocal(RespostaAPregunta resposta) {
+        return obtenirCalculadorDistanciaLocalIntern(resposta);
+    }
+    
+    /**
+     * Calcula la distància entre dos individus utilitzant només els seus índexs.
+     * Aquest mètode simplifica l'API eliminant la necessitat de passar vectors placeholder.
+     * 
+     * @param indexIndividu1 Índex del primer individu a la llista de respostes
+     * @param indexIndividu2 Índex del segon individu a la llista de respostes
+     * @return La distància entre els dos individus (un valor entre 0 i 1)
+     * @throws IndexOutOfBoundsException si algun índex és invàlid
+     */
+    public double calcularDistanciaEntreIndividus(int indexIndividu1, int indexIndividu2) {
+        int numIndividus = respostesAEnquesta.size();
+        if (indexIndividu1 < 0 || indexIndividu1 >= numIndividus) {
+            throw new IndexOutOfBoundsException(
+                "Índex invàlid per al primer individu: " + indexIndividu1 + 
+                ". Rang vàlid: [0, " + (numIndividus - 1) + "]"
+            );
+        }
+        if (indexIndividu2 < 0 || indexIndividu2 >= numIndividus) {
+            throw new IndexOutOfBoundsException(
+                "Índex invàlid per al segon individu: " + indexIndividu2 + 
+                ". Rang vàlid: [0, " + (numIndividus - 1) + "]"
+            );
+        }
+        
+        List<RespostaAPregunta> respostesIndividu1 = respostesAEnquesta.get(indexIndividu1).getRespostes();
+        List<RespostaAPregunta> respostesIndividu2 = respostesAEnquesta.get(indexIndividu2).getRespostes();
+        
+        if (respostesIndividu1.size() != respostesIndividu2.size()) {
+            throw new IllegalArgumentException(
+                "El nombre de respostes no coincideix entre els dos individus"
+            );
+        }
+        
+        int dimensio = respostesIndividu1.size();
+        double[] distanciesLocals = new double[dimensio];
+        
+        // Calcular distància local entre cada parella de respostes
+        for (int i = 0; i < dimensio; i++) {
+            distanciesLocals[i] = calcularDistanciaLocal(respostesIndividu1.get(i), respostesIndividu2.get(i));
+        }
+        
+        return agregacio.agregar(distanciesLocals);
     }
 }

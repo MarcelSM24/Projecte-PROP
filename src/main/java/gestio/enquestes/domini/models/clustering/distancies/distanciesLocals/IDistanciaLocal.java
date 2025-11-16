@@ -23,6 +23,15 @@ public interface IDistanciaLocal {
     double calcular(RespostaAPregunta resposta1, RespostaAPregunta resposta2);
     
     /**
+     * Converteix una resposta a un valor numèric normalitzat [0,1] per al càlcul de centroides.
+     * Aquest valor representa la posició de la resposta dins del seu espai de possibles valors.
+     * 
+     * @param resposta Resposta a convertir
+     * @return Valor numèric normalitzat [0,1], o 0.0 si la resposta és null
+     */
+    double convertirANumero(RespostaAPregunta resposta);
+    
+    /**
      * Indica si aquesta implementació pot processar el tipus de resposta donat.
      * 
      * @param resposta Resposta a verificar
