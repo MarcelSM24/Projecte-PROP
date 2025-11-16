@@ -1,5 +1,7 @@
 package gestio.enquestes.domini.models;
 
+import java.util.*;
+
 /**
  * Classe que representa un administrador dins del sistema.
  * Un administrador és un tipus especial d'usuari amb privilegis addicionals
@@ -10,8 +12,6 @@ package gestio.enquestes.domini.models;
  *
  * @author Victor Salinas
  */
-import java.util.*;
-
 public class Administrador extends Usuari {
 
     /** Codi d'administrador */
