@@ -7,7 +7,7 @@ import gestio.enquestes.domini.models.RespostaUnicaOrdenada;
  * Calcula la distància entre dues respostes d'una pregunta ordenada (ex: escala Likert).
  * La distància es basa en la diferència de posicions normalitzada pel nombre d'opcions.
  * 
- * @author Marcel Sanz Magnusson
+ * @author Victor Salinas
  */
 public class DistanciaLocalOrdenada implements IDistanciaLocal {
     

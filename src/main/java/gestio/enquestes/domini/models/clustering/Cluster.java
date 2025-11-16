@@ -100,19 +100,6 @@ public class Cluster {
     public IClusterRepresentant getRepresentant() {
         return representant;
     }
-    
-    /**
-     * Retorna el centroide del cluster. Si el representant és un Medoid,
-     * retorna les seves coordenades encapsulades en un Centroide.
-     * 
-     * @deprecated Utilitzar getRepresentant() en el seu lloc per obtenir més informació
-     * @return Centroide amb les coordenades del representant
-     */
-    @Deprecated
-    public Centroide getCentroide() {
-        // Per compatibilitat, retornem un Centroide amb les coordenades
-        return new Centroide(representant.getCoordenades());
-    }
 
     /**
      * Retorna l'índex de l'individu si el representant és un Medoid.
@@ -141,29 +128,5 @@ public class Cluster {
             throw new IllegalArgumentException("El representant no pot ser null");
         }
         this.representant = nouRepresentant;
-    }
-    
-    /**
-     * Actualitza el centroide del cluster.
-     * 
-     * @deprecated Utilitzar setRepresentant() amb un Centroide en el seu lloc
-     * @param nouCentroide Nou centroide
-     */
-    @Deprecated
-    public void setCentroide(Centroide nouCentroide) {
-        if (nouCentroide == null) {
-            throw new IllegalArgumentException("El centroide no pot ser null");
-        }
-        this.representant = nouCentroide;
-    }
-    
-    /**
-     * Actualitza el representant amb un nou medoid.
-     * 
-     * @param indexIndividu Índex de l'individu que serà el nou medoid
-     * @param coordenades Coordenades del medoid
-     */
-    public void setRepresentantMedoid(int indexIndividu, double[] coordenades) {
-        this.representant = new Medoid(indexIndividu, coordenades);
     }
 }

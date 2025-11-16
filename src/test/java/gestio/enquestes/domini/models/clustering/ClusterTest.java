@@ -44,15 +44,6 @@ public class ClusterTest {
         assertEquals(centroide, cluster.getRepresentant());
         assertArrayEquals(new double[]{1.0, 2.0}, cluster.getRepresentant().getCoordenades(), 0.001);
     }
-    
-    @Test
-    public void getCentroide_returnsDeprecatedCentroide() {
-        Centroide centroide = new Centroide(new double[]{1.0, 2.0});
-        Cluster cluster = new Cluster(1, centroide);
-        Centroide retornat = cluster.getCentroide();
-        assertNotNull(retornat);
-        assertArrayEquals(new double[]{1.0, 2.0}, retornat.getCoordenades(), 0.001);
-    }
 
     @Test
     public void setRepresentant_updatesRepresentantSuccessfully() {
@@ -62,27 +53,6 @@ public class ClusterTest {
         cluster.setRepresentant(centroide2);
         assertEquals(centroide2, cluster.getRepresentant());
         assertArrayEquals(new double[]{3.0, 4.0}, cluster.getRepresentant().getCoordenades(), 0.001);
-    }
-    
-    @Test
-    public void setCentroide_updatesCentroideSuccessfully() {
-        Centroide centroide1 = new Centroide(new double[]{1.0, 2.0});
-        Centroide centroide2 = new Centroide(new double[]{3.0, 4.0});
-        Cluster cluster = new Cluster(1, centroide1);
-        cluster.setCentroide(centroide2);
-        assertEquals(centroide2, cluster.getRepresentant());
-    }
-    
-    @Test
-    public void setRepresentantMedoid_worksWithMedoid() {
-        Centroide centroide = new Centroide(new double[]{1.0, 2.0});
-        Cluster cluster = new Cluster(1, centroide);
-        cluster.setRepresentantMedoid(5, new double[]{3.0, 4.0});
-        
-        IClusterRepresentant representant = cluster.getRepresentant();
-        assertTrue(representant instanceof Medoid);
-        assertEquals(Integer.valueOf(5), cluster.getRepresentantIndex());
-        assertArrayEquals(new double[]{3.0, 4.0}, representant.getCoordenades(), 0.001);
     }
 
     @Test

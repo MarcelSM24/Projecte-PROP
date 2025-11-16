@@ -57,55 +57,6 @@ public class MedoidTest {
     }
 
     @Test
-    public void setCoordenades_updatesCoordenades() {
-        Medoid medoid = new Medoid(5, new double[]{1.0, 2.0});
-        medoid.setCoordenades(new double[]{3.0, 4.0});
-        
-        assertArrayEquals(new double[]{3.0, 4.0}, medoid.getCoordenades(), 0.001);
-        // L'índex no ha de canviar
-        assertEquals(Integer.valueOf(5), medoid.getIndexIndividu());
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void setCoordenades_null_throwsException() {
-        Medoid medoid = new Medoid(0, new double[]{1.0, 2.0});
-        medoid.setCoordenades(null);
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void setCoordenades_empty_throwsException() {
-        Medoid medoid = new Medoid(0, new double[]{1.0, 2.0});
-        medoid.setCoordenades(new double[]{});
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void setCoordenades_differentDimension_throwsException() {
-        Medoid medoid = new Medoid(0, new double[]{1.0, 2.0});
-        medoid.setCoordenades(new double[]{1.0, 2.0, 3.0});
-    }
-
-    @Test
-    public void actualitzar_updatesBothIndexAndCoordenades() {
-        Medoid medoid = new Medoid(5, new double[]{1.0, 2.0});
-        medoid.actualitzar(10, new double[]{3.0, 4.0});
-        
-        assertEquals(Integer.valueOf(10), medoid.getIndexIndividu());
-        assertArrayEquals(new double[]{3.0, 4.0}, medoid.getCoordenades(), 0.001);
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void actualitzar_negativeIndex_throwsException() {
-        Medoid medoid = new Medoid(0, new double[]{1.0, 2.0});
-        medoid.actualitzar(-1, new double[]{3.0, 4.0});
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void actualitzar_differentDimension_throwsException() {
-        Medoid medoid = new Medoid(0, new double[]{1.0, 2.0});
-        medoid.actualitzar(5, new double[]{1.0});
-    }
-
-    @Test
     public void equals_sameIndexAndCoordenades_returnsTrue() {
         Medoid medoid1 = new Medoid(5, new double[]{1.0, 2.0});
         Medoid medoid2 = new Medoid(5, new double[]{1.0, 2.0});

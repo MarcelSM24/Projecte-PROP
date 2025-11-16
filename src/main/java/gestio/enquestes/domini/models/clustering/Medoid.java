@@ -54,29 +54,6 @@ public class Medoid implements IClusterRepresentant {
         return coordenades.length;
     }
     
-    /**
-     * Actualitza el medoid amb un nou individu i les seves coordenades.
-     * 
-     * @param nouIndexIndividu Nou índex de l'individu
-     * @param novesCoordenades Noves coordenades
-     */
-    public void actualitzar(int nouIndexIndividu, double[] novesCoordenades) {
-        if (nouIndexIndividu < 0) {
-            throw new IllegalArgumentException("L'índex de l'individu no pot ser negatiu");
-        }
-        if (novesCoordenades == null || novesCoordenades.length == 0) {
-            throw new IllegalArgumentException("Les coordenades no poden ser null o buides");
-        }
-        if (novesCoordenades.length != coordenades.length) {
-            throw new IllegalArgumentException(
-                "La dimensió de les noves coordenades (" + novesCoordenades.length + 
-                ") no coincideix amb la dimensió actual (" + coordenades.length + ")"
-            );
-        }
-        this.indexIndividu = nouIndexIndividu;
-        this.coordenades = Arrays.copyOf(novesCoordenades, novesCoordenades.length);
-    }
-    
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
@@ -88,20 +65,6 @@ public class Medoid implements IClusterRepresentant {
     @Override
     public Integer getIndexIndividu() {
         return indexIndividu;
-    }
-    
-    @Override
-    public void setCoordenades(double[] novesCoordenades) {
-        if (novesCoordenades == null || novesCoordenades.length == 0) {
-            throw new IllegalArgumentException("Les coordenades no poden ser null o buides");
-        }
-        if (novesCoordenades.length != coordenades.length) {
-            throw new IllegalArgumentException(
-                "La dimensió de les noves coordenades (" + novesCoordenades.length + 
-                ") no coincideix amb la dimensió actual (" + coordenades.length + ")"
-            );
-        }
-        this.coordenades = Arrays.copyOf(novesCoordenades, novesCoordenades.length);
     }
     
     @Override

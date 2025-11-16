@@ -17,7 +17,7 @@ import java.util.List;
  * - S ≈ 0: Individus propers a les fronteres entre clusters (acceptable)
  * - S ≈ -1: Molts individus incorrectament assignats (dolent)
  * 
- * @author Marcel Sanz Magnusson
+ * @author Pol Ormad
  */
 public class CoeficientSilhouette implements IAvaluacioClustering {
     

@@ -44,24 +44,6 @@ public class Centroide implements IClusterRepresentant {
         return coordenades.length;
     }
     
-    /**
-     * Actualitza les coordenades del centroide.
-     * 
-     * @param novesCoordenades Noves coordenades
-     */
-    public void setCoordenades(double[] novesCoordenades) {
-        if (novesCoordenades == null || novesCoordenades.length == 0) {
-            throw new IllegalArgumentException("Les coordenades no poden ser null o buides");
-        }
-        if (novesCoordenades.length != coordenades.length) {
-            throw new IllegalArgumentException(
-                "La dimensió de les noves coordenades (" + novesCoordenades.length + 
-                ") no coincideix amb la dimensió actual (" + coordenades.length + ")"
-            );
-        }
-        this.coordenades = Arrays.copyOf(novesCoordenades, novesCoordenades.length);
-    }
-    
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;

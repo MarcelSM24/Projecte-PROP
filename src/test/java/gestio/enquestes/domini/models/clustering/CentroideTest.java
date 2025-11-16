@@ -51,32 +51,6 @@ public class CentroideTest {
     }
 
     @Test
-    public void setCoordenades_updatesCoordenades() {
-        Centroide centroide = new Centroide(new double[]{1.0, 2.0});
-        centroide.setCoordenades(new double[]{3.0, 4.0});
-        
-        assertArrayEquals(new double[]{3.0, 4.0}, centroide.getCoordenades(), 0.001);
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void setCoordenades_null_throwsException() {
-        Centroide centroide = new Centroide(new double[]{1.0, 2.0});
-        centroide.setCoordenades(null);
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void setCoordenades_empty_throwsException() {
-        Centroide centroide = new Centroide(new double[]{1.0, 2.0});
-        centroide.setCoordenades(new double[]{});
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void setCoordenades_differentDimension_throwsException() {
-        Centroide centroide = new Centroide(new double[]{1.0, 2.0});
-        centroide.setCoordenades(new double[]{1.0, 2.0, 3.0});
-    }
-
-    @Test
     public void equals_sameCoordenades_returnsTrue() {
         Centroide centroide1 = new Centroide(new double[]{1.0, 2.0});
         Centroide centroide2 = new Centroide(new double[]{1.0, 2.0});

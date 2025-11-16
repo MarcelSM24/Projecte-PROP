@@ -7,7 +7,7 @@ import gestio.enquestes.domini.models.RespostaLliure;
  * Calcula la distància entre dues respostes de text lliure utilitzant la distància de Levenshtein.
  * Retorna la distància de Levenshtein normalitzada per la longitud màxima.
  * 
- * @author Marcel Sanz Magnusson
+ * @author Victor Salinas
  */
 public class DistanciaLocalLliure implements IDistanciaLocal {
     

@@ -9,7 +9,7 @@ import gestio.enquestes.domini.models.RespostaAPregunta;
  * d'un mateix tipus de pregunta. Retorna -1.0 per indicar valors faltants que
  * s'han d'ignorar a l'agregació.
  * 
- * @author Marcel Sanz Magnusson
+ * @author Victor Salinas
  */
 public interface IDistanciaLocal {
     

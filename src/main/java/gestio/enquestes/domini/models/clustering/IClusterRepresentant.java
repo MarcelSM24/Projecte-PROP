@@ -32,12 +32,5 @@ public interface IClusterRepresentant {
      * @return Índex de l'individu o null si no aplica
      */
     Integer getIndexIndividu();
-    
-    /**
-     * Actualitza les coordenades del representant.
-     * 
-     * @param novesCoordenades Noves coordenades
-     */
-    void setCoordenades(double[] novesCoordenades);
 }
 
