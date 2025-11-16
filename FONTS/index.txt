@@ -58,18 +58,30 @@ ESTRUCTURA:
       
       * gestio/enquestes/domini/models/clustering/
         Classes relacionades amb l'algoritme de clustering:
-        - Clustering.java: Classe principal que representa un resultat de clustering
-        - Cluster.java: Classe que representa un cluster individual
-        - Centroide.java: Classe que representa un centroide d'un cluster
+        - Clustering.java: Classe principal que representa un resultat de clustering.
+          Conté metodes per convertir respostes a vectors numerics i calcular centroides.
+        - Cluster.java: Classe que representa un cluster individual. Utilitza IClusterRepresentant
+          que pot ser un Centroide o un Medoid segons l'algoritme utilitzat.
+        - Centroide.java: Classe que representa un centroide (punt calculat com a mitjana).
+          Implementa IClusterRepresentant. Util per K-Means classic.
+        - Medoid.java: Classe que representa un medoid (individu real seleccionat com a representant).
+          Implementa IClusterRepresentant. Util per K-Medoids.
+        - IClusterRepresentant.java: Interficie comuna per Centroide i Medoid que permet
+          abstraure el tipus de representant del cluster.
         
         * algoritmes/
           Implementacions dels algoritmes de clustering:
           - IAlgorismeClustering.java: Interficie per algoritmes de clustering
-          - IInicialitzacioKMeans.java: Interficie per estrategies d'inicialitzacio de K-Means
+          - IInicialitzacioKMeans.java: Interficie per estrategies d'inicialitzacio de K-Means.
+            Defineix el metode inicialitzarIndexInicials per seleccionar els punts inicials.
           - InicialitzacioRandom.java: Implementacio d'inicialitzacio aleatoria
           - InicialitzacioKMeansPlusPlus.java: Implementacio d'inicialitzacio K-Means++
-          - KMeans.java: Implementacio de l'algoritme K-Means estandard
-          - KMeansBase.java: Classe base per implementacions de K-Means
+          - KMeans.java: Implementacio de l'algoritme K-Means classic amb centroides calculats
+            com a mitjana aritmetica dels membres del cluster.
+          - KMedoids.java: Implementacio de l'algoritme K-Medoids que utilitza medoids (individus
+            reals) en lloc de centroides calculats.
+          - KMeansBase.java: Classe base abstracta per implementacions de K-Means i K-Medoids.
+            Conté metodes comuns com assignarIndividusAClusters i buidarClusters.
           - KMeansPassadaUnica.java: Implementacio de K-Means amb una sola passada
         
         * avaluacio/
@@ -79,10 +91,23 @@ ESTRUCTURA:
         
         * distancies/
           Classes per calcular distancies entre respostes:
-          - TipusDistancia.java: Enum que defineix els tipus de distancia
-          - DistanciaHeterogenia.java: Classe per calcular distancies heterogenies
-          - agregacions/: Classes per agregar distancies locals
-          - distanciesLocals/: Implementacions de distancies locals per cada tipus de pregunta
+          - TipusDistancia.java: Enum que defineix els tipus de distancia (MANHATTAN, EUCLIDIANA)
+          - DistanciaHeterogenia.java: Classe per calcular distancies heterogenies entre individus.
+            Inclou metodes per obtenir calculadors de distancia local i calcular distancies
+            directament entre indexs d'individus.
+          - agregacions/: Classes per agregar distancies locals en una distancia global:
+            - IAgregacioDistancia.java: Interficie per agregacions
+            - AgregacioManhattan.java: Suma de valors absoluts
+            - AgregacioEuclidiana.java: Arrel quadrada de la suma de quadrats
+          - distanciesLocals/: Implementacions de distancies locals per cada tipus de pregunta.
+            Totes implementen IDistanciaLocal que inclou metodes per calcular distancies i
+            convertir respostes a valors numerics:
+            - IDistanciaLocal.java: Interficie comuna per distancies locals
+            - DistanciaLocalNumerica.java: Distancia entre respostes numeriques normalitzada
+            - DistanciaLocalOrdenada.java: Distancia entre respostes ordenades (basada en posicio)
+            - DistanciaLocalNoOrdenada.java: Distancia binaria (0 si iguals, 1 si diferents)
+            - DistanciaLocalConjunt.java: Distancia de Jaccard per conjunts
+            - DistanciaLocalLliure.java: Distancia de Levenshtein per text lliure
     
     * gestio/enquestes/drivers/
       Drivers per provar les funcionalitats implementades:

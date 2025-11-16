@@ -18,7 +18,7 @@ public class KMeansPassadaUnica extends KMeansBase {
     /**
      * Constructor amb una estratègia d'inicialització.
      *
-     * @param inicialitzacio Estratègia d'inicialització dels medoids
+     * @param inicialitzacio Estratègia d'inicialització dels representants inicials
      */
     public KMeansPassadaUnica(IInicialitzacioKMeans inicialitzacio) {
         super(inicialitzacio);
@@ -38,11 +38,11 @@ public class KMeansPassadaUnica extends KMeansBase {
         // Crear l'objecte Clustering
         Clustering clustering = new Clustering(k, enquesta, funcioDistancia);
 
-        // Inicialitzar medoids amb l'estratègia seleccionada
-        List<Integer> medoids = inicialitzacio.inicialitzarMedoids(enquesta, k, funcioDistancia);
+        // Inicialitzar índexs inicials amb l'estratègia seleccionada (K-means++)
+        List<Integer> indicesInicials = inicialitzacio.inicialitzarIndexInicials(enquesta, k, funcioDistancia);
 
-        // Crear clusters
-        List<Cluster> clusters = crearClustersInicials(medoids, clustering);
+        // Crear clusters amb Centroides
+        List<Cluster> clusters = crearClustersInicialsAmbCentroides(indicesInicials, clustering);
 
         // Assignar cada individu al cluster més proper (una sola vegada, sense iteracions)
         int numIndividus = enquesta.getNumRespostes();

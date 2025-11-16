@@ -9,7 +9,7 @@ import gestio.enquestes.domini.models.clustering.distancies.TipusDistancia;
  * les distàncies locals (per pregunta) en una única distància global entre
  * dos individus.
  * 
- * @author Marcel Sanz Magnusson
+ * @author Pol Ormad
  */
 public interface IAgregacioDistancia {
     

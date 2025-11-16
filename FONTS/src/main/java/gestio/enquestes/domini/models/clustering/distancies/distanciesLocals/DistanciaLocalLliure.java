@@ -7,7 +7,7 @@ import gestio.enquestes.domini.models.RespostaLliure;
  * Calcula la distància entre dues respostes de text lliure utilitzant la distància de Levenshtein.
  * Retorna la distància de Levenshtein normalitzada per la longitud màxima.
  * 
- * @author Marcel Sanz Magnusson
+ * @author Victor Salinas
  */
 public class DistanciaLocalLliure implements IDistanciaLocal {
     
@@ -37,6 +37,25 @@ public class DistanciaLocalLliure implements IDistanciaLocal {
         int maxLength = Math.max(s1.length(), s2.length());
         
         return levenshtein / (double) maxLength;
+    }
+    
+    @Override
+    public double convertirANumero(RespostaAPregunta resposta) {
+        if (resposta == null) {
+            return 0.0;
+        }
+        
+        RespostaLliure rLliure = (RespostaLliure) resposta;
+        String text = rLliure.getContingut();
+        
+        if (text == null || text.isEmpty()) {
+            return 0.0;
+        }
+        
+        // Utilitzem la longitud del text normalitzada (assumint una longitud màxima de 1000 caràcters)
+        // Això és una simplificació; en un cas real podríem utilitzar embeddings
+        double longitudMaxima = 1000.0;
+        return Math.min(text.length() / longitudMaxima, 1.0);
     }
     
     @Override

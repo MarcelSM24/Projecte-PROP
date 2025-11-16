@@ -11,6 +11,9 @@ import java.util.List;
 
 /**
  * Implementació de l'algoritme K-means iteratiu per clustering.
+ * L'algoritme agrupa individus en k clusters mitjançant un procés iteratiu
+ * que assigna cada individu al cluster amb el centroide més proper i recalcula
+ * els centroides fins a la convergència.
  * 
  * @author Marcel Sanz Magnusson
  */
@@ -59,39 +62,40 @@ public class KMeans extends KMeansBase {
 
         int numIndividus = enquesta.getNumRespostes();
 
-        // Inicialitzar medoids
-        List<Integer> medoids = inicialitzacio.inicialitzarMedoids(enquesta, k, funcioDistancia);
+        // Inicialitzar índexs inicials (utilitzats per obtenir coordenades inicials dels centroides)
+        List<Integer> indicesInicials = inicialitzacio.inicialitzarIndexInicials(enquesta, k, funcioDistancia);
 
-        // Crear clusters inicials
-        List<Cluster> clusters = crearClustersInicials(medoids, clustering);
+        // Crear clusters inicials amb Centroides (els centroides inicials seran els vectors dels individus seleccionats)
+        List<Cluster> clusters = crearClustersInicialsAmbCentroides(indicesInicials, clustering);
 
         // Iteració principal de K-means
         boolean haConvergit = false;
         int iteracio = 0;
 
-        while (!haConvergit && iteracio < maxIteracions) {
-            //Buidar clusters
-            for (Cluster cluster : clusters) {
-                cluster.buidar();
-            }
+        // Guardar centroides anteriors per comprovar convergència
+        List<double[]> centroidesAnteriors = new ArrayList<>();
+        for (Cluster cluster : clusters) {
+            centroidesAnteriors.add(cluster.getRepresentant().getCoordenades());
+        }
 
-            //Assinar culster mes proper a cada individu
+        while (!haConvergit && iteracio < maxIteracions) {
+            // Buidar i reassignar individus als clusters
+            buidarClusters(clusters);
             assignarIndividusAClusters(clusters, clustering, funcioDistancia, numIndividus);
 
-            //Recalcular medoids per cada cluster
-            List<Integer> nousMedoids = recalcularMedoids(clusters, clustering, funcioDistancia);
+            // Recalcular centroides com a mitjana dels membres de cada cluster
+            List<double[]> nousCentroides = recalcularCentroides(clusters, clustering);
 
-            // Comprovar convergència
-            haConvergit = medoids.equals(nousMedoids);
+            // Comprovar convergència comparant centroides (amb tolerància)
+            haConvergit = centroidesHanConvergit(centroidesAnteriors, nousCentroides, tolerancia);
 
-            //Actualitzar medoids i centroides
+            // Actualitzar centroides dels clusters
             for (int i = 0; i < k; i++) {
-                clusters.get(i).setRepresentantIndex(nousMedoids.get(i));
-                double[] placeholder = clustering.getVectorIndividu(nousMedoids.get(i));
-                clusters.get(i).setCentroide(new Centroide(placeholder));
+                Centroide nouCentroide = new Centroide(nousCentroides.get(i));
+                clusters.get(i).setRepresentant(nouCentroide);
             }
-            medoids = nousMedoids;
-
+            
+            centroidesAnteriors = nousCentroides;
             iteracio++;
         }
 
@@ -102,58 +106,67 @@ public class KMeans extends KMeansBase {
     }
 
 
+
     /**
-     * Assigna cada individu al cluster més proper.
-     *
+     * Recalcula els centroides de cada cluster com a mitjana aritmètica dels
+     * vectors dels individus que pertanyen al cluster.
+     * 
      * @param clusters Llista de clusters
      * @param clustering Objecte Clustering que conté les dades
-     * @param funcioDistancia Funció de distància
-     * @param numIndividus Nombre d'individus
+     * @return Llista amb els nous centroides calculats
      */
-    private void assignarIndividusAClusters(List<Cluster> clusters,
-                                            Clustering clustering,
-                                            DistanciaHeterogenia funcioDistancia,
-                                            int numIndividus) {
-        for (int i = 0; i < numIndividus; i++) {
-            int clusterMesProper = trobarClusterMesProper(i, clusters, clustering, funcioDistancia);
-            clusters.get(clusterMesProper).afegirIndividu(i);
-        }
-    }
-
-    private List<Integer> recalcularMedoids(List<Cluster> clusters,
-                                            Clustering clustering,
-                                            DistanciaHeterogenia funcioDistancia) {
-        List<Integer> nousMedoids = new ArrayList<>();
-        double[] placeholder = new double[clustering.getEnquesta().getPreguntes().size()];
+    private List<double[]> recalcularCentroides(List<Cluster> clusters,
+                                                 Clustering clustering) {
+        List<double[]> nousCentroides = new ArrayList<>();
 
         for (Cluster cluster : clusters) {
-            if (cluster.esBuit()) {
-                // Si està buit, mantenim el representant anterior
-                Integer existent = cluster.getRepresentantIndex();
-                nousMedoids.add(existent != null ? existent : 0);
-                continue;
-            }
-            List<Integer> membres = cluster.getIndexsIndividus();
-            double millorCost = Double.MAX_VALUE;
-            int millorMedoid = membres.get(0);
-
-            for (int candidat : membres) {
-                double cost = 0.0;
-                for (int altre : membres) {
-                    if (candidat == altre) continue;
-                    cost += funcioDistancia.calcularDistancia(
-                            placeholder, placeholder, candidat, altre
-                    );
-                }
-                if (cost < millorCost) {
-                    millorCost = cost;
-                    millorMedoid = candidat;
-                }
-            }
-            nousMedoids.add(millorMedoid);
+            double[] nouCentroide = clustering.calcularCentroideCluster(cluster);
+            nousCentroides.add(nouCentroide);
         }
-        return nousMedoids;
+        
+        return nousCentroides;
     }
+    
+    /**
+     * Comprova si els centroides han convergit comparant-los amb els anteriors.
+     * 
+     * @param centroidesAnteriors Centroides de la iteració anterior
+     * @param nousCentroides Nous centroides calculats
+     * @param tolerancia Tolerància per a la convergència
+     * @return true si tots els centroides han canviat menys que la tolerància
+     */
+    private boolean centroidesHanConvergit(List<double[]> centroidesAnteriors,
+                                           List<double[]> nousCentroides,
+                                           double tolerancia) {
+        if (centroidesAnteriors.size() != nousCentroides.size()) {
+            return false;
+        }
+        
+        for (int i = 0; i < centroidesAnteriors.size(); i++) {
+            double[] anterior = centroidesAnteriors.get(i);
+            double[] nou = nousCentroides.get(i);
+            
+            if (anterior.length != nou.length) {
+                return false;
+            }
+            
+            // Calcular la distància euclidiana entre centroides
+            double sumaQuadrats = 0.0;
+            for (int j = 0; j < anterior.length; j++) {
+                double diferencia = anterior[j] - nou[j];
+                sumaQuadrats += diferencia * diferencia;
+            }
+            double distancia = Math.sqrt(sumaQuadrats);
+            
+            // Si algun centroide ha canviat més que la tolerància, no ha convergit
+            if (distancia > tolerancia) {
+                return false;
+            }
+        }
+        
+        return true;
+    }
+    
     // Getters i setters
 
     public int getMaxIteracions() {

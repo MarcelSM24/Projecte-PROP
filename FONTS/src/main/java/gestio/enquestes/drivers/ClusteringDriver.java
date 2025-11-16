@@ -1,15 +1,17 @@
 package gestio.enquestes.drivers;
 
-import gestio.enquestes.domini.controladors.CtrlClustering;
-import gestio.enquestes.domini.models.*;
-import gestio.enquestes.domini.models.clustering.Cluster;
-import gestio.enquestes.domini.models.clustering.Clustering;
-import gestio.enquestes.domini.models.clustering.distancies.TipusDistancia;
+import gestio.enquestes.domini.controladors.CtrlDomini;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
-import java.util.*;
+import java.util.ArrayList; 
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Scanner;   
 import java.util.stream.Collectors;
 
 /**
@@ -36,20 +38,20 @@ import java.util.stream.Collectors;
  *     - Múltiple: índexs separats per ; o , (ex: "0;2;3" o "0,2,3")
  *     - Lliure: text directe
  * 
- * Per un exemple de fitxer CSV, vegeu el fitxer "enquesta_exemple.csv" a la carpeta "csv-files".
+ * Per un exemple de fitxer CSV, vegeu el fitxer "enquesta_exemple.csv" a la carpeta "EXE/ClusteringDriver/enquesta_exemple.csv".
  * 
  * @author Marcel Sanz Magnusson
  */
 public class ClusteringDriver {
 
-    private static CtrlClustering ctrlClustering;
+    private static CtrlDomini ctrlDomini;
     private static Scanner scanner;
-    private static Enquesta enquestaActual;
+    private static Integer codiEnquestaActual;
 
     public static void main(String[] args) {
-        ctrlClustering = new CtrlClustering();
+        ctrlDomini = new CtrlDomini();
         scanner = new Scanner(System.in);
-        enquestaActual = null;
+        codiEnquestaActual = null;
 
         boolean continuar = true;
         while (continuar) {
@@ -89,7 +91,14 @@ public class ClusteringDriver {
 
     private static void mostrarMenuPrincipal() {
         System.out.println("=== MENÚ PRINCIPAL ===");
-        System.out.println("Enquesta actual: " + (enquestaActual != null ? enquestaActual.getTitol() : "Cap"));
+        String titol = null;
+        if (codiEnquestaActual != null) {
+            Map<String, Object> info = ctrlDomini.obtenirInfoEnquesta(codiEnquestaActual);
+            if (info != null) {
+                titol = (String) info.get("titol");
+            }
+        }
+        System.out.println("Enquesta actual: " + (titol != null ? titol : "Cap"));
         System.out.println();
         System.out.println("1. Gestionar Enquesta");
         System.out.println("2. Executar Clustering");
@@ -147,17 +156,36 @@ public class ClusteringDriver {
         
         System.out.print("Categoria: ");
         String nomCategoria = scanner.nextLine().trim();
-        Categoria categoria = new Categoria(nomCategoria);
         
-        System.out.print("Creador: ");
-        String creador = scanner.nextLine().trim();
+        System.out.print("Creador (email de l'administrador): ");
+        String emailCreador = scanner.nextLine().trim();
         
-        enquestaActual = new Enquesta(titol, descripcio, categoria, creador);
-        System.out.println("Enquesta creada amb èxit!");
+        try {
+            // Crear categoria si no existeix
+            if (ctrlDomini.obtenirCategoria(nomCategoria) == null) {
+                ctrlDomini.crearCategoria(nomCategoria);
+            }
+            
+            // Crear administrador si no existeix
+            if (ctrlDomini.obtenirAdministrador(emailCreador) == null) {
+                ctrlDomini.crearAdministrador(
+                    emailCreador, 
+                    emailCreador.split("@")[0], 
+                    emailCreador, 
+                    "password", 
+                    "admin"
+                );
+            }
+            
+            codiEnquestaActual = ctrlDomini.crearEnquesta(titol, descripcio, nomCategoria, emailCreador);
+            System.out.println("Enquesta creada amb èxit! Codi: " + codiEnquestaActual);
+        } catch (Exception e) {
+            System.err.println("Error creant l'enquesta: " + e.getMessage());
+        }
     }
 
     private static void afegirPreguntaInteractiva() {
-        if (enquestaActual == null) {
+        if (codiEnquestaActual == null) {
             System.out.println("Primer has de crear una enquesta.");
             return;
         }
@@ -174,104 +202,116 @@ public class ClusteringDriver {
         System.out.print("Enunciat de la pregunta: ");
         String enunciat = scanner.nextLine().trim();
         
-        Pregunta pregunta = null;
-        
-        switch (tipus) {
-            case 1:
-                System.out.print("Valor mínim: ");
-                int min = llegirOpcio();
-                System.out.print("Valor màxim: ");
-                int max = llegirOpcio();
-                pregunta = new PreguntaNumerica(enunciat, enquestaActual, min, max);
-                break;
-                
-            case 2:
-                System.out.print("Introdueix les opcions separades per comes: ");
-                String opcionsOrd = scanner.nextLine().trim();
-                List<String> llistaOrd = Arrays.asList(opcionsOrd.split(","));
-                pregunta = new PreguntaUnicaOrdenada(enunciat, enquestaActual, llistaOrd);
-                break;
-                
-            case 3:
-                System.out.print("Introdueix les opcions separades per comes: ");
-                String opcionsNoOrd = scanner.nextLine().trim();
-                List<String> llistaNoOrd = Arrays.asList(opcionsNoOrd.split(","));
-                pregunta = new PreguntaUnicaNoOrdenada(enunciat, enquestaActual, llistaNoOrd);
-                break;
-                
-            case 4:
-                System.out.print("Introdueix les opcions separades per comes: ");
-                String opcionsMult = scanner.nextLine().trim();
-                List<String> llistaMult = Arrays.asList(opcionsMult.split(","));
-                pregunta = new PreguntaConjuntsNoOrdenada(enunciat, enquestaActual, llistaMult);
-                break;
-                
-            case 5:
-                pregunta = new PreguntaLliure(enunciat, enquestaActual);
-                break;
-                
-            default:
-                System.out.println("Tipus no vàlid.");
-                return;
+        try {
+            switch (tipus) {
+                case 1:
+                    System.out.print("Valor mínim: ");
+                    int min = llegirOpcio();
+                    System.out.print("Valor màxim: ");
+                    int max = llegirOpcio();
+                    ctrlDomini.afegirPreguntaNumerica(codiEnquestaActual, enunciat, min, max);
+                    break;
+                    
+                case 2:
+                    System.out.print("Introdueix les opcions separades per comes: ");
+                    String opcionsOrd = scanner.nextLine().trim();
+                    List<String> llistaOrd = Arrays.asList(opcionsOrd.split(","));
+                    ctrlDomini.afegirPreguntaUnicaOrdenada(codiEnquestaActual, enunciat, llistaOrd);
+                    break;
+                    
+                case 3:
+                    System.out.print("Introdueix les opcions separades per comes: ");
+                    String opcionsNoOrd = scanner.nextLine().trim();
+                    List<String> llistaNoOrd = Arrays.asList(opcionsNoOrd.split(","));
+                    ctrlDomini.afegirPreguntaUnicaNoOrdenada(codiEnquestaActual, enunciat, llistaNoOrd);
+                    break;
+                    
+                case 4:
+                    System.out.print("Introdueix les opcions separades per comes: ");
+                    String opcionsMult = scanner.nextLine().trim();
+                    List<String> llistaMult = Arrays.asList(opcionsMult.split(","));
+                    ctrlDomini.afegirPreguntaConjuntsNoOrdenada(codiEnquestaActual, enunciat, llistaMult);
+                    break;
+                    
+                case 5:
+                    ctrlDomini.afegirPreguntaLliure(codiEnquestaActual, enunciat);
+                    break;
+                    
+                default:
+                    System.out.println("Tipus no vàlid.");
+                    return;
+            }
+            System.out.println("Pregunta afegida amb èxit!");
+        } catch (Exception e) {
+            System.err.println("Error afegint la pregunta: " + e.getMessage());
         }
-        
-        enquestaActual.afegirPregunta(pregunta);
-        System.out.println("Pregunta afegida amb èxit!");
     }
 
     private static void afegirRespostaInteractiva() {
-        if (enquestaActual == null) {
+        if (codiEnquestaActual == null) {
             System.out.println("Primer has de crear una enquesta.");
             return;
         }
         
-        if (enquestaActual.getPreguntes().isEmpty()) {
+        List<Map<String, Object>> infoPreguntes = ctrlDomini.obtenirInfoPreguntes(codiEnquestaActual);
+        if (infoPreguntes.isEmpty()) {
             System.out.println("L'enquesta no té preguntes.");
             return;
         }
         
-        System.out.print("Nom del contestador: ");
-        String contestador = scanner.nextLine().trim();
+        System.out.print("Email del contestador: ");
+        String emailContestador = scanner.nextLine().trim();
         
-        List<RespostaAPregunta> respostes = new ArrayList<>();
-        List<Pregunta> preguntes = enquestaActual.getPreguntes();
+        // Crear contestador si no existeix
+        if (ctrlDomini.obtenirContestador(emailContestador) == null) {
+            String nom = emailContestador.split("@")[0];
+            ctrlDomini.crearContestador(nom, nom, emailContestador, "password");
+        }
         
-        for (int i = 0; i < preguntes.size(); i++) {
-            Pregunta p = preguntes.get(i);
-            System.out.println("\nPregunta " + (i + 1) + ": " + p.getEnunciatPregunta());
-            System.out.println("Tipus: " + p.getTipusPregunta());
+        List<Map<String, Object>> dadesRespostes = new ArrayList<>();
+        
+        for (int i = 0; i < infoPreguntes.size(); i++) {
+            Map<String, Object> infoPregunta = infoPreguntes.get(i);
+            String enunciat = (String) infoPregunta.get("enunciat");
+            String tipus = (String) infoPregunta.get("tipus");
             
-            RespostaAPregunta resposta = null;
+            System.out.println("\nPregunta " + (i + 1) + ": " + enunciat);
+            System.out.println("Tipus: " + tipus);
             
-            if (p instanceof PreguntaNumerica) {
-                PreguntaNumerica pNum = (PreguntaNumerica) p;
-                System.out.print("Valor numèric (" + pNum.getValorMin() + "-" + pNum.getValorMax() + "): ");
+            Map<String, Object> dadesResposta = new HashMap<>();
+            dadesResposta.put("tipus", tipus);
+            
+            if ("PreguntaNumerica".equals(tipus)) {
+                int valorMin = (Integer) infoPregunta.get("valorMin");
+                int valorMax = (Integer) infoPregunta.get("valorMax");
+                System.out.print("Valor numèric (" + valorMin + "-" + valorMax + "): ");
                 int valor = llegirOpcio();
-                resposta = new RespostaNumerica(valor, pNum.getValorMax(), pNum.getValorMin());
+                dadesResposta.put("valor", valor);
+                dadesResposta.put("valorMax", valorMax);
+                dadesResposta.put("valorMin", valorMin);
                 
-            } else if (p instanceof PreguntaUnicaOrdenada) {
-                PreguntaUnicaOrdenada pOrd = (PreguntaUnicaOrdenada) p;
-                List<String> opcions = pOrd.getOpcions();
+            } else if ("PreguntaUnicaOrdenada".equals(tipus)) {
+                List<String> opcions = (List<String>) infoPregunta.get("opcions");
                 for (int j = 0; j < opcions.size(); j++) {
                     System.out.println("  " + j + ". " + opcions.get(j));
                 }
                 System.out.print("Índex de l'opció (0-" + (opcions.size() - 1) + "): ");
                 int index = llegirOpcio();
-                resposta = new RespostaUnicaOrdenada(index, opcions.size());
+                int numOpcions = (Integer) infoPregunta.get("numOpcions");
+                dadesResposta.put("index", index);
+                dadesResposta.put("numOpcions", numOpcions);
                 
-            } else if (p instanceof PreguntaUnicaNoOrdenada) {
-                PreguntaUnicaNoOrdenada pNoOrd = (PreguntaUnicaNoOrdenada) p;
-                List<String> opcions = pNoOrd.getOpcions();
+            } else if ("PreguntaUnicaNoOrdenada".equals(tipus)) {
+                List<String> opcions = (List<String>) infoPregunta.get("opcions");
                 for (int j = 0; j < opcions.size(); j++) {
                     System.out.println("  " + j + ". " + opcions.get(j));
                 }
                 System.out.print("Índex de l'opció (0-" + (opcions.size() - 1) + "): ");
                 int index = llegirOpcio();
-                resposta = new RespostaUnicaNoOrdenada(index);
+                dadesResposta.put("index", index);
                 
-            } else if (p instanceof PreguntaConjuntsNoOrdenada) {
-                PreguntaConjuntsNoOrdenada pMult = (PreguntaConjuntsNoOrdenada) p;
-                List<String> opcions = pMult.getOpcions();
+            } else if ("PreguntaConjuntsNoOrdenada".equals(tipus)) {
+                List<String> opcions = (List<String>) infoPregunta.get("opcions");
                 for (int j = 0; j < opcions.size(); j++) {
                     System.out.println("  " + j + ". " + opcions.get(j));
                 }
@@ -281,21 +321,25 @@ public class ClusteringDriver {
                     .map(String::trim)
                     .map(Integer::parseInt)
                     .collect(Collectors.toList());
-                resposta = new RespostaConjuntsNoOrdenada(indices, opcions.size());
+                int numOpcions = (Integer) infoPregunta.get("numOpcions");
+                dadesResposta.put("indices", indices);
+                dadesResposta.put("numOpcions", numOpcions);
                 
-            } else if (p instanceof PreguntaLliure) {
+            } else if ("PreguntaLliure".equals(tipus)) {
                 System.out.print("Text lliure: ");
                 String text = scanner.nextLine().trim();
-                resposta = new RespostaLliure(text);
+                dadesResposta.put("text", text);
             }
             
-            respostes.add(resposta);
+            dadesRespostes.add(dadesResposta);
         }
         
-        Contestador contestadorObj = new Contestador(contestador, contestador, contestador + "@example.com", "password");
-        RespostaAEnquesta respostaEnquesta = new RespostaAEnquesta(contestadorObj, enquestaActual, respostes);
-        enquestaActual.afegirResposta(respostaEnquesta);
-        System.out.println("\nResposta afegida amb èxit!");
+        try {
+            ctrlDomini.afegirRespostaAEnquestaAmbDades(codiEnquestaActual, emailContestador, dadesRespostes);
+            System.out.println("\nResposta afegida amb èxit!");
+        } catch (Exception e) {
+            System.err.println("Error afegint la resposta: " + e.getMessage());
+        }
     }
 
     private static void importarCSV() {
@@ -319,10 +363,21 @@ public class ClusteringDriver {
             }
             String titol = metadades[0].trim();
             String descripcio = metadades[1].trim();
-            String categoria = metadades[2].trim();
-            String creador = metadades[3].trim();
+            String nomCategoria = metadades[2].trim();
+            String emailCreador = metadades[3].trim();
             
-            enquestaActual = new Enquesta(titol, descripcio, new Categoria(categoria), creador);
+            // Crear categoria si no existeix
+            if (ctrlDomini.obtenirCategoria(nomCategoria) == null) {
+                ctrlDomini.crearCategoria(nomCategoria);
+            }
+            
+            // Crear administrador si no existeix
+            if (ctrlDomini.obtenirAdministrador(emailCreador) == null) {
+                String nom = emailCreador.split("@")[0];
+                ctrlDomini.crearAdministrador(nom, nom, emailCreador, "password", "admin");
+            }
+            
+            codiEnquestaActual = ctrlDomini.crearEnquesta(titol, descripcio, nomCategoria, emailCreador);
             
             while ((linia = br.readLine()) != null) {
                 numLinia++;
@@ -344,73 +399,71 @@ public class ClusteringDriver {
                     break;
                 }
                 
-                Pregunta pregunta = null;
-                
-                switch (tipusPreg) {
-                    case "NUMERICA":
-                        int min = 0, max = 100;
-                        if (!tercerCamp.isEmpty()) {
-                            String[] minMax = tercerCamp.split("-");
-                            if (minMax.length == 2) {
-                                try {
-                                    min = Integer.parseInt(minMax[0].trim());
-                                    max = Integer.parseInt(minMax[1].trim());
-                                } catch (NumberFormatException e) {
-                                    minMax = tercerCamp.split(",");
-                                    if (minMax.length == 2) {
+                try {
+                    switch (tipusPreg) {
+                        case "NUMERICA":
+                            int min = 0, max = 100;
+                            if (!tercerCamp.isEmpty()) {
+                                String[] minMax = tercerCamp.split("-");
+                                if (minMax.length == 2) {
+                                    try {
                                         min = Integer.parseInt(minMax[0].trim());
                                         max = Integer.parseInt(minMax[1].trim());
+                                    } catch (NumberFormatException e) {
+                                        minMax = tercerCamp.split(",");
+                                        if (minMax.length == 2) {
+                                            min = Integer.parseInt(minMax[0].trim());
+                                            max = Integer.parseInt(minMax[1].trim());
+                                        }
                                     }
                                 }
                             }
-                        }
-                        pregunta = new PreguntaNumerica(enunciat, enquestaActual, min, max);
-                        break;
-                        
-                    case "ORDENADA":
-                        List<String> opcionsList = new ArrayList<>();
-                        if (!tercerCamp.isEmpty()) {
-                            String[] opcions = tercerCamp.contains(";") ? tercerCamp.split(";") : tercerCamp.split(",");
-                            for (String op : opcions) {
-                                opcionsList.add(op.trim());
+                            ctrlDomini.afegirPreguntaNumerica(codiEnquestaActual, enunciat, min, max);
+                            break;
+                            
+                        case "ORDENADA":
+                            List<String> opcionsList = new ArrayList<>();
+                            if (!tercerCamp.isEmpty()) {
+                                String[] opcions = tercerCamp.contains(";") ? tercerCamp.split(";") : tercerCamp.split(",");
+                                for (String op : opcions) {
+                                    opcionsList.add(op.trim());
+                                }
                             }
-                        }
-                        pregunta = new PreguntaUnicaOrdenada(enunciat, enquestaActual, opcionsList);
-                        break;
-                        
-                    case "NO_ORDENADA":
-                        List<String> opcionsList2 = new ArrayList<>();
-                        if (!tercerCamp.isEmpty()) {
-                            String[] opcions = tercerCamp.contains(";") ? tercerCamp.split(";") : tercerCamp.split(",");
-                            for (String op : opcions) {
-                                opcionsList2.add(op.trim());
+                            ctrlDomini.afegirPreguntaUnicaOrdenada(codiEnquestaActual, enunciat, opcionsList);
+                            break;
+                            
+                        case "NO_ORDENADA":
+                            List<String> opcionsList2 = new ArrayList<>();
+                            if (!tercerCamp.isEmpty()) {
+                                String[] opcions = tercerCamp.contains(";") ? tercerCamp.split(";") : tercerCamp.split(",");
+                                for (String op : opcions) {
+                                    opcionsList2.add(op.trim());
+                                }
                             }
-                        }
-                        pregunta = new PreguntaUnicaNoOrdenada(enunciat, enquestaActual, opcionsList2);
-                        break;
-                        
-                    case "MULTIPLE":
-                        List<String> opcionsList3 = new ArrayList<>();
-                        if (!tercerCamp.isEmpty()) {
-                            String[] opcions = tercerCamp.contains(";") ? tercerCamp.split(";") : tercerCamp.split(",");
-                            for (String op : opcions) {
-                                opcionsList3.add(op.trim());
+                            ctrlDomini.afegirPreguntaUnicaNoOrdenada(codiEnquestaActual, enunciat, opcionsList2);
+                            break;
+                            
+                        case "MULTIPLE":
+                            List<String> opcionsList3 = new ArrayList<>();
+                            if (!tercerCamp.isEmpty()) {
+                                String[] opcions = tercerCamp.contains(";") ? tercerCamp.split(";") : tercerCamp.split(",");
+                                for (String op : opcions) {
+                                    opcionsList3.add(op.trim());
+                                }
                             }
-                        }
-                        pregunta = new PreguntaConjuntsNoOrdenada(enunciat, enquestaActual, opcionsList3);
-                        break;
-                        
-                    case "LLIURE":
-                        pregunta = new PreguntaLliure(enunciat, enquestaActual);
-                        break;
-                        
-                    default:
-                        System.out.println("Advertència: Tipus desconegut '" + tipusPreg + "' a la línia " + numLinia + ". S'ignorarà.");
-                        continue;
-                }
-                
-                if (pregunta != null) {
-                    enquestaActual.afegirPregunta(pregunta);
+                            ctrlDomini.afegirPreguntaConjuntsNoOrdenada(codiEnquestaActual, enunciat, opcionsList3);
+                            break;
+                            
+                        case "LLIURE":
+                            ctrlDomini.afegirPreguntaLliure(codiEnquestaActual, enunciat);
+                            break;
+                            
+                        default:
+                            System.out.println("Advertència: Tipus desconegut '" + tipusPreg + "' a la línia " + numLinia + ". S'ignorarà.");
+                            continue;
+                    }
+                } catch (Exception e) {
+                    System.out.println("Advertència: Error afegint pregunta a la línia " + numLinia + ": " + e.getMessage());
                 }
             }
             
@@ -429,8 +482,10 @@ public class ClusteringDriver {
                 }
             }
             
+            List<Map<String, Object>> infoPreguntes = ctrlDomini.obtenirInfoPreguntes(codiEnquestaActual);
+            
             System.out.println("Enquesta importada des de CSV amb èxit!");
-            System.out.println("  Preguntes: " + enquestaActual.getPreguntes().size());
+            System.out.println("  Preguntes: " + infoPreguntes.size());
             System.out.println("  Respostes: " + numResposta);
             
         } catch (IOException e) {
@@ -442,12 +497,17 @@ public class ClusteringDriver {
     }
     
     private static boolean processarLiniaResposta(String linia, int numLinia) {
-        if (enquestaActual == null || enquestaActual.getPreguntes().isEmpty()) {
+        if (codiEnquestaActual == null) {
+            return false;
+        }
+        
+        List<Map<String, Object>> infoPreguntes = ctrlDomini.obtenirInfoPreguntes(codiEnquestaActual);
+        if (infoPreguntes.isEmpty()) {
             return false;
         }
         
         String[] respostaArray = linia.split(",");
-        int numPreguntes = enquestaActual.getPreguntes().size();
+        int numPreguntes = infoPreguntes.size();
         
         if (respostaArray.length < 1 + numPreguntes) {
             System.out.println("Advertència: La línia " + numLinia + " no té el nombre correcte de valors. S'ignorarà.");
@@ -455,29 +515,36 @@ public class ClusteringDriver {
         }
         
         String nomContestador = respostaArray[0].trim();
-        List<RespostaAPregunta> respostes = new ArrayList<>();
+        List<Map<String, Object>> dadesRespostes = new ArrayList<>();
         
         for (int i = 0; i < numPreguntes; i++) {
             String valorStr = (i + 1 < respostaArray.length) ? respostaArray[i + 1].trim() : "";
-            Pregunta p = enquestaActual.getPreguntes().get(i);
-            RespostaAPregunta resposta = null;
+            Map<String, Object> infoPregunta = infoPreguntes.get(i);
+            String tipus = (String) infoPregunta.get("tipus");
+            
+            Map<String, Object> dadesResposta = new HashMap<>();
+            dadesResposta.put("tipus", tipus);
             
             try {
-                if (p instanceof PreguntaNumerica) {
+                if ("PreguntaNumerica".equals(tipus)) {
                     int valor = valorStr.isEmpty() ? 0 : Integer.parseInt(valorStr);
-                    PreguntaNumerica pNum = (PreguntaNumerica) p;
-                    resposta = new RespostaNumerica(valor, pNum.getValorMax(), pNum.getValorMin());
+                    int valorMax = (Integer) infoPregunta.get("valorMax");
+                    int valorMin = (Integer) infoPregunta.get("valorMin");
+                    dadesResposta.put("valor", valor);
+                    dadesResposta.put("valorMax", valorMax);
+                    dadesResposta.put("valorMin", valorMin);
                     
-                } else if (p instanceof PreguntaUnicaOrdenada) {
+                } else if ("PreguntaUnicaOrdenada".equals(tipus)) {
                     int index = valorStr.isEmpty() ? 0 : Integer.parseInt(valorStr);
-                    PreguntaUnicaOrdenada pOrd = (PreguntaUnicaOrdenada) p;
-                    resposta = new RespostaUnicaOrdenada(index, pOrd.getNumOpcions());
+                    int numOpcions = (Integer) infoPregunta.get("numOpcions");
+                    dadesResposta.put("index", index);
+                    dadesResposta.put("numOpcions", numOpcions);
                     
-                } else if (p instanceof PreguntaUnicaNoOrdenada) {
+                } else if ("PreguntaUnicaNoOrdenada".equals(tipus)) {
                     int index = valorStr.isEmpty() ? 0 : Integer.parseInt(valorStr);
-                    resposta = new RespostaUnicaNoOrdenada(index);
+                    dadesResposta.put("index", index);
                     
-                } else if (p instanceof PreguntaConjuntsNoOrdenada) {
+                } else if ("PreguntaConjuntsNoOrdenada".equals(tipus)) {
                     List<Integer> indices = new ArrayList<>();
                     if (!valorStr.isEmpty()) {
                         String[] indicesStr = valorStr.contains(";") ? valorStr.split(";") : valorStr.split(",");
@@ -485,76 +552,101 @@ public class ClusteringDriver {
                             indices.add(Integer.parseInt(idx.trim()));
                         }
                     }
-                    PreguntaConjuntsNoOrdenada pMult = (PreguntaConjuntsNoOrdenada) p;
-                    resposta = new RespostaConjuntsNoOrdenada(indices, pMult.getNumOpcions());
+                    int numOpcions = (Integer) infoPregunta.get("numOpcions");
+                    dadesResposta.put("indices", indices);
+                    dadesResposta.put("numOpcions", numOpcions);
                     
-                } else if (p instanceof PreguntaLliure) {
-                    resposta = new RespostaLliure(valorStr);
+                } else if ("PreguntaLliure".equals(tipus)) {
+                    dadesResposta.put("text", valorStr);
                 }
             } catch (Exception e) {
                 System.out.println("Advertència: Error processant resposta " + (i + 1) + " de la línia " + numLinia + ": " + e.getMessage());
-                if (p instanceof PreguntaNumerica) {
-                    PreguntaNumerica pNum = (PreguntaNumerica) p;
-                    resposta = new RespostaNumerica(0, pNum.getValorMax(), pNum.getValorMin());
-                } else if (p instanceof PreguntaLliure) {
-                    resposta = new RespostaLliure("");
+                if ("PreguntaNumerica".equals(tipus)) {
+                    int valorMax = (Integer) infoPregunta.get("valorMax");
+                    int valorMin = (Integer) infoPregunta.get("valorMin");
+                    dadesResposta.put("valor", 0);
+                    dadesResposta.put("valorMax", valorMax);
+                    dadesResposta.put("valorMin", valorMin);
+                } else if ("PreguntaLliure".equals(tipus)) {
+                    dadesResposta.put("text", "");
                 }
             }
             
-            if (resposta != null) {
-                respostes.add(resposta);
-            }
+            dadesRespostes.add(dadesResposta);
         }
         
-        if (respostes.size() == numPreguntes) {
-            Contestador contestadorObj = new Contestador(nomContestador, nomContestador, nomContestador + "@example.com", "password");
-            RespostaAEnquesta resposta = new RespostaAEnquesta(contestadorObj, enquestaActual, respostes);
-            enquestaActual.afegirResposta(resposta);
-            return true;
+        if (dadesRespostes.size() == numPreguntes) {
+            String emailContestador = nomContestador + "@example.com";
+            
+            // Crear contestador si no existeix
+            if (ctrlDomini.obtenirContestador(emailContestador) == null) {
+                ctrlDomini.crearContestador(nomContestador, nomContestador, emailContestador, "password");
+            }
+            
+            try {
+                ctrlDomini.afegirRespostaAEnquestaAmbDades(codiEnquestaActual, emailContestador, dadesRespostes);
+                return true;
+            } catch (Exception e) {
+                System.out.println("Advertència: Error afegint resposta de la línia " + numLinia + ": " + e.getMessage());
+                return false;
+            }
         }
         
         return false;
     }
 
     private static void mostrarEnquestaActual() {
-        if (enquestaActual == null) {
+        if (codiEnquestaActual == null) {
             System.out.println("No hi ha cap enquesta carregada.");
             return;
         }
         
+        Map<String, Object> infoEnquesta = ctrlDomini.obtenirInfoEnquesta(codiEnquestaActual);
+        if (infoEnquesta == null) {
+            System.out.println("L'enquesta ja no existeix.");
+            return;
+        }
+        
         System.out.println("\n=== ENQUESTA ACTUAL ===");
-        System.out.println("Títol: " + enquestaActual.getTitol());
-        System.out.println("Descripció: " + enquestaActual.getDescripcio());
-        System.out.println("Categoria: " + enquestaActual.getCategoria().getNom());
-        System.out.println("Creador: " + enquestaActual.getCreador());
-        System.out.println("Nombre de preguntes: " + enquestaActual.getPreguntes().size());
-        System.out.println("Nombre de respostes: " + enquestaActual.getNumRespostes());
+        System.out.println("Títol: " + infoEnquesta.get("titol"));
+        System.out.println("Descripció: " + infoEnquesta.get("descripcio"));
+        System.out.println("Categoria: " + infoEnquesta.get("categoria"));
+        System.out.println("Creador: " + infoEnquesta.get("creador"));
+        System.out.println("Nombre de preguntes: " + infoEnquesta.get("numPreguntes"));
+        System.out.println("Nombre de respostes: " + infoEnquesta.get("numRespostes"));
         System.out.println();
         
         System.out.println("Preguntes:");
-        List<Pregunta> preguntes = enquestaActual.getPreguntes();
-        for (int i = 0; i < preguntes.size(); i++) {
-            Pregunta p = preguntes.get(i);
-            System.out.println("  " + (i + 1) + ". " + p.getEnunciatPregunta() + " [" + p.getTipusPregunta() + "]");
+        List<Map<String, Object>> infoPreguntes = ctrlDomini.obtenirInfoPreguntes(codiEnquestaActual);
+        for (int i = 0; i < infoPreguntes.size(); i++) {
+            Map<String, Object> infoPregunta = infoPreguntes.get(i);
+            System.out.println("  " + (i + 1) + ". " + infoPregunta.get("enunciat") + " [" + infoPregunta.get("tipus") + "]");
         }
         
-        if (enquestaActual.getNumRespostes() > 0) {
+        if ((Integer) infoEnquesta.get("numRespostes") > 0) {
             System.out.println("\nRespostes:");
-            List<RespostaAEnquesta> respostes = enquestaActual.getRespostes();
-            for (int i = 0; i < respostes.size(); i++) {
-                RespostaAEnquesta r = respostes.get(i);
-                System.out.println("  #" + i + " - " + r.getContestador().getNom());
+            List<Map<String, Object>> infoRespostes = ctrlDomini.obtenirInfoRespostes(codiEnquestaActual);
+            for (int i = 0; i < infoRespostes.size(); i++) {
+                Map<String, Object> infoResposta = infoRespostes.get(i);
+                System.out.println("  #" + i + " - " + infoResposta.get("nomContestador"));
             }
         }
     }
 
     private static void executarClustering() {
-        if (enquestaActual == null) {
+        if (codiEnquestaActual == null) {
             System.out.println("No hi ha cap enquesta carregada. Primer crea o carrega una enquesta.");
             return;
         }
         
-        if (enquestaActual.getNumRespostes() == 0) {
+        Map<String, Object> infoEnquesta = ctrlDomini.obtenirInfoEnquesta(codiEnquestaActual);
+        if (infoEnquesta == null) {
+            System.out.println("L'enquesta ja no existeix.");
+            return;
+        }
+        
+        int numRespostes = (Integer) infoEnquesta.get("numRespostes");
+        if (numRespostes == 0) {
             System.out.println("L'enquesta no té respostes. Afegeix respostes abans d'executar clustering.");
             return;
         }
@@ -563,23 +655,30 @@ public class ClusteringDriver {
         
         System.out.print("Nombre de clusters (k): ");
         int k = llegirOpcio();
-        if (k <= 0 || k > enquestaActual.getNumRespostes()) {
-            System.out.println("k ha de ser entre 1 i " + enquestaActual.getNumRespostes());
+        if (k <= 0 || k > numRespostes) {
+            System.out.println("k ha de ser entre 1 i " + numRespostes);
             return;
         }
         
         System.out.println("Algoritmes disponibles:");
-        System.out.println("1. KMeans amb inicialització Random");
-        System.out.println("2. KMeans amb inicialització KMeansPlusPlus");
-        System.out.println("3. KMeansPlusPlus subòptim");
-        System.out.print("Escull algoritme (1-3): ");
+        System.out.println("K-Means (centroides calculats):");
+        System.out.println("  1. KMeans amb inicialització Random");
+        System.out.println("  2. KMeans amb inicialització KMeansPlusPlus");
+        System.out.println("K-Medoids (medoids reals):");
+        System.out.println("  3. KMedoids amb inicialització Random");
+        System.out.println("  4. KMedoids amb inicialització KMeansPlusPlus");
+        System.out.println("Altres:");
+        System.out.println("  5. KMeansPlusPlus subòptim (una passada)");
+        System.out.print("Escull algoritme (1-5): ");
         int algoOpcio = llegirOpcio();
         
         String algoritme = null;
         switch (algoOpcio) {
             case 1: algoritme = "kmeans-random"; break;
             case 2: algoritme = "kmeans-plusplus"; break;
-            case 3: algoritme = "kmeansplusplus-suboptim"; break;
+            case 3: algoritme = "kmedoids-random"; break;
+            case 4: algoritme = "kmedoids-plusplus"; break;
+            case 5: algoritme = "kmeansplusplus-suboptim"; break;
             default:
                 System.out.println("Opció no vàlida. S'utilitzarà KMeans amb inicialització KMeansPlusPlus.");
                 algoritme = "kmeans-plusplus";
@@ -591,17 +690,17 @@ public class ClusteringDriver {
         System.out.print("Escull distància (1-2): ");
         int distOpcio = llegirOpcio();
         
-        TipusDistancia distancia = (distOpcio == 2) ? TipusDistancia.EUCLIDIANA : TipusDistancia.MANHATTAN;
+        String tipusDistancia = (distOpcio == 2) ? "EUCLIDIANA" : "MANHATTAN";
         
         try {
-            String clusteringId = ctrlClustering.executarClustering(enquestaActual, k, algoritme, distancia);
+            String clusteringId = ctrlDomini.executarClustering(codiEnquestaActual, k, algoritme, tipusDistancia);
             System.out.println("\nClustering executat amb èxit!");
             System.out.println("ID del clustering: " + clusteringId);
             
-            Clustering clustering = ctrlClustering.getClustering(clusteringId);
-            if (clustering.getCoeficientSilhouette() != null) {
-                System.out.printf(Locale.ROOT, "Coeficient de Silhouette: %.4f%n", 
-                    clustering.getCoeficientSilhouette());
+            Map<String, Object> infoClustering = ctrlDomini.obtenirInfoClustering(clusteringId);
+            if (infoClustering != null && infoClustering.get("coeficientSilhouette") != null) {
+                Double silhouette = (Double) infoClustering.get("coeficientSilhouette");
+                System.out.printf(Locale.ROOT, "Coeficient de Silhouette: %.4f%n", silhouette);
             }
         } catch (Exception e) {
             System.err.println("Error executant clustering: " + e.getMessage());
@@ -611,14 +710,13 @@ public class ClusteringDriver {
     private static void visualitzarClustering() {
         System.out.println("\n=== VISUALITZAR CLUSTERING ===");
         
-        Map<String, Clustering> clusterings = ctrlClustering.getAllClusterings();
-        if (clusterings.isEmpty()) {
+        List<String> ids = ctrlDomini.obtenirIdsClusterings();
+        if (ids.isEmpty()) {
             System.out.println("No hi ha cap clustering executat.");
             return;
         }
         
         System.out.println("Clusterings disponibles:");
-        List<String> ids = new ArrayList<>(clusterings.keySet());
         for (int i = 0; i < ids.size(); i++) {
             System.out.println("  " + (i + 1) + ". " + ids.get(i));
         }
@@ -631,38 +729,49 @@ public class ClusteringDriver {
         }
         
         String id = ids.get(opcio - 1);
-        Clustering clustering = clusterings.get(id);
+        Map<String, Object> infoClustering = ctrlDomini.obtenirInfoClustering(id);
+        if (infoClustering == null) {
+            System.out.println("Clustering no trobat.");
+            return;
+        }
         
         System.out.println("\n=== CLUSTERING: " + id + " ===");
-        System.out.println("k: " + clustering.getK());
-        System.out.println("Nombre d'individus: " + clustering.getNumIndividus());
-        System.out.println("Tipus de distància: " + clustering.getTipusDistancia());
-        if (clustering.getCoeficientSilhouette() != null) {
-            System.out.printf(Locale.ROOT, "Coeficient de Silhouette: %.4f%n", 
-                clustering.getCoeficientSilhouette());
+        System.out.println("k: " + infoClustering.get("k"));
+        System.out.println("Nombre d'individus: " + infoClustering.get("numIndividus"));
+        System.out.println("Tipus de distància: " + infoClustering.get("tipusDistancia"));
+        if (infoClustering.get("coeficientSilhouette") != null) {
+            Double silhouette = (Double) infoClustering.get("coeficientSilhouette");
+            System.out.printf(Locale.ROOT, "Coeficient de Silhouette: %.4f%n", silhouette);
         }
         System.out.println();
         
-        List<RespostaAEnquesta> respostes = clustering.getEnquesta().getRespostes();
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> infoRespostes = (List<Map<String, Object>>) infoClustering.get("respostes");
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> infoClusters = (List<Map<String, Object>>) infoClustering.get("clusters");
         
-        for (Cluster cluster : clustering.getClusters()) {
-            System.out.println("--- Cluster " + cluster.getId() + " ---");
-            System.out.println("Mida: " + cluster.getMida());
+        for (Map<String, Object> infoCluster : infoClusters) {
+            System.out.println("--- Cluster " + infoCluster.get("id") + " ---");
+            System.out.println("Mida: " + infoCluster.get("mida"));
             
-            Integer medoid = cluster.getRepresentantIndex();
-            if (medoid != null) {
-                System.out.println("Medoide: #" + medoid + " (" + respostes.get(medoid).getContestador().getNom() + ")");
+            Integer medoid = (Integer) infoCluster.get("representantIndex");
+            if (medoid != null && medoid < infoRespostes.size()) {
+                String nomContestador = (String) infoRespostes.get(medoid).get("nomContestador");
+                System.out.println("Medoide: #" + medoid + " (" + nomContestador + ")");
             } else {
                 System.out.println("Medoide: <no definit>");
             }
             
-            if (cluster.esBuit()) {
+            if ((Boolean) infoCluster.get("esBuit")) {
                 System.out.println("Cluster buit");
             } else {
                 System.out.println("Membres:");
-                for (int index : cluster.getIndexsIndividus()) {
-                    RespostaAEnquesta resposta = respostes.get(index);
-                    System.out.println("  #" + index + " -> " + resposta.getContestador().getNom());
+                @SuppressWarnings("unchecked")
+                List<Map<String, Object>> membres = (List<Map<String, Object>>) infoCluster.get("membres");
+                for (Map<String, Object> membre : membres) {
+                    int index = (Integer) membre.get("index");
+                    String nomContestador = (String) membre.get("nomContestador");
+                    System.out.println("  #" + index + " -> " + nomContestador);
                 }
             }
             System.out.println();
@@ -672,14 +781,13 @@ public class ClusteringDriver {
     private static void esborrarClustering() {
         System.out.println("\n=== ESBORRAR CLUSTERING ===");
         
-        Map<String, Clustering> clusterings = ctrlClustering.getAllClusterings();
-        if (clusterings.isEmpty()) {
+        List<String> ids = ctrlDomini.obtenirIdsClusterings();
+        if (ids.isEmpty()) {
             System.out.println("No hi ha cap clustering executat.");
             return;
         }
         
         System.out.println("Clusterings disponibles:");
-        List<String> ids = new ArrayList<>(clusterings.keySet());
         for (int i = 0; i < ids.size(); i++) {
             System.out.println("  " + (i + 1) + ". " + ids.get(i));
         }
@@ -692,7 +800,7 @@ public class ClusteringDriver {
         }
         
         String id = ids.get(opcio - 1);
-        boolean esborrat = ctrlClustering.esborrarClustering(id);
+        boolean esborrat = ctrlDomini.esborrarClustering(id);
         
         if (esborrat) {
             System.out.println("Clustering esborrat amb èxit.");

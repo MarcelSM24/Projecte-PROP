@@ -7,7 +7,7 @@ import gestio.enquestes.domini.models.RespostaUnicaOrdenada;
  * Calcula la distància entre dues respostes d'una pregunta ordenada (ex: escala Likert).
  * La distància es basa en la diferència de posicions normalitzada pel nombre d'opcions.
  * 
- * @author Marcel Sanz Magnusson
+ * @author Victor Salinas
  */
 public class DistanciaLocalOrdenada implements IDistanciaLocal {
     
@@ -29,6 +29,24 @@ public class DistanciaLocalOrdenada implements IDistanciaLocal {
         }
         
         return Math.abs(pos1 - pos2) / (double) (numModalitats - 1);
+    }
+    
+    @Override
+    public double convertirANumero(RespostaAPregunta resposta) {
+        if (resposta == null) {
+            return 0.0;
+        }
+        
+        RespostaUnicaOrdenada rOrd = (RespostaUnicaOrdenada) resposta;
+        int opcio = rOrd.getOpcioEscollida();
+        int numOpcions = rOrd.getNumOpcions();
+        
+        if (numOpcions <= 1) {
+            return 0.0;
+        }
+        
+        // Normalitzar índex entre 0 i 1
+        return opcio / (double) (numOpcions - 1);
     }
     
     @Override

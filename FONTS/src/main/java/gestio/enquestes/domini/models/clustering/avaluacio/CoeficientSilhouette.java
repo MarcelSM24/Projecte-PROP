@@ -17,7 +17,7 @@ import java.util.List;
  * - S ≈ 0: Individus propers a les fronteres entre clusters (acceptable)
  * - S ≈ -1: Molts individus incorrectament assignats (dolent)
  * 
- * @author Marcel Sanz Magnusson
+ * @author Pol Ormad
  */
 public class CoeficientSilhouette implements IAvaluacioClustering {
     
@@ -114,17 +114,11 @@ public class CoeficientSilhouette implements IAvaluacioClustering {
         double sumaDistancies = 0.0;
         int count = 0;
         DistanciaHeterogenia funcioDistancia = clustering.getFuncioDistancia();
-        double[] placeholder = clustering.getVectorIndividu(indexIndividu);
         
         // Distàncies a tots els altres membres del cluster
         for (int indexAltre : membresCluster) {
             if (indexAltre != indexIndividu) {
-                double distancia = funcioDistancia.calcularDistancia(
-                    placeholder,
-                    placeholder,
-                    indexIndividu,
-                    indexAltre
-                );
+                double distancia = funcioDistancia.calcularDistanciaEntreIndividus(indexIndividu, indexAltre);
                 sumaDistancies += distancia;
                 count++;
             }
@@ -150,8 +144,6 @@ public class CoeficientSilhouette implements IAvaluacioClustering {
         List<Cluster> clusters = clustering.getClusters();
         double distanciaMinima = Double.MAX_VALUE;
         DistanciaHeterogenia funcioDistancia = clustering.getFuncioDistancia();
-        double[] placeholder = clustering.getVectorIndividu(indexIndividu);
-        
         
         for (Cluster altreCluster : clusters) {
             if (altreCluster.getId() == clusterPropi.getId()) {
@@ -168,12 +160,7 @@ public class CoeficientSilhouette implements IAvaluacioClustering {
             double sumaDistancies = 0.0;
             
             for (int indexAltre : membresAltreCluster) {
-                double distancia = funcioDistancia.calcularDistancia(
-                    placeholder,
-                    placeholder,
-                    indexIndividu,
-                    indexAltre
-                );
+                double distancia = funcioDistancia.calcularDistanciaEntreIndividus(indexIndividu, indexAltre);
                 sumaDistancies += distancia;
             }
             

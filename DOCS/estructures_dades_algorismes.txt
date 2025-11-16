@@ -61,19 +61,41 @@ ESTRUCTURES DE DADES PRINCIPALS
    - CLUSTER
      Representa un cluster individual dins d'un clustering:
      * Identificador numeric (int)
-     * Centroide del cluster (Centroide)
+     * Representant del cluster (IClusterRepresentant) - pot ser Centroide o Medoid
      * Llista d'indexs dels individus (ArrayList<Integer>) que pertanyen al cluster
-     * Index del representant/medoide (Integer)
      
-     Proporciona operacions per afegir, esborrar i consultar individus.
+     El representant es una interficie que permet abstraure si el cluster utilitza
+     un centroide (calculat) o un medoid (individu real). Proporciona operacions
+     per afegir, esborrar i consultar individus.
+
+   - ICLUSTERREPRESENTANT
+     Interficie comuna que representa el punt de referencia d'un cluster:
+     * Permet obtenir les coordenades del representant (double[])
+     * Permet obtenir la dimensio (nombre de coordenades)
+     * Permet obtenir l'index de l'individu si es un Medoid (null si es Centroide)
+     
+     Aquesta abstraccio permet que Cluster treballi de manera uniforme amb
+     tant Centroides com Medoids.
 
    - CENTROIDE
-     Representa el punt central d'un cluster:
+     Implementa IClusterRepresentant. Representa un punt calculat com a mitjana
+     aritmetica dels vectors dels membres del cluster:
      * Array de coordenades (double[]) amb una dimensio igual al nombre
        de preguntes de l'enquesta
+     * getIndexIndividu() retorna null (no correspon a cap individu real)
      
      Les coordenades es mantenen com un array de doubles per permetre
-     calculs matematicos precisos.
+     calculs matematicos precisos. Utilitzat per l'algoritme K-Means classic.
+
+   - MEDOID
+     Implementa IClusterRepresentant. Representa un individu real seleccionat
+     com a representant del cluster:
+     * Index de l'individu real (int)
+     * Array de coordenades (double[]) - còpia del vector de l'individu
+     * getIndexIndividu() retorna l'index de l'individu real
+     
+     Utilitzat per l'algoritme K-Medoids. El medoid es l'individu del cluster
+     que minimitza la suma de distancies a tots els altres membres.
 
 3. ESTRUCTURES PER CALCUL DE DISTANCIES
 
@@ -84,16 +106,25 @@ ESTRUCTURES DE DADES PRINCIPALS
      * Estrategia d'agregacio (IAgregacioDistancia)
      
      Calcula distancies locals per cada tipus de pregunta i les agrega
-     segons l'estrategia seleccionada.
+     segons l'estrategia seleccionada. Proporciona metodes per:
+     * Calcular distancia entre dos individus utilitzant nomes els seus indexs
+     * Obtenir el calculador de distancia local adequat per un tipus de resposta
 
    - DISTANCIES LOCALS
-     Implementacions especifiques per cada tipus de pregunta:
+     Implementacions especifiques per cada tipus de pregunta que implementen
+     la interficie IDistanciaLocal:
      * DistanciaLocalNumerica: distancia normalitzada entre valors numerics
      * DistanciaLocalOrdenada: distancia basada en la diferencia de posicio
        en una escala ordenada
      * DistanciaLocalNoOrdenada: distancia binaria (0 si iguals, 1 si diferents)
      * DistanciaLocalConjunt: distancia de Jaccard per a conjunts
      * DistanciaLocalLliure: distancia de Levenshtein normalitzada per textos
+     
+     Totes implementen dos metodes principals:
+     * calcular(resposta1, resposta2): calcula la distancia entre dues respostes
+     * convertirANumero(resposta): converteix una resposta a un valor numeric
+       normalitzat entre 0 i 1, reutilitzant la logica de normalitzacio per
+       permetre el calcul de centroides en K-Means classic
 
    - AGREGACIONS
      Classes que agregen distancies locals en una distancia global:
@@ -104,37 +135,51 @@ ESTRUCTURES DE DADES PRINCIPALS
 ALGORISMES PRINCIPALS
 ================================================================================
 
-1. ALGORISME K-MEANS
+1. ALGORISME K-MEANS CLASSIC
 
-   Implementat a la classe KMeans, segueix el seguent proces:
+   Implementat a la classe KMeans, utilitza centroides calculats com a mitjana
+   aritmetica dels membres del cluster:
 
    a) INICIALITZACIO
-      S'inicialitza amb k medoids (punts representatius inicials) utilitzant
-      una estrategia d'inicialitzacio:
+      S'inicialitzen k centroides utilitzant una estrategia d'inicialitzacio que
+      selecciona k individus inicials (indexs):
       
-      * InicialitzacioRandom: selecciona k medoids aleatoris
+      * InicialitzacioRandom: selecciona k individus aleatoris
       * InicialitzacioKMeansPlusPlus: utilitza l'algoritme K-Means++
-        per escollir medoids mes distribuits:
-        - Primer medoid: seleccio aleatoria
-        - Seguents medoids: seleccio proporcional a D² (distancia al quadrat
+        per escollir individus inicials mes distribuits:
+        - Primer individu: seleccio aleatoria
+        - Seguents individus: seleccio proporcional a D² (distancia al quadrat
           al medoid mes proper)
         
-        Aixo garanteix millor cobertura de l'espai de dades.
+        Les coordenades inicials dels centroides es prenen dels vectors d'aquests
+        individus seleccionats.
 
-   b) ITERACIO PRINCIPAL
+   b) CONVERSIO A VECTORS NUMERICS
+      Per permetre el calcul aritmetic de centroides, cada resposta es converteix
+      a un valor numeric entre 0 i 1 utilitzant el metode convertirANumero() de
+      les classes de distancia local:
+      
+      * RespostaNumerica: normalitzada dins del seu rang [min, max]
+      * RespostaUnicaOrdenada: normalitzada segons la posicio a la llista d'opcions
+      * RespostaUnicaNoOrdenada: normalitzada segons l'index i el nombre d'opcions
+      * RespostaConjuntsNoOrdenada: mitjana normalitzada dels indexs seleccionats
+      * RespostaLliure: normalitzada segons la longitud del text
+
+   c) ITERACIO PRINCIPAL
       Es repeteix fins a convergencia o fins al maxim d'iteracions:
       
-      * ASSIGNACIO: Cada individu s'assigna al cluster amb el medoid mes proper
-        (basat en la distancia heterogenia).
+      * ASSIGNACIO: Cada individu s'assigna al cluster amb el centroide mes proper
+        (basat en la distancia euclidiana al centroide normalitzat).
       
-      * RECALCUL DE MEDOIDS: Per cada cluster, es troba el medoid (l'individu
-        que minimitza la suma de distancies a tots els altres membres del cluster).
-        Això es fa explorant tots els membres del cluster i calculant el cost total.
+      * RECALCUL DE CENTROIDES: Per cada cluster, es calcula el nou centroide com
+        a mitjana aritmetica dels vectors numerics de tots els membres del cluster.
+        Aixo es fa component per component (pregunta per pregunta).
       
-      * CONVERGENCIA: L'algoritme convergeix quan els medoids no canvien entre
-        iteracions consecutives.
+      * CONVERGENCIA: L'algoritme convergeix quan els centroides canvien menys que
+        una tolerancia donada (comparacio de distancies euclidianes).
       
-      * ACTUALITZACIO: S'actualitzen els centroides i medoids de cada cluster.
+      * ACTUALITZACIO: S'actualitzen els centroides dels clusters. Per compatibilitat,
+        tambe es manté l'index del medoid mes proper al centroide.
 
    Complexitat temporal: O(n * k * i * d) on:
    - n: nombre d'individus
@@ -142,7 +187,49 @@ ALGORISMES PRINCIPALS
    - i: nombre d'iteracions
    - d: nombre de preguntes (dimensio)
 
-2. ALGORISME K-MEANS++
+   NOTA: Aquest algoritme presenta limitacions amb dades heterogenies ja que la
+   mitjana aritmetica pot no tenir significat semantic per certs tipus de dades
+   (com opcions no ordenades o text lliure). Per aquesta rao tambe s'ofereix
+   K-Medoids com a alternativa.
+
+2. ALGORISME K-MEDOIDS
+
+   Implementat a la classe KMedoids, utilitza medoids (individus reals) com a
+   representants dels clusters:
+
+   a) INICIALITZACIO
+      Similar a K-Means, s'inicialitzen k medoids utilitzant una estrategia
+      d'inicialitzacio (InicialitzacioRandom o InicialitzacioKMeansPlusPlus).
+      Aquests medoids inicials son individus reals de les dades.
+
+   b) ITERACIO PRINCIPAL
+      Es repeteix fins a convergencia o fins al maxim d'iteracions:
+      
+      * ASSIGNACIO: Cada individu s'assigna al cluster amb el medoid mes proper
+        (basat en la distancia heterogenia directa entre individus).
+      
+      * RECALCUL DE MEDOIDS: Per cada cluster, es troba el medoid (l'individu
+        que minimitza la suma de distancies a tots els altres membres del cluster).
+        Això es fa explorant tots els membres del cluster i calculant el cost total
+        de cada candidat.
+      
+      * CONVERGENCIA: L'algoritme convergeix quan els medoids no canvien entre
+        iteracions consecutives.
+      
+      * ACTUALITZACIO: S'actualitzen els medoids dels clusters.
+
+   Complexitat temporal: O(n * k * i * m²) on:
+   - n: nombre d'individus
+   - k: nombre de clusters
+   - i: nombre d'iteracions
+   - m: nombre mitja de membres per cluster
+
+   VANTATGES: Aquest algoritme es mes adequat per dades heterogenies ja que:
+   * Els medoids son sempre individus reals, facilitant la interpretacio
+   * No requereix calculs aritmetics de mitjana que podrien no tenir sentit
+   * Es mes robust davant valors atipics
+
+3. ALGORISME K-MEANS++
 
    Implementat a InicialitzacioKMeansPlusPlus:
    
@@ -155,7 +242,7 @@ ALGORISMES PRINCIPALS
    Aquest algoritme millora significativament la qualitat inicial dels clusters
    i redueix el nombre d'iteracions necessaries per convergir.
 
-3. CALCUL DE DISTANCIES HETEROGENIES
+4. CALCUL DE DISTANCIES HETEROGENIES
 
    Per calcular la distancia entre dos individus:
    
@@ -174,7 +261,7 @@ ALGORISMES PRINCIPALS
    Aquest proces permet comparar individus amb respostes de diferents tipus
    de manera homogenia.
 
-4. COEFICIENT DE SILHOUETTE
+5. COEFICIENT DE SILHOUETTE
 
    Implementat a la classe CoeficientSilhouette per avaluar la qualitat del
    clustering:
@@ -193,16 +280,35 @@ ALGORISMES PRINCIPALS
    * Valors propers a 0: individu en la frontera entre clusters
    * Valors negatius: individu possiblement assignat al cluster incorrecte
 
-5. CALCUL DE MEDOIDS
+6. CALCUL DE MEDOIDS
 
-   Algoritme per trobar el medoid d'un cluster (utilitzat a K-Means):
+   Algoritme per trobar el medoid d'un cluster (utilitzat a K-Medoids):
    
    * Per cada individu del cluster:
-     - Calcula la suma de distancies a tots els altres membres
+     - Calcula la suma de distancies a tots els altres membres utilitzant
+       la distancia heterogenia directa entre individus
    
-   * Selecciona l'individu amb la suma minima com a medoid
+   * Selecciona l'individu amb la suma minima (cost total) com a medoid
    
    Complexitat: O(m²) on m es el nombre de membres del cluster.
+
+7. CONVERSIO DE RESPOSTES A VECTORS NUMERICS
+
+   Per permetre el calcul de centroides en K-Means classic, les respostes
+   heterogenies es converteixen a vectors numerics normalitzats:
+   
+   * S'utilitza el metode convertirANumero() de les classes IDistanciaLocal
+     que reutilitza la logica de normalitzacio ja implementada per calcular
+     distancies
+   
+   * Aquesta reutilitzacio garanteix coherencia entre el calcul de distancies
+     i el calcul de centroides
+   
+   * Cada tipus de resposta te una estrategia de normalitzacio especifica que
+     retorna un valor entre 0 i 1 per cada pregunta
+   
+   * El vector resultant d'un individu te dimensio igual al nombre de preguntes
+     de l'enquesta
 
 ================================================================================
 ESTRUCTURES AUXILIARS
@@ -213,8 +319,23 @@ ESTRUCTURES AUXILIARS
    - CTRLCLUSTERING
      Gestiona l'execucio de clusterings:
      * Map<String, Clustering> per guardar multiples resultats de clustering
+     * Map<String, IAlgorismeClustering> amb els algoritmes disponibles:
+       - kmeans-random: K-Means classic amb inicialitzacio aleatoria
+       - kmeans-plusplus: K-Means classic amb inicialitzacio K-Means++
+       - kmedoids-random: K-Medoids amb inicialitzacio aleatoria
+       - kmedoids-plusplus: K-Medoids amb inicialitzacio K-Means++
+       - kmeansplusplus-suboptim: K-Means++ d'una sola passada
      * Metodes per executar, recuperar, esborrar i llistar clusterings
      * Delegacio a les implementacions especifiques d'algoritmes
+
+   - KMEANSBASE
+     Classe base abstracta que implementa funcionalitats comunes per K-Means
+     i K-Medoids:
+     * Metodes per validar parametres
+     * Metode per trobar el cluster mes proper (utilitzant Centroide o Medoid
+       segons el tipus de representant)
+     * Metodes per assignar individus a clusters i buidar clusters
+     * Metodes per crear clusters inicials amb Centroides o Medoids
 
 2. GESTIO DE DADES
 
@@ -231,9 +352,15 @@ OBSERVACIONS IMPORTANTS
   representacions vectorials pre-calculades, per permetre manejar dades
   heterogenies de manera eficient.
 
-- L'algoritme utilitza medoids (punts reals de les dades) en lloc de centroides
-  calculats, cosa que facilita la interpretacio dels resultats i es adequa
-  millor per dades heterogenies.
+- El projecte ofereix dos algoritmes complementaris:
+  * K-Means classic: utilitza centroides calculats com a mitjana, adequat quan
+    la normalitzacio numerica te significat semantic
+  * K-Medoids: utilitza medoids (punts reals de les dades), mes adequat per
+    dades heterogenies on la mitjana aritmetica pot no tenir sentit
+
+- Les classes de distancia local reutilitzen la logica de normalitzacio tant
+  per calcular distancies com per convertir respostes a valors numerics (per
+  K-Means classic), garantint coherencia i mantenibilitat del codi.
 
 - Les operacions de distancia local s'implementen amb polimorfisme i estrategies,
   permetent afegir nous tipus de preguntes sense modificar el codi existent.

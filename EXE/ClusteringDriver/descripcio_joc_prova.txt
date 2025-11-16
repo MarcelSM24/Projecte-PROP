@@ -16,10 +16,14 @@ FUNCIONALITATS PROVADES:
    - Visualitzar la informacio de l'enquesta actual
 
 2. EXECUCIO DE CLUSTERING:
-   - Executar algoritmes K-Means amb diferents estrategies d'inicialitzacio:
-     * K-Means amb inicialitzacio Random
-     * K-Means amb inicialitzacio K-Means++
-     * K-Means++ suboptim
+   - Executar algoritmes de clustering amb diferents estrategies:
+     * K-Means classic (amb centroides calculats com a mitjana):
+       - K-Means amb inicialitzacio Random
+       - K-Means amb inicialitzacio K-Means++
+     * K-Medoids (amb medoids reals seleccionats):
+       - K-Medoids amb inicialitzacio Random
+       - K-Medoids amb inicialitzacio K-Means++
+     * K-Means++ suboptim (una sola passada)
    - Seleccionar el nombre de clusters (k)
    - Seleccionar el tipus de distancia (Manhattan o Euclidiana)
    - Obtenir el coeficient de Silhouette per avaluar la qualitat del clustering
@@ -99,9 +103,4 @@ FITXERS DE PROVA INCLOSOS:
   sistema amb dades mes complexes.
 
 
-REQUISITS:
-
-- Java 21 o superior
-- El fitxer GestioEnquestes.jar
-- Fitxers CSV amb dades de prova (opcional si es crea l'enquesta interactivament)
 

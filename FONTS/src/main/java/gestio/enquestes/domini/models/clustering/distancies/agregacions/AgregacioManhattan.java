@@ -8,7 +8,7 @@ import gestio.enquestes.domini.models.clustering.distancies.TipusDistancia;
  * Calcula la mitjana aritmètica de les distàncies locals vàlides.
  * Les distàncies locals amb valor -1.0 (valors faltants) s'ignoren.
  * 
- * @author Marcel Sanz Magnusson
+ * @author Pol Ormad
  */
 public class AgregacioManhattan implements IAgregacioDistancia {
     

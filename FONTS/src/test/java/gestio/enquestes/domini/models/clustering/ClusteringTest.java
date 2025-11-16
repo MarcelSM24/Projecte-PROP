@@ -2,8 +2,11 @@ package gestio.enquestes.domini.models.clustering;
 
 import gestio.enquestes.domini.models.Pregunta;
 import gestio.enquestes.domini.models.Enquesta;
+import gestio.enquestes.domini.models.RespostaAEnquesta;
+import gestio.enquestes.domini.models.RespostaAPregunta;
 import gestio.enquestes.domini.models.clustering.distancies.DistanciaHeterogenia;
 import gestio.enquestes.domini.models.clustering.distancies.TipusDistancia;
+import gestio.enquestes.domini.models.clustering.distancies.distanciesLocals.IDistanciaLocal;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
@@ -126,7 +129,28 @@ public class ClusteringTest {
 
     @Test
     public void getVectorIndividu_indexOK_ReturnsArrayWithPreguntaSize() {
-        //getPreguntes devuelve 2 objetos
+        //getPreguntes devuelve 3 objetos (p1, p2, y un mock)
+        // Necesitamos mockear las respuestas de la enquesta
+        RespostaAEnquesta mockResposta = mock(RespostaAEnquesta.class);
+        List<RespostaAPregunta> mockRespostesPreguntes = Arrays.asList(
+            mock(RespostaAPregunta.class),
+            mock(RespostaAPregunta.class),
+            mock(RespostaAPregunta.class)
+        );
+        when(mockResposta.getRespostes()).thenReturn(mockRespostesPreguntes);
+        
+        // Crear una lista con al menos 6 respuestas (índice 5)
+        List<RespostaAEnquesta> respostes = new java.util.ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            respostes.add(mockResposta);
+        }
+        when(mockEnquesta.getRespostes()).thenReturn(respostes);
+        
+        // Mockear el calculador de distancia local
+        IDistanciaLocal mockCalculador = mock(IDistanciaLocal.class);
+        when(mockCalculador.convertirANumero(any(RespostaAPregunta.class))).thenReturn(0.5);
+        when(mockDistancia.obtenirCalculadorDistanciaLocal(any(RespostaAPregunta.class))).thenReturn(mockCalculador);
+        
         Clustering clustering = new Clustering(3, mockEnquesta, mockDistancia);
         double[] vector = clustering.getVectorIndividu(5);
         assertNotNull(vector);

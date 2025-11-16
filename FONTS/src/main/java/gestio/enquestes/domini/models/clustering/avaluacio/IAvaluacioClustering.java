@@ -9,7 +9,7 @@ import gestio.enquestes.domini.models.clustering.Clustering;
  * Les mètriques internes mesuren la qualitat dels clusters basant-se en
  * la cohesió (distàncies dins del cluster) i la separació (distàncies entre clusters).
  * 
- * @author Marcel Sanz Magnusson
+ * @author Pol Ormad
  */
 public interface IAvaluacioClustering {
     

@@ -9,7 +9,7 @@ import gestio.enquestes.domini.models.RespostaAPregunta;
  * d'un mateix tipus de pregunta. Retorna -1.0 per indicar valors faltants que
  * s'han d'ignorar a l'agregació.
  * 
- * @author Marcel Sanz Magnusson
+ * @author Victor Salinas
  */
 public interface IDistanciaLocal {
     
@@ -21,6 +21,15 @@ public interface IDistanciaLocal {
      * @return Distància normalitzada [0,1], o -1.0 si alguna resposta és null/faltant
      */
     double calcular(RespostaAPregunta resposta1, RespostaAPregunta resposta2);
+    
+    /**
+     * Converteix una resposta a un valor numèric normalitzat [0,1] per al càlcul de centroides.
+     * Aquest valor representa la posició de la resposta dins del seu espai de possibles valors.
+     * 
+     * @param resposta Resposta a convertir
+     * @return Valor numèric normalitzat [0,1], o 0.0 si la resposta és null
+     */
+    double convertirANumero(RespostaAPregunta resposta);
     
     /**
      * Indica si aquesta implementació pot processar el tipus de resposta donat.

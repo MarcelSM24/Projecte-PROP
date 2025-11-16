@@ -8,7 +8,11 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Implementació d'inicialització K-means++ per a K-means.
+ * Implementació d'inicialització K-means++ per a algorismes de clustering.
+ * 
+ * Aquest mètode implementa l'algoritme K-means++ que selecciona els representants
+ * inicials (centroides o medoids) de manera intel·ligent per millorar la qualitat
+ * del clustering. Funciona tant per K-means com per K-medoids.
  * 
  * @author Marcel Sanz Magnusson
  */
@@ -45,32 +49,28 @@ public class InicialitzacioKMeansPlusPlus implements IInicialitzacioKMeans {
     }
 
     @Override
-    public List<Integer> inicialitzarMedoids(Enquesta enquesta, int k, DistanciaHeterogenia funcioDistancia) {
-        List<Integer> medoids = new ArrayList<>();
+    public List<Integer> inicialitzarIndexInicials(Enquesta enquesta, int k, DistanciaHeterogenia funcioDistancia) {
+        List<Integer> indicesSeleccionats = new ArrayList<>();
         int numIndividus = enquesta.getNumRespostes();
-        int dimensio = enquesta.getPreguntes().size();
-        double[] placeholder = new double[dimensio];
 
-        // Escollir el primer centroide a l'atzar
+        // Escollir el primer centroide/medoid a l'atzar
         int primerIndex = random.nextInt(numIndividus);
-        medoids.add(primerIndex);
+        indicesSeleccionats.add(primerIndex);
 
-        // Escollir la resta de centroides
+        // Escollir la resta de representants inicials
+        // Utilitzem distàncies entre individus perquè funciona tant per K-means com per K-medoids
         for (int i = 1; i < k; i++) {
             double[] distanciesMinimes = new double[numIndividus];
             double sumaDistancies = 0.0;
 
-            // Calcular la distància mínima de cada punt als centroides existents
+            // Calcular la distància mínima de cada punt als centroides/medoids existents
             for (int j = 0; j < numIndividus; j++) {
                 double distanciaMinima = Double.MAX_VALUE;
 
-                for (Integer medoid : medoids) {
-                    double dist = funcioDistancia.calcularDistancia(
-                            placeholder,
-                            placeholder,
-                            j,
-                            medoid
-                    );
+                // Calcular distància a cada centroide/medoid (utilitzem distància entre individus)
+                // Això funciona per a K-means (centroides inicials) i K-medoids (medoids)
+                for (Integer indexSeleccionat : indicesSeleccionats) {
+                    double dist = funcioDistancia.calcularDistanciaEntreIndividus(j, indexSeleccionat);
                     if (dist < distanciaMinima) {
                         distanciaMinima = dist;
                     }
@@ -80,7 +80,7 @@ public class InicialitzacioKMeansPlusPlus implements IInicialitzacioKMeans {
                 sumaDistancies += distanciesMinimes[j];
             }
 
-            // Escollir el següent centroide proporcionalment a D²
+            // Escollir el següent centroide/medoid proporcionalment a D²
             double valorAleatori = random.nextDouble() * sumaDistancies;
             double acumulat = 0.0;
             int indexEscollit = 0;
@@ -93,10 +93,10 @@ public class InicialitzacioKMeansPlusPlus implements IInicialitzacioKMeans {
                 }
             }
 
-            medoids.add(indexEscollit);
+            indicesSeleccionats.add(indexEscollit);
         }
 
-        return medoids;
+        return indicesSeleccionats;
     }
 
     //Getter

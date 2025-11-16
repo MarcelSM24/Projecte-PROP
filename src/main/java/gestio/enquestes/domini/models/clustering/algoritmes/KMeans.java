@@ -11,6 +11,9 @@ import java.util.List;
 
 /**
  * Implementació de l'algoritme K-means iteratiu per clustering.
+ * L'algoritme agrupa individus en k clusters mitjançant un procés iteratiu
+ * que assigna cada individu al cluster amb el centroide més proper i recalcula
+ * els centroides fins a la convergència.
  * 
  * @author Marcel Sanz Magnusson
  */

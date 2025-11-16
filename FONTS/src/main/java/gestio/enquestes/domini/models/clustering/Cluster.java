@@ -9,35 +9,32 @@ import java.util.List;
  * 
  * Un cluster conté:
  * - Un conjunt d'índexs que identifiquen els individus (respostes) que pertanyen al cluster
- * - Un centroide que representa el punt central del cluster
+ * - Un representant (IClusterRepresentant) que pot ser un Centroide o un Medoid
  * 
  * @author Marcel Sanz Magnusson
  */
 public class Cluster {
     
     private int id;
-    private Centroide centroide;
+    private IClusterRepresentant representant;
     private List<Integer> indexsIndividus;
-    /** Índex de l'individu representant (medoide) del cluster */
-    private Integer representantIndex;
     
     /**
-     * Constructor que crea un cluster buit amb un centroide inicial.
+     * Constructor que crea un cluster buit amb un representant inicial.
      * 
      * @param id Identificador únic del cluster
-     * @param centroide Centroide inicial del cluster
+     * @param representant Representant inicial del cluster (Centroide o Medoid)
      */
-    public Cluster(int id, Centroide centroide) {
+    public Cluster(int id, IClusterRepresentant representant) {
         if (id < 0) {
             throw new IllegalArgumentException("L'ID del cluster no pot ser negatiu");
         }
-        if (centroide == null) {
-            throw new IllegalArgumentException("El centroide no pot ser null");
+        if (representant == null) {
+            throw new IllegalArgumentException("El representant no pot ser null");
         }
         this.id = id;
-        this.centroide = centroide;
+        this.representant = representant;
         this.indexsIndividus = new ArrayList<>();
-        this.representantIndex = null;
     }
     
     /**
@@ -95,12 +92,22 @@ public class Cluster {
         return id;
     }
     
-    public Centroide getCentroide() {
-        return centroide;
+    /**
+     * Retorna el representant del cluster (Centroide o Medoid).
+     * 
+     * @return El representant del cluster
+     */
+    public IClusterRepresentant getRepresentant() {
+        return representant;
     }
 
+    /**
+     * Retorna l'índex de l'individu si el representant és un Medoid.
+     * 
+     * @return Índex de l'individu o null si el representant és un Centroide
+     */
     public Integer getRepresentantIndex() {
-        return representantIndex;
+        return representant.getIndexIndividu();
     }
 
     public List<Integer> getIndexsIndividus() {
@@ -111,14 +118,15 @@ public class Cluster {
         return indexsIndividus.size();
     }
     
-    public void setCentroide(Centroide nouCentroide) {
-        if (nouCentroide == null) {
-            throw new IllegalArgumentException("El centroide no pot ser null");
+    /**
+     * Actualitza el representant del cluster.
+     * 
+     * @param nouRepresentant Nou representant (Centroide o Medoid)
+     */
+    public void setRepresentant(IClusterRepresentant nouRepresentant) {
+        if (nouRepresentant == null) {
+            throw new IllegalArgumentException("El representant no pot ser null");
         }
-        this.centroide = nouCentroide;
-    }
-    
-    public void setRepresentantIndex(Integer index) {
-        this.representantIndex = index;
+        this.representant = nouRepresentant;
     }
 }
