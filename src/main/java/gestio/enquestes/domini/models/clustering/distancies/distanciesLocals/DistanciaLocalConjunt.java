@@ -48,6 +48,33 @@ public class DistanciaLocalConjunt implements IDistanciaLocal {
     }
     
     @Override
+    public double convertirANumero(RespostaAPregunta resposta) {
+        if (resposta == null) {
+            return 0.0;
+        }
+        
+        RespostaConjuntsNoOrdenada rConj = (RespostaConjuntsNoOrdenada) resposta;
+        List<Integer> opcions = rConj.getOpcionsEscollides();
+        
+        if (opcions == null || opcions.isEmpty()) {
+            return 0.0;
+        }
+        
+        // Utilitzem la mitjana dels índexs seleccionats normalitzada
+        double suma = 0.0;
+        for (int idx : opcions) {
+            suma += idx;
+        }
+        int numOpcions = rConj.getNumOpcions();
+        
+        if (numOpcions <= 1) {
+            return 0.0;
+        }
+        
+        return (suma / opcions.size()) / (numOpcions - 1);
+    }
+    
+    @Override
     public boolean potProcessar(RespostaAPregunta resposta) {
         return resposta instanceof RespostaConjuntsNoOrdenada;
     }

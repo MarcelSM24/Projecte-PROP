@@ -32,9 +32,26 @@ javadoc {
     options.memberLevel = JavadocMemberLevel.PUBLIC
     options.author = true
     options.version = true
-    options.addStringOption('Xdoclint:none', '-quiet') // evita errors estrictes
+    options.addStringOption('Xdoclint:none', '-quiet') 
     destinationDir = file("$buildDir/docs/javadoc")
 }
+
+jar {
+    archiveBaseName = 'GestioEnquestes'
+    archiveVersion = project.version
+    
+    manifest {
+        attributes(
+            'Main-Class': 'gestio.enquestes.drivers.ClusteringDriver',
+            'Implementation-Title': project.name,
+            'Implementation-Version': project.version,
+            'Implementation-Vendor': project.group
+        )
+    }
+    
+    from sourceSets.main.output
+}
+
 
 
 

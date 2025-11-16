@@ -31,9 +31,13 @@ public class CtrlClustering {
      * Inicialitza els algorismes de clustering disponibles.
      */
     private void inicialitzarAlgorismes() {
-        // K-means iteratiu amb diferents inicialitzacions
+        // K-means clàssic (amb centroides calculats com a mitjana) amb diferents inicialitzacions
         algoritmes.put("kmeans-random", new KMeans(new InicialitzacioRandom()));
         algoritmes.put("kmeans-plusplus", new KMeans(new InicialitzacioKMeansPlusPlus()));
+        
+        // K-medoids (amb medoids reals) amb diferents inicialitzacions
+        algoritmes.put("kmedoids-random", new KMedoids(new InicialitzacioRandom()));
+        algoritmes.put("kmedoids-plusplus", new KMedoids(new InicialitzacioKMeansPlusPlus()));
         
         // K-means++ d'una sola passada
         algoritmes.put("kmeansplusplus-suboptim", new KMeansPassadaUnica(new InicialitzacioKMeansPlusPlus()));

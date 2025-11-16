@@ -32,6 +32,24 @@ public class DistanciaLocalOrdenada implements IDistanciaLocal {
     }
     
     @Override
+    public double convertirANumero(RespostaAPregunta resposta) {
+        if (resposta == null) {
+            return 0.0;
+        }
+        
+        RespostaUnicaOrdenada rOrd = (RespostaUnicaOrdenada) resposta;
+        int opcio = rOrd.getOpcioEscollida();
+        int numOpcions = rOrd.getNumOpcions();
+        
+        if (numOpcions <= 1) {
+            return 0.0;
+        }
+        
+        // Normalitzar índex entre 0 i 1
+        return opcio / (double) (numOpcions - 1);
+    }
+    
+    @Override
     public boolean potProcessar(RespostaAPregunta resposta) {
         return resposta instanceof RespostaUnicaOrdenada;
     }

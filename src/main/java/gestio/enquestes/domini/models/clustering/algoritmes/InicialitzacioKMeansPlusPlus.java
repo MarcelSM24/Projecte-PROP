@@ -48,8 +48,6 @@ public class InicialitzacioKMeansPlusPlus implements IInicialitzacioKMeans {
     public List<Integer> inicialitzarMedoids(Enquesta enquesta, int k, DistanciaHeterogenia funcioDistancia) {
         List<Integer> medoids = new ArrayList<>();
         int numIndividus = enquesta.getNumRespostes();
-        int dimensio = enquesta.getPreguntes().size();
-        double[] placeholder = new double[dimensio];
 
         // Escollir el primer centroide a l'atzar
         int primerIndex = random.nextInt(numIndividus);
@@ -65,12 +63,7 @@ public class InicialitzacioKMeansPlusPlus implements IInicialitzacioKMeans {
                 double distanciaMinima = Double.MAX_VALUE;
 
                 for (Integer medoid : medoids) {
-                    double dist = funcioDistancia.calcularDistancia(
-                            placeholder,
-                            placeholder,
-                            j,
-                            medoid
-                    );
+                    double dist = funcioDistancia.calcularDistanciaEntreIndividus(j, medoid);
                     if (dist < distanciaMinima) {
                         distanciaMinima = dist;
                     }

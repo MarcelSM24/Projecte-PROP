@@ -3,11 +3,14 @@ package gestio.enquestes.domini.models.clustering;
 import java.util.Arrays;
 
 /**
- * Representa el centroide (punt representatiu) d'un cluster.
+ * Representa el centroide (punt representatiu calculat) d'un cluster.
+ * 
+ * Un centroide és un punt que no correspon a cap individu real, sinó que
+ * es calcula com a mitjana aritmètica dels vectors dels membres del cluster.
  * 
  * @author Marcel Sanz Magnusson
  */
-public class Centroide {
+public class Centroide implements IClusterRepresentant {
     
     private double[] coordenades;
     
@@ -65,6 +68,12 @@ public class Centroide {
         if (obj == null || getClass() != obj.getClass()) return false;
         Centroide other = (Centroide) obj;
         return Arrays.equals(coordenades, other.coordenades);
+    }
+    
+    @Override
+    public Integer getIndexIndividu() {
+        // Un centroide no correspon a cap individu real
+        return null;
     }
     
     @Override

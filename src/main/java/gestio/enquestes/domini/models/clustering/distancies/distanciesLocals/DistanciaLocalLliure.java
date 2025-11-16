@@ -40,6 +40,25 @@ public class DistanciaLocalLliure implements IDistanciaLocal {
     }
     
     @Override
+    public double convertirANumero(RespostaAPregunta resposta) {
+        if (resposta == null) {
+            return 0.0;
+        }
+        
+        RespostaLliure rLliure = (RespostaLliure) resposta;
+        String text = rLliure.getContingut();
+        
+        if (text == null || text.isEmpty()) {
+            return 0.0;
+        }
+        
+        // Utilitzem la longitud del text normalitzada (assumint una longitud màxima de 1000 caràcters)
+        // Això és una simplificació; en un cas real podríem utilitzar embeddings
+        double longitudMaxima = 1000.0;
+        return Math.min(text.length() / longitudMaxima, 1.0);
+    }
+    
+    @Override
     public boolean potProcessar(RespostaAPregunta resposta) {
         return resposta instanceof RespostaLliure;
     }
