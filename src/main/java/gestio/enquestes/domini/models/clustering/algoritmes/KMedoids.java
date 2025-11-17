@@ -20,9 +20,9 @@ import java.util.List;
  */
 public class KMedoids extends KMeansBase {
 
-    private static final int MAX_ITERACIONS_DEFAULT = 100;
+    private static final int MAX_ITERACIONS_DEFAULT = 100; /** Nombre màxim d'iteracions per defecte */
 
-    private int maxIteracions;
+    private int maxIteracions; /** Nombre màxim d'iteracions */
 
     /**
      * Constructor amb una estratègia d'inicialització personalitzada.

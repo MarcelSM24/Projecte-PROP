@@ -15,7 +15,7 @@ import java.util.List;
  */
 public abstract class KMeansBase implements IAlgorismeClustering {
 
-    protected final IInicialitzacioKMeans inicialitzacio;
+    protected final IInicialitzacioKMeans inicialitzacio; /** Estratègia d'inicialització */
 
     /**
      * Constructor amb una estratègia d'inicialització.

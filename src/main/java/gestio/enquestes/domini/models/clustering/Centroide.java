@@ -12,7 +12,7 @@ import java.util.Arrays;
  */
 public class Centroide implements IClusterRepresentant {
     
-    private double[] coordenades;
+    private double[] coordenades; /** Coordenades del centroide */
     
     /**
      * Constructor que crea un centroide amb les coordenades especificades.

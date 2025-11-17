@@ -1,0 +1,173 @@
+DESCRIPCIO DEL DIRECTORI FONTS
+
+Aquest directori conte tot el codi font del projecte GestioEnquestes, incloent-hi les classes 
+implementades, els drivers i els tests. El projecte utilitza Gradle com a sistema de construccio.
+
+ESTRUCTURA:
+
+- build.gradle
+  Fitxer de configuracio principal de Gradle. Defineix les dependencies, les versions de Java,
+  i les configuracions per generar JARs executables i documentacio Javadoc.
+  
+- settings.gradle
+  Fitxer de configuracio de Gradle que defineix el nom del projecte.
+  
+- gradlew / gradlew.bat
+  Wrapper scripts de Gradle per Unix/Linux/Mac i Windows respectivament. Permeten executar
+  Gradle sense instalarlo previament.
+  
+- gradle/
+  Directori que conte el Gradle Wrapper (jar i propietats).
+
+- bin/ 
+  Directori on s'hi generen els fitxers compilats (classes .class) a l'execucio de Gradle.
+
+- src/
+  Directori principal que conte el codi font del projecte.
+  
+  - src/main/java/
+    Conte tot el codi font de les classes implementades:
+    
+    * gestio/enquestes/domini/controladors/
+      Controladors de la capa de domini:
+      - CtrlCategoria.java: Controlador per gestionar categories
+      - CtrlClustering.java: Controlador principal per executar i gestionar clusterings
+      - CtrlDomini.java: Controlador general del domini
+      - CtrlEnquesta.java: Controlador per gestionar enquestes
+      - CtrlResposta.java: Controlador per gestionar respostes
+    
+    * gestio/enquestes/domini/models/
+      Models del domini de l'aplicacio:
+      - Usuari.java: Classe abstracta base per usuaris
+      - Administrador.java: Classe que representa un administrador
+      - Contestador.java: Classe que representa un contestador d'enquestes
+      - Categoria.java: Classe que representa una categoria
+      - Enquesta.java: Classe que representa una enquesta
+      - Pregunta.java: Classe abstracta base per preguntes
+      - PreguntaNumerica.java: Implementacio de pregunta numerica
+      - PreguntaUnicaOrdenada.java: Implementacio de pregunta unica ordenada
+      - PreguntaUnicaNoOrdenada.java: Implementacio de pregunta unica no ordenada
+      - PreguntaConjuntsNoOrdenada.java: Implementacio de pregunta de conjunts no ordenada
+      - PreguntaLliure.java: Implementacio de pregunta de text lliure
+      - RespostaAPregunta.java: Classe abstracta base per respostes
+      - RespostaNumerica.java: Implementacio de resposta numerica
+      - RespostaUnicaOrdenada.java: Implementacio de resposta unica ordenada
+      - RespostaUnicaNoOrdenada.java: Implementacio de resposta unica no ordenada
+      - RespostaConjuntsNoOrdenada.java: Implementacio de resposta de conjunts no ordenada
+      - RespostaLliure.java: Implementacio de resposta de text lliure
+      - RespostaAEnquesta.java: Classe que representa una resposta completa a una enquesta
+      - TipusEstat.java: Enum que defineix els tipus d'estat
+      - TipusPregunta.java: Enum que defineix els tipus de pregunta
+      
+      * gestio/enquestes/domini/models/clustering/
+        Classes relacionades amb l'algoritme de clustering:
+        - Clustering.java: Classe principal que representa un resultat de clustering.
+          Conte metodes per convertir respostes a vectors numerics i calcular centroides.
+        - Cluster.java: Classe que representa un cluster individual. Utilitza IClusterRepresentant
+          que pot ser un Centroide o un Medoid segons l'algoritme utilitzat.
+        - Centroide.java: Classe que representa un centroide (punt calculat com a mitjana).
+          Implementa IClusterRepresentant. Util per K-Means classic.
+        - Medoid.java: Classe que representa un medoid (individu real seleccionat com a representant).
+          Implementa IClusterRepresentant. Util per K-Medoids.
+        - IClusterRepresentant.java: Interficie comuna per Centroide i Medoid que permet
+          abstraure el tipus de representant del cluster.
+        
+        * algoritmes/
+          Implementacions dels algoritmes de clustering:
+          - IAlgorismeClustering.java: Interficie per algoritmes de clustering
+          - IInicialitzacioKMeans.java: Interficie per estrategies d'inicialitzacio de K-Means.
+            Defineix el metode inicialitzarIndexInicials per seleccionar els punts inicials.
+          - InicialitzacioRandom.java: Implementacio d'inicialitzacio aleatoria
+          - InicialitzacioKMeansPlusPlus.java: Implementacio d'inicialitzacio K-Means++
+          - KMeans.java: Implementacio de l'algoritme K-Means classic amb centroides calculats
+            com a mitjana aritmetica dels membres del cluster.
+          - KMedoids.java: Implementacio de l'algoritme K-Medoids que utilitza medoids (individus
+            reals) en lloc de centroides calculats.
+          - KMeansBase.java: Classe base abstracta per implementacions de K-Means i K-Medoids.
+            Conte metodes comuns com assignarIndividusAClusters i buidarClusters.
+          - KMeansPassadaUnica.java: Implementacio de K-Means amb una sola passada
+        
+        * avaluacio/
+          Classes per avaluar la qualitat del clustering:
+          - IAvaluacioClustering.java: Interficie per avaluacions de clustering
+          - CoeficientSilhouette.java: Implementacio del coeficient de Silhouette
+        
+        * distancies/
+          Classes per calcular distancies entre respostes:
+          - TipusDistancia.java: Enum que defineix els tipus de distancia (MANHATTAN, EUCLIDIANA)
+          - DistanciaHeterogenia.java: Classe per calcular distancies heterogenies entre individus.
+            Inclou metodes per obtenir calculadors de distancia local i calcular distancies
+            directament entre indexs d'individus.
+          - agregacions/: Classes per agregar distancies locals en una distancia global:
+            - IAgregacioDistancia.java: Interficie per agregacions
+            - AgregacioManhattan.java: Suma de valors absoluts
+            - AgregacioEuclidiana.java: Arrel quadrada de la suma de quadrats
+          - distanciesLocals/: Implementacions de distancies locals per cada tipus de pregunta.
+            Totes implementen IDistanciaLocal que inclou metodes per calcular distancies i
+            convertir respostes a valors numerics:
+            - IDistanciaLocal.java: Interficie comuna per distancies locals
+            - DistanciaLocalNumerica.java: Distancia entre respostes numeriques normalitzada
+            - DistanciaLocalOrdenada.java: Distancia entre respostes ordenades (basada en posicio)
+            - DistanciaLocalNoOrdenada.java: Distancia binaria (0 si iguals, 1 si diferents)
+            - DistanciaLocalConjunt.java: Distancia de Jaccard per conjunts
+            - DistanciaLocalLliure.java: Distancia de Levenshtein per text lliure
+    
+    * gestio/enquestes/drivers/
+      Drivers per provar les funcionalitats implementades:
+      - ClusteringDriver.java: Driver interactiu per provar les funcionalitats de clustering.
+        Permet crear enquestes, afegir preguntes i respostes, importar desde CSV, i executar
+        algoritmes de clustering.
+  
+  - src/test/java/
+    Conte els tests unitaris de les classes implementades:
+    - AdministradorTest.java: Tests per la classe Administrador
+    - CategoriaTest.java: Tests per la classe Categoria
+    - ContestadorTest.java: Tests per la classe Contestador
+    - EnquestaTest.java: Tests per la classe Enquesta
+    - PreguntaTest.java: Tests per les classes de pregunta
+    - RespostaAEnquestaTest.java: Tests per la classe RespostaAEnquesta
+    - RespostaAPreguntaTest.java: Tests per les classes de resposta
+    - UsuariTest.java: Tests per la classe Usuari
+    - clustering/CentroideTest.java: Tests per la classe Centroide
+    - clustering/ClusterTest.java: Tests per la classe Cluster
+    - clustering/ClusteringTest.java: Tests per la classe Clustering
+
+SCRIPTS DE COMPILACIO:
+
+- compilar_drivers.sh (Unix/Linux/Mac)
+  Script per compilar tots els drivers del projecte utilitzant Gradle.
+  Executa: ./gradlew compileJava
+  
+- compilar_drivers.bat (Windows)
+  Script per compilar tots els drivers del projecte utilitzant Gradle.
+  Executa: gradlew.bat compileJava
+
+COM COMPILAR I EXECUTAR:
+
+Per compilar tot el projecte:
+  Unix/Linux/Mac: ./gradlew compileJava
+  Windows: gradlew.bat compileJava
+
+Per compilar i generar el JAR executable:
+  Unix/Linux/Mac: ./gradlew jar
+  Windows: gradlew.bat jar
+
+Per executar tests:
+  Unix/Linux/Mac: ./gradlew test
+  Windows: gradlew.bat test
+
+Per executar el driver ClusteringDriver:
+  Unix/Linux/Mac: ./gradlew classes && java -cp build/classes/java/main gestio.enquestes.drivers.ClusteringDriver
+  Windows: gradlew.bat classes && java -cp build/classes/java/main gestio.enquestes.drivers.ClusteringDriver
+
+REQUISITS:
+- Java 21 o superior
+- Gradle (ja inclos amb el wrapper)
+
+OBSERVACIONS:
+- Totes les classes estan organitzades seguint l'estructura de packages estandard de Java.
+- El projecte utilitza JUnit 4.13.2, Hamcrest 1.3 i Mockito 5.13.0 per als tests.
+- La codificacio utilitza UTF-8.
+- Les classes drivers son executables independentment i permeten provar les funcionalitats
+  de manera interactiva des de la linia de comandes.
+

@@ -19,11 +19,11 @@ import java.util.List;
  */
 public class KMeans extends KMeansBase {
 
-    private static final int MAX_ITERACIONS_DEFAULT = 100;
-    private static final double TOLERANCIA_DEFAULT = 1e-4;
+    private static final int MAX_ITERACIONS_DEFAULT = 100; /** Nombre màxim d'iteracions per defecte */
+    private static final double TOLERANCIA_DEFAULT = 1e-4; /** Tolerància per defecte */
 
-    private int maxIteracions;
-    private double tolerancia;
+    private int maxIteracions; /** Nombre màxim d'iteracions */
+    private double tolerancia; /** Tolerància */
 
     /**
      * Constructor amb una estratègia d'inicialització personalitzada.

@@ -16,10 +16,13 @@ import java.util.Collections;
  */
 public class CtrlClustering {
 
-    private Map<String, Clustering> clusterings;
-    private Map<String, IAlgorismeClustering> algoritmes;
-    private boolean avaluarAutomaticament;
+    private Map<String, Clustering> clusterings; /** Map de clusterings */
+    private Map<String, IAlgorismeClustering> algoritmes; /** Map d'algoritmes de clustering */ 
+    private boolean avaluarAutomaticament; /** Boolean per avaluar automàticament */
 
+    /**
+     * Constructor de CtrlClustering.
+     */
     public CtrlClustering() {
         this.clusterings = new HashMap<>();
         this.algoritmes = new HashMap<>();

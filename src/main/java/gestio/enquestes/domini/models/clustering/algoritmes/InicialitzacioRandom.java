@@ -17,7 +17,7 @@ import java.util.Random;
  */
 public class InicialitzacioRandom implements IInicialitzacioKMeans {
 
-    private final Random random;
+    private final Random random; /** Generador aleatori */
 
     /**
      * Constructor amb un generador aleatori per defecte.

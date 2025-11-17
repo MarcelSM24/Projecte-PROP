@@ -1,0 +1,9 @@
+gestio.enquestes.domini.controladors
+gestio.enquestes.domini.models
+gestio.enquestes.domini.models.clustering
+gestio.enquestes.domini.models.clustering.algoritmes
+gestio.enquestes.domini.models.clustering.avaluacio
+gestio.enquestes.domini.models.clustering.distancies
+gestio.enquestes.domini.models.clustering.distancies.agregacions
+gestio.enquestes.domini.models.clustering.distancies.distanciesLocals
+gestio.enquestes.drivers

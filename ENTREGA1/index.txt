@@ -1,0 +1,21 @@
+Aquest directori conte tot el material de l'entrega del projecte.
+
+ESTRUCTURA:
+
+- DOCS/
+  Directori amb tota la documentacio del projecte. Inclou diagrames UML (diagrama de classes,
+  diagrames de casos d'us per administrador i contestador), la documentacio Javadoc generada
+  del codi font i un pdf amb la documentacio redactada. 
+
+- EXE/
+  Directori amb els executables i drivers per provar les funcionalitats implementades.
+  Conté el JAR executable del projecte, fitxers CSV de prova i descripcions dels jocs d'assaig
+  per executar els drivers de manera interactiva.
+
+- FONTS/
+  Directori amb tot el codi font del projecte. Inclou les classes implementades, els drivers,
+  els tests unitaris i la configuracio de Gradle per compilar i executar el projecte.
+
+- descripcio_equip.txt
+  Fitxer amb la informacio dels membres de l'equip i correus electronics.
+

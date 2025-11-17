@@ -24,11 +24,11 @@ import java.util.List;
  */
 public class Clustering {
 
-    private List<Cluster> clusters;
-    private Enquesta enquesta;
-    private DistanciaHeterogenia funcioDistancia;
-    private int k; // Nombre de clusters
-    private Double coeficientSilhouette;
+    private List<Cluster> clusters; /** Llista de clusters */   
+    private Enquesta enquesta; /** Enquesta */
+    private DistanciaHeterogenia funcioDistancia; /** Funció de distància */
+    private int k; /** Nombre de clusters */
+    private Double coeficientSilhouette; /** Coeficient de silhouette */
 
     /**
      * Constructor que crea un clustering amb els paràmetres especificats.

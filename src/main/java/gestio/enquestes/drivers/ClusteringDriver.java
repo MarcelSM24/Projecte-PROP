@@ -44,10 +44,15 @@ import java.util.stream.Collectors;
  */
 public class ClusteringDriver {
 
-    private static CtrlDomini ctrlDomini;
-    private static Scanner scanner;
-    private static Integer codiEnquestaActual;
+    private static CtrlDomini ctrlDomini; /** Controlador de domini */
+    private static Scanner scanner; /** Scanner per llegir les entrades de l'usuari */
+    private static Integer codiEnquestaActual; /** Codi de l'enquesta actual */
 
+    /**
+     * Mètode principal que inicia el driver de clustering.
+     * 
+     * @param args Paràmetres de la línia d'ordres (no s'utilitzen)
+     */
     public static void main(String[] args) {
         ctrlDomini = new CtrlDomini();
         scanner = new Scanner(System.in);
@@ -89,6 +94,9 @@ public class ClusteringDriver {
         scanner.close();
     }
 
+    /**
+     * Mostra el menú principal.
+     */
     private static void mostrarMenuPrincipal() {
         System.out.println("=== MENÚ PRINCIPAL ===");
         String titol = null;
@@ -108,6 +116,11 @@ public class ClusteringDriver {
         System.out.print("Escull una opció: ");
     }
 
+    /**
+     * Llegeix una opció de l'usuari.
+     * 
+     * @return L'opció llegida
+     */
     private static int llegirOpcio() {
         try {
             String linia = scanner.nextLine().trim();
@@ -117,6 +130,9 @@ public class ClusteringDriver {
         }
     }
 
+    /**
+     * Gestiona l'enquesta.
+     */
     private static void gestionarEnquesta() {
         System.out.println("\n=== GESTIÓ D'ENQUESTA ===");
         System.out.println("1. Crear nova enquesta");
@@ -147,6 +163,9 @@ public class ClusteringDriver {
         }
     }
 
+    /**
+     * Crea una enquesta de manera interactiva.
+     */
     private static void crearEnquestaInteractiva() {
         System.out.print("Títol de l'enquesta: ");
         String titol = scanner.nextLine().trim();
@@ -184,6 +203,9 @@ public class ClusteringDriver {
         }
     }
 
+    /**
+     * Afegeix una pregunta de manera interactiva.
+     */
     private static void afegirPreguntaInteractiva() {
         if (codiEnquestaActual == null) {
             System.out.println("Primer has de crear una enquesta.");
@@ -247,6 +269,9 @@ public class ClusteringDriver {
         }
     }
 
+    /**
+     * Afegeix una resposta de manera interactiva.
+     */
     private static void afegirRespostaInteractiva() {
         if (codiEnquestaActual == null) {
             System.out.println("Primer has de crear una enquesta.");
@@ -342,6 +367,9 @@ public class ClusteringDriver {
         }
     }
 
+    /**
+     * Importa una enquesta des d'un fitxer CSV.
+     */
     private static void importarCSV() {
         System.out.print("Ruta del fitxer CSV: ");
         String ruta = scanner.nextLine().trim();
@@ -496,6 +524,13 @@ public class ClusteringDriver {
         }
     }
     
+    /**
+     * Processa una línia de respostes.
+     * 
+     * @param linia Línia de respostes
+     * @param numLinia Número de línia
+     * @return true si la línea es processada correctament, false en cas contrari
+     */
     private static boolean processarLiniaResposta(String linia, int numLinia) {
         if (codiEnquestaActual == null) {
             return false;
@@ -595,6 +630,9 @@ public class ClusteringDriver {
         return false;
     }
 
+    /**
+     * Mostra l'enquesta actual.
+     */
     private static void mostrarEnquestaActual() {
         if (codiEnquestaActual == null) {
             System.out.println("No hi ha cap enquesta carregada.");
@@ -633,6 +671,9 @@ public class ClusteringDriver {
         }
     }
 
+    /**
+     * Executa el clustering.
+     */
     private static void executarClustering() {
         if (codiEnquestaActual == null) {
             System.out.println("No hi ha cap enquesta carregada. Primer crea o carrega una enquesta.");
@@ -707,6 +748,9 @@ public class ClusteringDriver {
         }
     }
 
+    /**
+     * Visualitza el clustering.
+     */
     private static void visualitzarClustering() {
         System.out.println("\n=== VISUALITZAR CLUSTERING ===");
         
@@ -778,6 +822,9 @@ public class ClusteringDriver {
         }
     }
 
+    /**
+     * Esborra el clustering.
+     */
     private static void esborrarClustering() {
         System.out.println("\n=== ESBORRAR CLUSTERING ===");
         

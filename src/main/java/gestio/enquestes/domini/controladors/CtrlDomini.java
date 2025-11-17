@@ -24,13 +24,13 @@ import java.util.ArrayList;
 public class CtrlDomini {
 
     // Controladors
-    private CtrlClustering ctrlClustering;
+    private CtrlClustering ctrlClustering; /** Controlador de clustering */
 
     // Models de dades
-    private Map<Integer, Enquesta> enquestes;
-    private Map<String, Categoria> categories;
-    private Map<String, Administrador> administradors;
-    private Map<String, Contestador> contestadors;
+    private Map<Integer, Enquesta> enquestes; /** Map d'enquestes */
+    private Map<String, Categoria> categories; /** Map de categories */
+    private Map<String, Administrador> administradors; /** Map d'administradors */
+    private Map<String, Contestador> contestadors; /** Map de contestadors */
 
     /**
      * Constructor que inicialitza el controlador de domini.

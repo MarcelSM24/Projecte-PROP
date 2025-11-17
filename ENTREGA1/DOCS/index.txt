@@ -1,0 +1,26 @@
+DESCRIPCIO DEL DIRECTORI DOCS
+
+Aquest directori conte tots els documents relacionats amb el projecte.
+
+ESTRUCTURA:
+
+- DiagramaClasses.png
+  Diagrama UML de classes que mostra l'estructura i les relacions entre les classes
+  del projecte.
+
+- DiagramaCasosDusAdministrador.png
+  Diagrama UML de casos d'us que mostra les funcionalitats disponibles per als
+  administradors del sistema.
+
+- DiagramaCasosDusContestador.png
+  Diagrama UML de casos d'us que mostra les funcionalitats disponibles per als
+  contestadors d'enquestes.
+
+- Documentacio.pdf
+  Documentacio redactada del projecte amb la descripcio detallada de les funcionalitats,
+  disseny i implementacio.
+
+- javadoc/
+  Directori amb la documentacio Javadoc generada automaticament del codi font.
+  Conté la documentacio completa de totes les classes, metodes i packages del projecte.
+  Per visualitzar-la, obrir el fitxer index.html dins d'aquest directori.

@@ -1,0 +1,44 @@
+DESCRIPCIO DEL DIRECTORI EXE
+
+Aquest directori conte els executables per provar les classes o funcionalitats implementades
+i els jocs d'assaig necessaris per a la seva execucio.
+
+ESTRUCTURA:
+
+Cada subdirectori correspon a una classe o funcionalitat a provar:
+
+- ClusteringDriver/
+  Subdirectori per provar el driver de clustering. Conté l'executable JAR, les dades de prova
+  en format CSV i la descripcio del joc d'assaig.
+  
+  FITXERS:
+  - GestioEnquestes.jar: Executable JAR del projecte amb el ClusteringDriver com a classe main.
+  - enquesta_exemple.csv: Fitxer CSV d'exemple amb una enquesta completa amb preguntes de
+    tots els tipus i diverses respostes.
+  - loan-test.csv: Fitxer CSV de prova amb dades de prestecs bancaris.
+  - loan-train.csv: Fitxer CSV de prova amb dades de prestecs bancaris (conjunt d'entrenament).
+  - descripcio_joc_prova.txt: Descripcio detallada del joc de proves i com executar-lo.
+
+COM EXECUTAR:
+
+1. Anar al directori del driver "cd ClusteringDriver/"
+
+2. Executar el JAR:
+   java -jar GestioEnquestes.jar
+
+3. Seguir les instruccions del menu interactiu que apareix a la pantalla.
+
+OBSERVACIONS:
+
+- Tots els executables son JARs que inclouen totes les classes necessaries.
+- Els fitxers CSV han d'estar al mateix directori que el JAR executat o especificar
+  la ruta completa al fitxer.
+- El programa es interactiu i requereix interaccio amb l'usuari des de la linia de comandes.
+- Per mes informacio sobre com utilitzar cada driver, consultar el fitxer descripcio_joc_prova.txt
+  dins de cada subdirectori.
+
+REQUISITS:
+
+- Java 21 o superior
+- Els fitxers CSV amb les dades de prova (inclosos als subdirectoris)
+

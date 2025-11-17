@@ -24,14 +24,11 @@ import java.util.List;
  */
 public class DistanciaHeterogenia {
     
-    // Guardem el tipus d'agregació que volem utilitzar (Manhattan o Euclidiana)
-    private IAgregacioDistancia agregacio;
+    private IAgregacioDistancia agregacio; /** Agregació de distàncies */
     
-    // Llista amb totes les respostes de tots els individus
-    private List<RespostaAEnquesta> respostesAEnquesta;
+    private List<RespostaAEnquesta> respostesAEnquesta; /** Llista de respostes de tots els individus */
     
-    // El tipus de distància que estem utilitzant
-    private TipusDistancia tipusDistancia;
+    private TipusDistancia tipusDistancia; /** Tipus de distància */
 
     /**
      * Constructor de la classe.

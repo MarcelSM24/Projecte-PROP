@@ -15,9 +15,9 @@ import java.util.List;
  */
 public class Cluster {
     
-    private int id;
-    private IClusterRepresentant representant;
-    private List<Integer> indexsIndividus;
+    private int id; /** Identificador únic del cluster */
+    private IClusterRepresentant representant; /** Representant del cluster (Centroide o Medoid) */
+    private List<Integer> indexsIndividus; /** Llista d'índexs dels individus que pertanyen al cluster */
     
     /**
      * Constructor que crea un cluster buit amb un representant inicial.

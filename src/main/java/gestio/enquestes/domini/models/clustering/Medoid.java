@@ -13,11 +13,8 @@ import java.util.Arrays;
  */
 public class Medoid implements IClusterRepresentant {
     
-    /** Índex de l'individu real que és el medoid */
-    private int indexIndividu;
-    
-    /** Coordenades del medoid (còpia del vector de l'individu) */
-    private double[] coordenades;
+    private int indexIndividu; /** Índex de l'individu real que és el medoid */
+    private double[] coordenades; /** Coordenades del medoid (còpia del vector de l'individu) */
     
     /**
      * Constructor que crea un medoid amb l'índex de l'individu i les seves coordenades.
