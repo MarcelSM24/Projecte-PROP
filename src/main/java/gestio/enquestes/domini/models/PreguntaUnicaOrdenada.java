@@ -1,6 +1,8 @@
 package gestio.enquestes.domini.models;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Implementació de pregunta d'elecció única en què les opcions estan ordenades
@@ -11,18 +13,18 @@ import java.util.List;
  */
 public class PreguntaUnicaOrdenada extends Pregunta {
 
-    /**Nombre total d'opcions disponibles.*/
+    /** Nombre total d'opcions disponibles. */
     private int numOpcions;
 
-    /**Llista d'opcions ordenades per a la pregunta.*/
+    /** Llista d'opcions ordenades per a la pregunta. */
     private List<String> opcions;
 
     /**
      * Constructor de la classe PreguntaUnicaOrdenada.
      *
      * @param enunciatPregunta Enunciat de la pregunta.
-     * @param enquesta Enquesta associada.
-     * @param opcions Llista d'opcions ordenades.
+     * @param enquesta         Enquesta associada.
+     * @param opcions          Llista d'opcions ordenades.
      * @throws IllegalArgumentException si la llista d'opcions és nul·la o buida.
      */
     public PreguntaUnicaOrdenada(String enunciatPregunta, Enquesta enquesta, List<String> opcions) {
@@ -34,19 +36,39 @@ public class PreguntaUnicaOrdenada extends Pregunta {
         this.numOpcions = opcions.size();
     }
 
-    /**@return El tipus de la pregunta: "PreguntaUnicaOrdenada".*/
+    /** @return El tipus de la pregunta: "PreguntaUnicaOrdenada". */
     public String getTipusPregunta() {
         return "PreguntaUnicaOrdenada";
     }
 
-    /**@return Nombre total d'opcions.*/
+    /** @return Nombre total d'opcions. */
     public int getNumOpcions() {
         return numOpcions;
     }
 
-    /**@return Llista d'opcions.*/
+    /** @return Llista d'opcions. */
     public List<String> getOpcions() {
         return opcions;
+    }
+
+    @Override
+    public double calcularDistancia(RespostaAPregunta r1, RespostaAPregunta r2) {
+        if (r1 == null || r2 == null) {
+            return -1.0;
+        }
+
+        RespostaUnicaOrdenada resp1 = (RespostaUnicaOrdenada) r1;
+        RespostaUnicaOrdenada resp2 = (RespostaUnicaOrdenada) r2;
+
+        int index1 = resp1.getOpcioEscollida();
+        int index2 = resp2.getOpcioEscollida();
+        int numOpcions = getOpcions().size();
+
+        if (numOpcions <= 1) {
+            return 0.0;
+        }
+
+        return Math.abs(index1 - index2) / (double) (numOpcions - 1);
     }
 
     /**
@@ -63,5 +85,25 @@ public class PreguntaUnicaOrdenada extends Pregunta {
         this.numOpcions = opcions.size();
     }
 
+    @Override
+    public RespostaAPregunta calcularValorRepresentatiu(List<RespostaAPregunta> respostes) {
+        if (respostes == null || respostes.isEmpty()) {
+            return null;
+        }
 
+        Map<Object, Integer> frequencies = new HashMap<>();
+        RespostaAPregunta moda = null;
+        int maxFreq = -1;
+
+        for (RespostaAPregunta r : respostes) {
+            Object valor = r.getValorDeResposta();
+            frequencies.put(valor, frequencies.getOrDefault(valor, 0) + 1);
+
+            if (frequencies.get(valor) > maxFreq) {
+                maxFreq = frequencies.get(valor);
+                moda = r;
+            }
+        }
+        return moda;
+    }
 }

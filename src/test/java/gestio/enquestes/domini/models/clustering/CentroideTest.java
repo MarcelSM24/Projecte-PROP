@@ -1,104 +1,128 @@
 package gestio.enquestes.domini.models.clustering;
 
+import gestio.enquestes.domini.models.RespostaAPregunta;
 import org.junit.Test;
+import static org.mockito.Mockito.*;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 import static org.junit.Assert.*;
 
 public class CentroideTest {
 
     @Test
     public void constructor_ok_createsObject() {
-        Centroide centroide = new Centroide(new double[]{1.0, 2.0, 3.0});
+        List<RespostaAPregunta> valors = Arrays.asList(mock(RespostaAPregunta.class), mock(RespostaAPregunta.class));
+        Centroide centroide = new Centroide(valors);
         assertNotNull(centroide);
-        assertArrayEquals(new double[]{1.0, 2.0, 3.0}, centroide.getCoordenades(), 0.001);
-        assertEquals(3, centroide.getDimensio());
+        assertEquals(valors, centroide.getValors());
+        assertEquals(2, centroide.getDimensio());
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void constructor_nullCoordenades_throwsException() {
-        new Centroide(null);
+    public void constructor_nullValors_throwsException() {
+        new Centroide((List<RespostaAPregunta>) null);
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void constructor_emptyCoordenades_throwsException() {
-        new Centroide(new double[]{});
+    public void constructor_emptyValors_throwsException() {
+        new Centroide(new ArrayList<>());
     }
 
     @Test
-    public void getCoordenades_returnsCopy() {
-        double[] original = new double[]{1.0, 2.0};
+    public void getValors_returnsCopy() {
+        List<RespostaAPregunta> original = new ArrayList<>();
+        original.add(mock(RespostaAPregunta.class));
         Centroide centroide = new Centroide(original);
-        double[] copia = centroide.getCoordenades();
-        
-        assertArrayEquals(original, copia, 0.001);
-        // Modificar la còpia no ha d'afectar l'original
-        copia[0] = 99.0;
-        assertArrayEquals(new double[]{1.0, 2.0}, centroide.getCoordenades(), 0.001);
+        List<RespostaAPregunta> copia = centroide.getValors();
+
+        assertEquals(original, copia);
+        // Modificar la còpia no ha d'afectar l'original (si modifiquem la llista)
+        copia.add(mock(RespostaAPregunta.class));
+        assertEquals(1, centroide.getValors().size());
     }
 
     @Test
     public void getDimensio_returnsCorrectDimension() {
-        Centroide centroide1 = new Centroide(new double[]{1.0});
+        List<RespostaAPregunta> valors1 = Arrays.asList(mock(RespostaAPregunta.class));
+        Centroide centroide1 = new Centroide(valors1);
         assertEquals(1, centroide1.getDimensio());
-        
-        Centroide centroide2 = new Centroide(new double[]{1.0, 2.0, 3.0, 4.0});
-        assertEquals(4, centroide2.getDimensio());
+
+        List<RespostaAPregunta> valors2 = Arrays.asList(mock(RespostaAPregunta.class), mock(RespostaAPregunta.class));
+        Centroide centroide2 = new Centroide(valors2);
+        assertEquals(2, centroide2.getDimensio());
     }
 
     @Test
     public void getIndexIndividu_alwaysReturnsNull() {
-        Centroide centroide = new Centroide(new double[]{1.0, 2.0});
+        List<RespostaAPregunta> valors = Arrays.asList(mock(RespostaAPregunta.class));
+        Centroide centroide = new Centroide(valors);
         assertNull(centroide.getIndexIndividu());
     }
 
     @Test
-    public void equals_sameCoordenades_returnsTrue() {
-        Centroide centroide1 = new Centroide(new double[]{1.0, 2.0});
-        Centroide centroide2 = new Centroide(new double[]{1.0, 2.0});
+    public void equals_sameValors_returnsTrue() {
+        RespostaAPregunta r1 = mock(RespostaAPregunta.class);
+        List<RespostaAPregunta> valors1 = Arrays.asList(r1);
+        List<RespostaAPregunta> valors2 = Arrays.asList(r1);
+        Centroide centroide1 = new Centroide(valors1);
+        Centroide centroide2 = new Centroide(valors2);
         assertEquals(centroide1, centroide2);
     }
 
     @Test
-    public void equals_differentCoordenades_returnsFalse() {
-        Centroide centroide1 = new Centroide(new double[]{1.0, 2.0});
-        Centroide centroide2 = new Centroide(new double[]{3.0, 4.0});
+    public void equals_differentValors_returnsFalse() {
+        List<RespostaAPregunta> valors1 = Arrays.asList(mock(RespostaAPregunta.class));
+        List<RespostaAPregunta> valors2 = Arrays.asList(mock(RespostaAPregunta.class));
+        Centroide centroide1 = new Centroide(valors1);
+        Centroide centroide2 = new Centroide(valors2);
         assertNotEquals(centroide1, centroide2);
     }
 
     @Test
     public void equals_sameObject_returnsTrue() {
-        Centroide centroide = new Centroide(new double[]{1.0, 2.0});
+        List<RespostaAPregunta> valors = Arrays.asList(mock(RespostaAPregunta.class));
+        Centroide centroide = new Centroide(valors);
         assertEquals(centroide, centroide);
     }
 
     @Test
     public void equals_null_returnsFalse() {
-        Centroide centroide = new Centroide(new double[]{1.0, 2.0});
+        List<RespostaAPregunta> valors = Arrays.asList(mock(RespostaAPregunta.class));
+        Centroide centroide = new Centroide(valors);
         assertNotEquals(null, centroide);
     }
 
     @Test
     public void equals_differentClass_returnsFalse() {
-        Centroide centroide = new Centroide(new double[]{1.0, 2.0});
-        Medoid medoid = new Medoid(0, new double[]{1.0, 2.0});
+        List<RespostaAPregunta> valors = Arrays.asList(mock(RespostaAPregunta.class));
+        Centroide centroide = new Centroide(valors);
+        Medoid medoid = new Medoid(0);
         assertNotEquals(centroide, medoid);
     }
 
     @Test
-    public void hashCode_sameCoordenades_equal() {
-        Centroide centroide1 = new Centroide(new double[]{1.0, 2.0});
-        Centroide centroide2 = new Centroide(new double[]{1.0, 2.0});
+    public void hashCode_sameValors_equal() {
+        RespostaAPregunta r1 = mock(RespostaAPregunta.class);
+        List<RespostaAPregunta> valors1 = Arrays.asList(r1);
+        List<RespostaAPregunta> valors2 = Arrays.asList(r1);
+        Centroide centroide1 = new Centroide(valors1);
+        Centroide centroide2 = new Centroide(valors2);
         assertEquals(centroide1.hashCode(), centroide2.hashCode());
     }
 
     @Test
-    public void hashCode_differentCoordenades_different() {
-        Centroide centroide1 = new Centroide(new double[]{1.0, 2.0});
-        Centroide centroide2 = new Centroide(new double[]{3.0, 4.0});
-        // No garantim que siguin diferents (pot haver col·lisions), però normalment ho seran
+    public void hashCode_differentValors_different() {
+        List<RespostaAPregunta> valors1 = Arrays.asList(mock(RespostaAPregunta.class));
+        List<RespostaAPregunta> valors2 = Arrays.asList(mock(RespostaAPregunta.class));
+        Centroide centroide1 = new Centroide(valors1);
+        Centroide centroide2 = new Centroide(valors2);
+
         int hash1 = centroide1.hashCode();
         int hash2 = centroide2.hashCode();
         assertNotNull(hash1);
         assertNotNull(hash2);
-        // Els valors són vàlids encara que poden ser iguals (poc probable però possible)
     }
 }

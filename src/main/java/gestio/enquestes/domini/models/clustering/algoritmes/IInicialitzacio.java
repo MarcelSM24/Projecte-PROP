@@ -16,7 +16,7 @@ import java.util.List;
  * 
  * @author Marcel Sanz Magnusson
  */
-public interface IInicialitzacioKMeans {
+public interface IInicialitzacio {
 
     /**
      * Inicialitza els índexs d'individus que serviràn com a representants inicials

@@ -1,6 +1,10 @@
 package gestio.enquestes.domini.models.clustering;
 
-import java.util.Arrays;
+import gestio.enquestes.domini.models.RespostaAPregunta;
+import gestio.enquestes.domini.models.clustering.distancies.DistanciaHeterogenia;
+
+import java.util.List;
+import java.util.ArrayList;
 
 /**
  * Representa el centroide (punt representatiu calculat) d'un cluster.
@@ -11,55 +15,60 @@ import java.util.Arrays;
  * @author Marcel Sanz Magnusson
  */
 public class Centroide implements IClusterRepresentant {
-    
-    private double[] coordenades; /** Coordenades del centroide */
-    
+
+    private List<RespostaAPregunta> valors;
+
+    /** Valors heterogenis del centroide */
+
     /**
-     * Constructor que crea un centroide amb les coordenades especificades.
+     * Constructor que crea un centroide amb valors heterogenis.
      * 
-     * @param coordenades Array amb les coordenades del centroide
+     * @param valors Llista de respostes que formen el centroide
      */
-    public Centroide(double[] coordenades) {
-        if (coordenades == null || coordenades.length == 0) {
-            throw new IllegalArgumentException("Les coordenades no poden ser null o buides");
+    public Centroide(List<RespostaAPregunta> valors) {
+        if (valors == null || valors.isEmpty()) {
+            throw new IllegalArgumentException("Els valors no poden ser null o buits");
         }
-        this.coordenades = Arrays.copyOf(coordenades, coordenades.length);
+        this.valors = new ArrayList<>(valors);
     }
-    
-    /**
-     * Retorna les coordenades del centroide.
-     * 
-     * @return Còpia de l'array de coordenades
-     */
-    public double[] getCoordenades() {
-        return Arrays.copyOf(coordenades, coordenades.length);
-    }
-    
+
     /**
      * Retorna la dimensió del centroide (nombre de components).
      * 
      * @return Nombre de coordenades
      */
     public int getDimensio() {
-        return coordenades.length;
+        return valors.size();
     }
-    
+
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || getClass() != obj.getClass()) return false;
+        if (this == obj)
+            return true;
+        if (obj == null || getClass() != obj.getClass())
+            return false;
         Centroide other = (Centroide) obj;
-        return Arrays.equals(coordenades, other.coordenades);
+        return valors.equals(other.valors);
     }
-    
+
     @Override
     public Integer getIndexIndividu() {
         // Un centroide no correspon a cap individu real
         return null;
     }
-    
+
     @Override
     public int hashCode() {
-        return Arrays.hashCode(coordenades);
+        return valors.hashCode();
+    }
+
+    @Override
+    public List<RespostaAPregunta> getValors() {
+        return new ArrayList<>(valors);
+    }
+
+    @Override
+    public double calcularDistancia(int indexIndividu, DistanciaHeterogenia funcioDistancia) {
+        return funcioDistancia.calcularDistanciaACentroide(valors, indexIndividu);
     }
 }

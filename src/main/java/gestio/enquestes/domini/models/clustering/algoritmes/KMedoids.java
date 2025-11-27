@@ -12,7 +12,8 @@ import java.util.List;
 /**
  * Implementació de l'algoritme K-medoids per clustering.
  * 
- * Aquest algoritme utilitza medoids (individus reals) en lloc de centroides calculats.
+ * Aquest algoritme utilitza medoids (individus reals) en lloc de centroides
+ * calculats.
  * Els medoids es recalculen a cada iteració trobant l'individu que minimitza
  * la suma de distàncies a tots els altres membres del cluster.
  * 
@@ -20,16 +21,19 @@ import java.util.List;
  */
 public class KMedoids extends KMeansBase {
 
-    private static final int MAX_ITERACIONS_DEFAULT = 100; /** Nombre màxim d'iteracions per defecte */
+    private static final int MAX_ITERACIONS_DEFAULT = 100;
+    /** Nombre màxim d'iteracions per defecte */
 
-    private int maxIteracions; /** Nombre màxim d'iteracions */
+    private int maxIteracions;
+
+    /** Nombre màxim d'iteracions */
 
     /**
      * Constructor amb una estratègia d'inicialització personalitzada.
      *
      * @param inicialitzacio Estratègia d'inicialització
      */
-    public KMedoids(IInicialitzacioKMeans inicialitzacio) {
+    public KMedoids(IInicialitzacio inicialitzacio) {
         this(inicialitzacio, MAX_ITERACIONS_DEFAULT);
     }
 
@@ -37,9 +41,9 @@ public class KMedoids extends KMeansBase {
      * Constructor complet amb tots els paràmetres.
      *
      * @param inicialitzacio Estratègia d'inicialització
-     * @param maxIteracions Nombre màxim d'iteracions
+     * @param maxIteracions  Nombre màxim d'iteracions
      */
-    public KMedoids(IInicialitzacioKMeans inicialitzacio, int maxIteracions) {
+    public KMedoids(IInicialitzacio inicialitzacio, int maxIteracions) {
         super(inicialitzacio);
         if (maxIteracions <= 0) {
             throw new IllegalArgumentException("El nombre màxim d'iteracions ha de ser positiu");
@@ -80,33 +84,51 @@ public class KMedoids extends KMeansBase {
             // Actualitzar medoids dels clusters
             for (int i = 0; i < k; i++) {
                 int medoidIndex = nousMedoids.get(i);
-                double[] vectorMedoid = clustering.getVectorIndividu(medoidIndex);
-                Medoid nouMedoid = new Medoid(medoidIndex, vectorMedoid);
+                Medoid nouMedoid = new Medoid(medoidIndex);
                 clusters.get(i).setRepresentant(nouMedoid);
             }
             medoids = nousMedoids;
             iteracio++;
         }
 
-        //Assignar clusters al resultat
+        // Assignar clusters al resultat
         clustering.setClusters(clusters);
 
         return clustering;
     }
 
+    /**
+     * Crea els clusters inicials a partir dels medoids seleccionats.
+     * Per defecte, crea clusters amb Medoids com a representants.
+     *
+     * @param medoids    Llista d'índexs dels medoids inicials
+     * @param clustering Objecte Clustering que conté les dades
+     * @return Llista de clusters inicials
+     */
+    @Override
+    protected List<Cluster> crearClustersInicials(List<Integer> medoids, Clustering clustering) {
+        List<Cluster> clusters = new ArrayList<>();
+        for (int i = 0; i < medoids.size(); i++) {
+            int medoidIndex = medoids.get(i);
+            Medoid medoid = new Medoid(medoidIndex);
+            Cluster c = new Cluster(i, medoid);
+            clusters.add(c);
+        }
+        return clusters;
+    }
 
     /**
      * Recalcula els medoids per cada cluster trobant l'individu que minimitza
      * la suma de distàncies a tots els altres membres del cluster.
      *
-     * @param clusters Llista de clusters
-     * @param clustering Objecte Clustering que conté les dades
+     * @param clusters        Llista de clusters
+     * @param clustering      Objecte Clustering que conté les dades
      * @param funcioDistancia Funció de distància
      * @return Llista amb els nous medoids calculats
      */
     private List<Integer> recalcularMedoids(List<Cluster> clusters,
-                                            Clustering clustering,
-                                            DistanciaHeterogenia funcioDistancia) {
+            Clustering clustering,
+            DistanciaHeterogenia funcioDistancia) {
         List<Integer> nousMedoids = new ArrayList<>();
 
         for (Cluster cluster : clusters) {
@@ -126,7 +148,8 @@ public class KMedoids extends KMeansBase {
             for (int candidat : membres) {
                 double cost = 0.0;
                 for (int altre : membres) {
-                    if (candidat == altre) continue;
+                    if (candidat == altre)
+                        continue;
                     cost += funcioDistancia.calcularDistanciaEntreIndividus(candidat, altre);
                 }
                 if (cost < millorCost) {
@@ -152,4 +175,3 @@ public class KMedoids extends KMeansBase {
         this.maxIteracions = maxIteracions;
     }
 }
-

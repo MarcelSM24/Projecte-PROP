@@ -15,7 +15,7 @@ import java.util.Random;
  * 
  * @author Marcel Sanz Magnusson
  */
-public class InicialitzacioRandom implements IInicialitzacioKMeans {
+public class InicialitzacioRandom implements IInicialitzacio {
 
     private final Random random; /** Generador aleatori */
 

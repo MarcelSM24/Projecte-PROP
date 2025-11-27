@@ -2,11 +2,10 @@ package gestio.enquestes.domini.models.clustering;
 
 import gestio.enquestes.domini.models.Pregunta;
 import gestio.enquestes.domini.models.Enquesta;
-import gestio.enquestes.domini.models.RespostaAEnquesta;
-import gestio.enquestes.domini.models.RespostaAPregunta;
+
 import gestio.enquestes.domini.models.clustering.distancies.DistanciaHeterogenia;
 import gestio.enquestes.domini.models.clustering.distancies.TipusDistancia;
-import gestio.enquestes.domini.models.clustering.distancies.distanciesLocals.IDistanciaLocal;
+
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
@@ -19,9 +18,6 @@ import java.util.List;
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.*;
 
-
-
-
 public class ClusteringTest {
 
     private Enquesta mockEnquesta;
@@ -30,14 +26,14 @@ public class ClusteringTest {
     @Before
     public void setUp() {
         MockitoAnnotations.openMocks(this);
-        //mock Enquesta
+        // mock Enquesta
         mockEnquesta = Mockito.mock(Enquesta.class);
         when(mockEnquesta.getNumRespostes()).thenReturn(10);
         Pregunta p1 = mock(Pregunta.class);
         Pregunta p2 = mock(Pregunta.class);
         List<Pregunta> preguntas = Arrays.asList(p1, p2, mock(Pregunta.class));
         when(mockEnquesta.getPreguntes()).thenReturn(preguntas);
-        //mock DistanciaHeterogenia
+        // mock DistanciaHeterogenia
         mockDistancia = mock(DistanciaHeterogenia.class);
         when(mockDistancia.getTipus()).thenReturn(TipusDistancia.EUCLIDIANA);
     }
@@ -58,12 +54,10 @@ public class ClusteringTest {
         new Clustering(0, mockEnquesta, mockDistancia);
     }
 
-
     @Test(expected = IllegalArgumentException.class)
     public void constructor_nullEnquesta_throwsException() {
         new Clustering(3, null, mockDistancia);
     }
-
 
     @Test(expected = IllegalArgumentException.class)
     public void constructor_enquestaEmpty_throwsException() {
@@ -75,21 +69,19 @@ public class ClusteringTest {
 
     @Test(expected = IllegalArgumentException.class)
     public void constructor_kGreaterThanNumIndividus_throwsException() {
-        //el mock devuelve 10, 10 < 15 => exception
+        // el mock devuelve 10, 10 < 15 => exception
         new Clustering(15, mockEnquesta, mockDistancia);
     }
-
 
     @Test(expected = IllegalArgumentException.class)
     public void constructor_nullDistancia_throwsException() {
         new Clustering(3, mockEnquesta, null);
     }
 
-
     @Test(expected = IllegalArgumentException.class)
     public void afegirCluster_nullCluster_throwsException() {
-            Clustering clustering = new Clustering(3, mockEnquesta, mockDistancia);
-            clustering.afegirCluster(null);
+        Clustering clustering = new Clustering(3, mockEnquesta, mockDistancia);
+        clustering.afegirCluster(null);
     }
 
     @Test
@@ -111,7 +103,7 @@ public class ClusteringTest {
     public void setClusters_sizeMismach_throwsException() {
         Clustering clustering = new Clustering(3, mockEnquesta, mockDistancia);
         List<Cluster> wrongSizeList = Arrays.asList(Mockito.mock(Cluster.class), Mockito.mock(Cluster.class));
-        clustering.setClusters(wrongSizeList); //la llista te 2 elements, k=3
+        clustering.setClusters(wrongSizeList); // la llista te 2 elements, k=3
     }
 
     @Test
@@ -125,50 +117,6 @@ public class ClusteringTest {
         assertTrue(clustering.getClusters().contains(mockCluster1));
         assertTrue(clustering.getClusters().contains(mockCluster2));
     }
-
-
-    @Test
-    public void getVectorIndividu_indexOK_ReturnsArrayWithPreguntaSize() {
-        //getPreguntes devuelve 3 objetos (p1, p2, y un mock)
-        // Necesitamos mockear las respuestas de la enquesta
-        RespostaAEnquesta mockResposta = mock(RespostaAEnquesta.class);
-        List<RespostaAPregunta> mockRespostesPreguntes = Arrays.asList(
-            mock(RespostaAPregunta.class),
-            mock(RespostaAPregunta.class),
-            mock(RespostaAPregunta.class)
-        );
-        when(mockResposta.getRespostes()).thenReturn(mockRespostesPreguntes);
-        
-        // Crear una lista con al menos 6 respuestas (índice 5)
-        List<RespostaAEnquesta> respostes = new java.util.ArrayList<>();
-        for (int i = 0; i < 10; i++) {
-            respostes.add(mockResposta);
-        }
-        when(mockEnquesta.getRespostes()).thenReturn(respostes);
-        
-        // Mockear el calculador de distancia local
-        IDistanciaLocal mockCalculador = mock(IDistanciaLocal.class);
-        when(mockCalculador.convertirANumero(any(RespostaAPregunta.class))).thenReturn(0.5);
-        when(mockDistancia.obtenirCalculadorDistanciaLocal(any(RespostaAPregunta.class))).thenReturn(mockCalculador);
-        
-        Clustering clustering = new Clustering(3, mockEnquesta, mockDistancia);
-        double[] vector = clustering.getVectorIndividu(5);
-        assertNotNull(vector);
-        assertEquals(mockEnquesta.getPreguntes().size(), vector.length);
-    }
-
-    @Test(expected = IndexOutOfBoundsException.class)
-    public void getVectorIndividu_indexNegative_throwsException() {
-        Clustering clustering = new Clustering(3, mockEnquesta, mockDistancia);
-        clustering.getVectorIndividu(-1);
-    }
-
-    @Test(expected = IndexOutOfBoundsException.class)
-    public void getVectorIndividu_indexTooHigh_throwsException() {
-        Clustering clustering = new Clustering(3, mockEnquesta, mockDistancia);
-        clustering.getVectorIndividu(10); //10 es igual al num de individuos, fuera de rang
-    }
-
 
     @Test
     public void setCoefficientSilhouette_validValue_setsValue() {

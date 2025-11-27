@@ -1,18 +1,20 @@
 package gestio.enquestes.domini.models.clustering;
 
+import gestio.enquestes.domini.models.RespostaAPregunta;
 import org.junit.Test;
+import static org.mockito.Mockito.*;
 
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.Assert.*;
-
-
 
 public class ClusterTest {
 
     @Test
     public void constructor_ok_createsObject() {
-        Centroide centroide = new Centroide(new double[]{1.0, 2.0});
+        List<RespostaAPregunta> valors = Arrays.asList(mock(RespostaAPregunta.class));
+        Centroide centroide = new Centroide(valors);
         Cluster cluster = new Cluster(0, centroide);
         assertNotNull(cluster);
         assertEquals(0, cluster.getId());
@@ -23,7 +25,8 @@ public class ClusterTest {
 
     @Test(expected = IllegalArgumentException.class)
     public void constructor_negativeId_throwsException() {
-        Centroide centroide = new Centroide(new double[]{1.0, 2.0});
+        List<RespostaAPregunta> valors = Arrays.asList(mock(RespostaAPregunta.class));
+        Centroide centroide = new Centroide(valors);
         new Cluster(-1, centroide);
     }
 
@@ -31,7 +34,7 @@ public class ClusterTest {
     public void constructor_nullCentroide_throwsException() {
         new Cluster(0, (Centroide) null);
     }
-    
+
     @Test(expected = IllegalArgumentException.class)
     public void constructor_nullRepresentant_throwsException() {
         new Cluster(0, (IClusterRepresentant) null);
@@ -39,54 +42,57 @@ public class ClusterTest {
 
     @Test
     public void getRepresentant_returnsCorrectRepresentant() {
-        Centroide centroide = new Centroide(new double[]{1.0, 2.0});
+        List<RespostaAPregunta> valors = Arrays.asList(mock(RespostaAPregunta.class));
+        Centroide centroide = new Centroide(valors);
         Cluster cluster = new Cluster(1, centroide);
         assertEquals(centroide, cluster.getRepresentant());
-        assertArrayEquals(new double[]{1.0, 2.0}, cluster.getRepresentant().getCoordenades(), 0.001);
     }
 
     @Test
     public void setRepresentant_updatesRepresentantSuccessfully() {
-        Centroide centroide1 = new Centroide(new double[]{1.0, 2.0});
-        Centroide centroide2 = new Centroide(new double[]{3.0, 4.0});
+        List<RespostaAPregunta> valors1 = Arrays.asList(mock(RespostaAPregunta.class));
+        Centroide centroide1 = new Centroide(valors1);
+        List<RespostaAPregunta> valors2 = Arrays.asList(mock(RespostaAPregunta.class), mock(RespostaAPregunta.class));
+        Centroide centroide2 = new Centroide(valors2);
         Cluster cluster = new Cluster(1, centroide1);
         cluster.setRepresentant(centroide2);
         assertEquals(centroide2, cluster.getRepresentant());
-        assertArrayEquals(new double[]{3.0, 4.0}, cluster.getRepresentant().getCoordenades(), 0.001);
     }
 
     @Test
     public void getRepresentantIndex_withCentroide_returnsNull() {
-        Centroide centroide = new Centroide(new double[]{1.0, 2.0});
+        List<RespostaAPregunta> valors = Arrays.asList(mock(RespostaAPregunta.class));
+        Centroide centroide = new Centroide(valors);
         Cluster cluster = new Cluster(1, centroide);
         assertNull(cluster.getRepresentantIndex());
     }
-    
+
     @Test
     public void getRepresentantIndex_withMedoid_returnsIndex() {
-        Medoid medoid = new Medoid(5, new double[]{1.0, 2.0});
+        Medoid medoid = new Medoid(5);
         Cluster cluster = new Cluster(1, medoid);
         assertEquals(Integer.valueOf(5), cluster.getRepresentantIndex());
     }
-    
+
     @Test
     public void setRepresentant_withMedoid_updatesIndex() {
-        Centroide centroide = new Centroide(new double[]{1.0, 2.0});
+        List<RespostaAPregunta> valors = Arrays.asList(mock(RespostaAPregunta.class));
+        Centroide centroide = new Centroide(valors);
         Cluster cluster = new Cluster(1, centroide);
         assertNull(cluster.getRepresentantIndex());
-        
-        Medoid medoid = new Medoid(7, new double[]{3.0, 4.0});
+
+        Medoid medoid = new Medoid(7);
         cluster.setRepresentant(medoid);
         assertEquals(Integer.valueOf(7), cluster.getRepresentantIndex());
-        assertArrayEquals(new double[]{3.0, 4.0}, cluster.getRepresentant().getCoordenades(), 0.001);
     }
 
     @Test
     public void afegirIndividu_getIndexsIndividus_worksCorrectly() {
-        Centroide centroide = new Centroide(new double[]{1.0, 2.0});
+        List<RespostaAPregunta> valors = Arrays.asList(mock(RespostaAPregunta.class));
+        Centroide centroide = new Centroide(valors);
         Cluster cluster = new Cluster(1, centroide);
 
-        assertTrue (cluster.getIndexsIndividus().isEmpty());
+        assertTrue(cluster.getIndexsIndividus().isEmpty());
         assertEquals(0, cluster.getIndexsIndividus().size());
 
         cluster.afegirIndividu(3);
@@ -102,14 +108,16 @@ public class ClusterTest {
 
     @Test(expected = IllegalArgumentException.class)
     public void afegirIndividu_negativeIndex_throwsException() {
-        Centroide centroide = new Centroide(new double[]{1.0, 2.0});
+        List<RespostaAPregunta> valors = Arrays.asList(mock(RespostaAPregunta.class));
+        Centroide centroide = new Centroide(valors);
         Cluster cluster = new Cluster(1, centroide);
         cluster.afegirIndividu(-5);
     }
 
     @Test
     public void esborrarIndividu_worksCorrectly() {
-        Centroide centroide = new Centroide(new double[]{1.0, 2.0});
+        List<RespostaAPregunta> valors = Arrays.asList(mock(RespostaAPregunta.class));
+        Centroide centroide = new Centroide(valors);
         Cluster cluster = new Cluster(1, centroide);
 
         cluster.afegirIndividu(4);
@@ -122,13 +130,14 @@ public class ClusterTest {
         assertFalse(indexs.contains(4));
         assertTrue(indexs.contains(8));
 
-        cluster.esborrarIndividu(10); //No existeix, no fa res
+        cluster.esborrarIndividu(10); // No existeix, no fa res
         assertEquals(1, cluster.getMida());
     }
 
     @Test
     public void buidar_worksCorrectly() {
-        Cluster c = new Cluster(1, new Centroide(new double[]{1.0}));
+        List<RespostaAPregunta> valors = Arrays.asList(mock(RespostaAPregunta.class));
+        Cluster c = new Cluster(1, new Centroide(valors));
         c.afegirIndividu(1);
         c.afegirIndividu(2);
         assertEquals(2, c.getMida());
@@ -140,7 +149,8 @@ public class ClusterTest {
 
     @Test
     public void conteIndividu_worksCorrectly() {
-        Cluster c = new Cluster(1, new Centroide(new double[]{1.0}));
+        List<RespostaAPregunta> valors = Arrays.asList(mock(RespostaAPregunta.class));
+        Cluster c = new Cluster(1, new Centroide(valors));
         c.afegirIndividu(5);
         c.afegirIndividu(10);
 
@@ -151,7 +161,8 @@ public class ClusterTest {
 
     @Test
     public void getIndexsIndividus_returnsUnmodifiableList() {
-        Cluster c = new Cluster(1, new Centroide(new double[]{1.0}));
+        List<RespostaAPregunta> valors = Arrays.asList(mock(RespostaAPregunta.class));
+        Cluster c = new Cluster(1, new Centroide(valors));
         c.afegirIndividu(2);
         c.afegirIndividu(4);
         List<Integer> indexs = c.getIndexsIndividus();
@@ -159,19 +170,21 @@ public class ClusterTest {
             indexs.add(6);
             fail("Expected UnsupportedOperationException");
         } catch (UnsupportedOperationException e) {
-            //ok
+            // ok
         }
     }
 
     @Test
     public void getId_returnsCorrectId() {
-        Cluster c = new Cluster(42, new Centroide(new double[]{1.0}));
+        List<RespostaAPregunta> valors = Arrays.asList(mock(RespostaAPregunta.class));
+        Cluster c = new Cluster(42, new Centroide(valors));
         assertEquals(42, c.getId());
     }
 
     @Test
     public void getMida_EsBuit_worksCorrectly() {
-        Cluster c = new Cluster(1, new Centroide(new double[]{1.0}));
+        List<RespostaAPregunta> valors = Arrays.asList(mock(RespostaAPregunta.class));
+        Cluster c = new Cluster(1, new Centroide(valors));
         assertEquals(0, c.getMida());
         assertTrue(c.esBuit());
         c.afegirIndividu(1);
@@ -181,7 +194,8 @@ public class ClusterTest {
 
     @Test
     public void toString_includesIdAndMida() {
-        Centroide centroide = new Centroide(new double[]{2.0, 3.0});
+        List<RespostaAPregunta> valors = Arrays.asList(mock(RespostaAPregunta.class));
+        Centroide centroide = new Centroide(valors);
         Cluster c = new Cluster(42, centroide);
         c.afegirIndividu(5);
         String s = c.toString();
@@ -189,18 +203,15 @@ public class ClusterTest {
         assertNotNull(s);
         assertTrue(s.length() > 0);
     }
-    
+
     @Test
     public void constructor_withMedoid_createsObjectCorrectly() {
-        Medoid medoid = new Medoid(10, new double[]{5.0, 6.0});
+        Medoid medoid = new Medoid(10);
         Cluster cluster = new Cluster(2, medoid);
         assertNotNull(cluster);
         assertEquals(2, cluster.getId());
         assertEquals(medoid, cluster.getRepresentant());
         assertEquals(Integer.valueOf(10), cluster.getRepresentantIndex());
-        assertArrayEquals(new double[]{5.0, 6.0}, cluster.getRepresentant().getCoordenades(), 0.001);
     }
-
-
 
 }

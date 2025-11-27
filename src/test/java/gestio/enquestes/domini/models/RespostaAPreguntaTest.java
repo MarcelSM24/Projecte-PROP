@@ -6,17 +6,16 @@ import static org.junit.Assert.*;
 import java.util.Arrays;
 import java.util.List;
 
-
 public class RespostaAPreguntaTest {
 
     // =======================================================
-    //          PROVES DE RESPOSTANUMERICA (VALIDACIONS)
+    // PROVES DE RESPOSTANUMERICA (VALIDACIONS)
     // =======================================================
 
     @Test
     public void testRespostaNumerica_CreacioValida() {
         RespostaNumerica rn = new RespostaNumerica(5, 10, 1);
-        assertEquals(5, rn.getValorEscollit());
+        assertEquals(5.0, rn.getValorEscollit(), 0.001);
         assertEquals(10, rn.getMax());
         assertEquals(1, rn.getMin());
     }
@@ -35,7 +34,7 @@ public class RespostaAPreguntaTest {
     public void testRespostaNumerica_SetValorEscollitValid() {
         RespostaNumerica rn = new RespostaNumerica(5, 10, 1);
         rn.setValorEscollit(8);
-        assertEquals(8, rn.getValorEscollit());
+        assertEquals(8.0, rn.getValorEscollit(), 0.001);
     }
 
     @Test
@@ -45,12 +44,12 @@ public class RespostaAPreguntaTest {
             rn.setValorEscollit(15);
             fail("S'esperava IllegalArgumentException quan valorEscollit > max.");
         } catch (IllegalArgumentException e) {
-            assertEquals(5, rn.getValorEscollit());
+            assertEquals(5.0, rn.getValorEscollit(), 0.001);
         }
     }
 
     // =======================================================
-    //               PROVES DE RESPOSTALLIURE
+    // PROVES DE RESPOSTALLIURE
     // =======================================================
 
     @Test
@@ -68,7 +67,7 @@ public class RespostaAPreguntaTest {
     }
 
     // =======================================================
-    //        PROVES DE RESPOSTAUNICA NO ORDENADA
+    // PROVES DE RESPOSTAUNICA NO ORDENADA
     // =======================================================
 
     @Test
@@ -86,7 +85,7 @@ public class RespostaAPreguntaTest {
     }
 
     // =======================================================
-    //        PROVES DE RESPOSTAUNICA ORDENADA
+    // PROVES DE RESPOSTAUNICA ORDENADA
     // =======================================================
 
     @Test
@@ -106,7 +105,7 @@ public class RespostaAPreguntaTest {
     }
 
     // =======================================================
-    //        PROVES DE RESPOSTACONJUNTS NO ORDENADA
+    // PROVES DE RESPOSTACONJUNTS NO ORDENADA
     // =======================================================
 
     @Test

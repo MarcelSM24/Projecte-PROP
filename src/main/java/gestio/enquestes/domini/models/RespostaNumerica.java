@@ -10,7 +10,7 @@ package gestio.enquestes.domini.models;
 public class RespostaNumerica extends RespostaAPregunta {
 
     /** Valor numèric escollit per l'usuari. */
-    private int valorEscollit;
+    private double valorEscollit;
 
     /** Valor màxim permès per la resposta. */
     private int max;
@@ -22,17 +22,17 @@ public class RespostaNumerica extends RespostaAPregunta {
      * Constructor de la classe RespostaNumerica.
      *
      * @param valorEscollit Valor numèric escollit per l'usuari.
-     * @param max Valor màxim permès.
-     * @param min Valor mínim permès.
-     * @throws IllegalArgumentException si el valorEscollit no està dins del rang [min, max].
+     * @param max           Valor màxim permès.
+     * @param min           Valor mínim permès.
+     * @throws IllegalArgumentException si el valorEscollit no està dins del rang
+     *                                  [min, max].
      */
-    public RespostaNumerica(int valorEscollit, int max, int min) {
+    public RespostaNumerica(double valorEscollit, int max, int min) {
         this.max = max;
         this.min = min;
         if (valorEscollit < min || valorEscollit > max) {
             throw new IllegalArgumentException(
-                    String.format("El valor escollit (%d) ha d'estar entre %d i %d.", valorEscollit, min, max)
-            );
+                    String.format("El valor escollit (%f) ha d'estar entre %d i %d.", valorEscollit, min, max));
         }
 
         this.valorEscollit = valorEscollit;
@@ -42,19 +42,19 @@ public class RespostaNumerica extends RespostaAPregunta {
      * Modifica el valor escollit per l'usuari.
      *
      * @param valor Nou valor escollit.
-     * @throws IllegalArgumentException si el valor no està dins del rang [min, max].
+     * @throws IllegalArgumentException si el valor no està dins del rang [min,
+     *                                  max].
      */
-    public void setValorEscollit(int valor) {
+    public void setValorEscollit(double valor) {
         if (valor < min || valor > max) {
             throw new IllegalArgumentException(
-                    String.format("El valor escollit (%d) ha d'estar entre %d i %d.", valor, min, max)
-            );
+                    String.format("El valor escollit (%f) ha d'estar entre %d i %d.", valor, min, max));
         }
         this.valorEscollit = valor;
     }
 
     /** @return Valor escollit per l'usuari. */
-    public int getValorEscollit() {
+    public double getValorEscollit() {
 
         return valorEscollit;
     }
@@ -71,7 +71,7 @@ public class RespostaNumerica extends RespostaAPregunta {
         return min;
     }
 
-    /**@return Valor escollit per l'usuari com a Object.*/
+    /** @return Valor escollit per l'usuari com a Object. */
     @Override
     public Object getValorDeResposta() {
 

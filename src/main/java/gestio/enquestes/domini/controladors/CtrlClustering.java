@@ -3,6 +3,7 @@ package gestio.enquestes.domini.controladors;
 import gestio.enquestes.domini.models.Enquesta;
 import gestio.enquestes.domini.models.clustering.Clustering;
 import gestio.enquestes.domini.models.clustering.algoritmes.*;
+import gestio.enquestes.domini.models.clustering.algoritmes.seleccio.MetodeDelColze;
 import gestio.enquestes.domini.models.clustering.distancies.*;
 
 import java.util.Map;
@@ -16,9 +17,13 @@ import java.util.Collections;
  */
 public class CtrlClustering {
 
-    private Map<String, Clustering> clusterings; /** Map de clusterings */
-    private Map<String, IAlgorismeClustering> algoritmes; /** Map d'algoritmes de clustering */ 
-    private boolean avaluarAutomaticament; /** Boolean per avaluar automàticament */
+    private Map<String, Clustering> clusterings;
+    /** Map de clusterings */
+    private Map<String, IAlgorismeClustering> algoritmes;
+    /** Map d'algoritmes de clustering */
+    private boolean avaluarAutomaticament;
+
+    /** Boolean per avaluar automàticament */
 
     /**
      * Constructor de CtrlClustering.
@@ -34,14 +39,15 @@ public class CtrlClustering {
      * Inicialitza els algorismes de clustering disponibles.
      */
     private void inicialitzarAlgorismes() {
-        // K-means clàssic (amb centroides calculats com a mitjana) amb diferents inicialitzacions
+        // K-means clàssic (amb centroides calculats com a mitjana) amb diferents
+        // inicialitzacions
         algoritmes.put("kmeans-random", new KMeans(new InicialitzacioRandom()));
         algoritmes.put("kmeans-plusplus", new KMeans(new InicialitzacioKMeansPlusPlus()));
-        
+
         // K-medoids (amb medoids reals) amb diferents inicialitzacions
         algoritmes.put("kmedoids-random", new KMedoids(new InicialitzacioRandom()));
         algoritmes.put("kmedoids-plusplus", new KMedoids(new InicialitzacioKMeansPlusPlus()));
-        
+
         // K-means++ d'una sola passada
         algoritmes.put("kmeansplusplus-suboptim", new KMeansPassadaUnica(new InicialitzacioKMeansPlusPlus()));
     }
@@ -49,22 +55,35 @@ public class CtrlClustering {
     /**
      * Executa clustering sobre enquestes resoltes.
      *
-     * @param enquesta Enquesta a clusteritzar
-     * @param k Nombre de clusters
-     * @param nomAlgoritme Nom de l'algoritme de clustering
+     * @param enquesta             Enquesta a clusteritzar
+     * @param k                    Nombre de clusters
+     * @param nomAlgoritme         Nom de l'algoritme de clustering
      * @param tipusDistanciaGlobal Tipus de distància global
      * @return ID del clustering
      */
     public String executarClustering(Enquesta enquesta,
-                                     int k,
-                                     String nomAlgoritme,
-                                     TipusDistancia tipusDistanciaGlobal) {
+            Integer k,
+            String nomAlgoritme,
+            TipusDistancia tipusDistanciaGlobal) {
 
-        DistanciaHeterogenia funcioDistancia = new DistanciaHeterogenia(tipusDistanciaGlobal, enquesta.getRespostes());
+        DistanciaHeterogenia funcioDistancia = new DistanciaHeterogenia(tipusDistanciaGlobal, enquesta);
 
         IAlgorismeClustering algoritme = algoritmes.get(nomAlgoritme);
         if (algoritme == null) {
             throw new IllegalArgumentException("Algoritme desconegut: " + nomAlgoritme);
+        }
+
+        if (k == null || k < 1) {
+            // Selecció automàtica amb el mètode del colze
+            MetodeDelColze metode = new MetodeDelColze();
+            // Definim un rang raonable per defecte, per exemple de 1 a min(10,
+            // numIndividus)
+            int kMin = 1;
+            int kMax = Math.min(10, enquesta.getNumRespostes());
+            if (kMax < 1)
+                kMax = 1;
+
+            k = metode.executar(enquesta, kMin, kMax, funcioDistancia, algoritme);
         }
 
         Clustering clustering = algoritme.executar(enquesta, k, funcioDistancia);
@@ -75,7 +94,8 @@ public class CtrlClustering {
                 clustering.avaluarAmbSilhouette();
             } catch (Exception e) {
                 // Si falla l'avaluació, continuar sense ella
-                System.err.println("Advertència: No s'ha pogut calcular el coeficient de Silhouette: " + e.getMessage());
+                System.err
+                        .println("Advertència: No s'ha pogut calcular el coeficient de Silhouette: " + e.getMessage());
             }
         }
 
@@ -83,15 +103,16 @@ public class CtrlClustering {
         String id = generarIdClustering(nomAlgoritme, k);
         clusterings.put(id, clustering);
 
-        return id; 
+        return id;
     }
 
     /**
-     * Executa clustering sobre enquestes resoltes utilitzant la distància Manhattan.
+     * Executa clustering sobre enquestes resoltes utilitzant la distància
+     * Manhattan.
      */
     public String executarClustering(Enquesta enquesta,
-                                     int k,
-                                     String nomAlgoritme) {
+            Integer k,
+            String nomAlgoritme) {
         return executarClustering(enquesta, k, nomAlgoritme, TipusDistancia.MANHATTAN);
     }
 
@@ -123,8 +144,8 @@ public class CtrlClustering {
     private String generarIdClustering(String algoritme, int k) {
         return algoritme + "_k" + k + "_" + System.currentTimeMillis();
     }
-    
-    //Getters i setters
+
+    // Getters i setters
 
     public Clustering getClustering(String id) {
         return clusterings.get(id);
