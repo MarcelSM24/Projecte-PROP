@@ -106,9 +106,4 @@ public class PreguntaUnicaOrdenada extends Pregunta {
         }
         return moda;
     }
-
-    @Override
-    public boolean esRespostaValida(RespostaAPregunta resposta) {
-        return resposta instanceof RespostaUnicaOrdenada;
-    }
 }

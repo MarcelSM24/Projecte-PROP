@@ -81,12 +81,4 @@ public abstract class Pregunta {
      */
     public abstract RespostaAPregunta calcularValorRepresentatiu(List<RespostaAPregunta> respostes);
 
-    /**
-     * Comprova si una resposta és vàlida per a aquest tipus de pregunta.
-     *
-     * @param resposta Resposta a validar.
-     * @return true si la resposta és del tipus correcte, false altrament.
-     */
-    public abstract boolean esRespostaValida(RespostaAPregunta resposta);
-
 }

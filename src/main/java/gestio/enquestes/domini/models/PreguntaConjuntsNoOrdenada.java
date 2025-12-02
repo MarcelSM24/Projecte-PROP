@@ -130,9 +130,4 @@ public class PreguntaConjuntsNoOrdenada extends Pregunta {
 
         return new RespostaConjuntsNoOrdenada(opcionsCentroide, getNumOpcions());
     }
-
-    @Override
-    public boolean esRespostaValida(RespostaAPregunta resposta) {
-        return resposta instanceof RespostaConjuntsNoOrdenada;
-    }
 }
