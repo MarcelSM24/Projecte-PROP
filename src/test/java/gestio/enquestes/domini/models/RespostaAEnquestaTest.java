@@ -85,4 +85,12 @@ public class RespostaAEnquestaTest {
         assertTrue(s.contains("contestador="));
         assertTrue(s.contains("respostes=1"));
     }
+
+    @Test
+    public void testConstructorTipusIncorrecte() {
+        // L'enquesta té una PreguntaLliure, intentem passar una RespostaNumerica
+        assertThrows(IllegalArgumentException.class, () ->
+                new RespostaAEnquesta(c, enq, List.of(new RespostaNumerica(5, 10, 0)))
+        );
+    }
 }

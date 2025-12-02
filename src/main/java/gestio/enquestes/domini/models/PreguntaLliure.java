@@ -126,4 +126,9 @@ public class PreguntaLliure extends Pregunta {
         Collections.sort(semanticWords);
         return new RespostaLliure(String.join(" ", semanticWords));
     }
+
+    @Override
+    public boolean esRespostaValida(RespostaAPregunta resposta) {
+        return resposta instanceof RespostaLliure;
+    }
 }

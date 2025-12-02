@@ -73,6 +73,18 @@ public class Categoria {
     }
 
     /**
+     * Actualitza el nom de la categoria.
+     *
+     * @param nom Nou nom de la categoria.
+     * @throws IllegalArgumentException si el nom és {@code null} o està en blanc.
+     */
+    public void setNom(String nom) {
+        if (nom == null || nom.isBlank())
+            throw new IllegalArgumentException("El nom de la categoria és obligatori");
+        this.nom = nom.trim();
+    }
+
+    /**
      * Determina si dues categories són iguals pel seu nom, ignorant majúscules
      * i minúscules.
      *

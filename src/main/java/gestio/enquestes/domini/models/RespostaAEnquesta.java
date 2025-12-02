@@ -48,6 +48,13 @@ public class RespostaAEnquesta {
             );
         }
 
+        List<Pregunta> preguntes = enquesta.getPreguntes();
+        for (int i = 0; i < preguntes.size(); i++) {
+            if (!preguntes.get(i).esRespostaValida(respostes.get(i))) {
+                throw new IllegalArgumentException("La resposta a la pregunta " + (i + 1) + " no és del tipus correcte.");
+            }
+        }
+
         this.contestador = contestador;
         this.respostes = new ArrayList<>(respostes);
         this.dataResposta = LocalDateTime.now();
