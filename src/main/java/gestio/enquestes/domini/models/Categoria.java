@@ -64,18 +64,6 @@ public class Categoria {
     }
 
     /**
-     * Actualitza el nom de la categoria.
-     *
-     * @param nom Nou nom de la categoria (obligatori).
-     * @throws IllegalArgumentException si el nom és {@code null} o està en blanc.
-     */
-    public void setNom(String nom) {
-        if (nom == null || nom.isBlank())
-            throw new IllegalArgumentException("El nom de la categoria és obligatori");
-        this.nom = nom.trim();
-    }
-
-    /**
      * Actualitza la descripció de la categoria.
      *
      * @param descripcio Nova descripció (si és {@code null}, s’estableix a cadena buida).
