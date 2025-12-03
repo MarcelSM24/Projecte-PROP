@@ -69,8 +69,8 @@ public class PreguntaNumerica extends Pregunta {
         RespostaNumerica resp1 = (RespostaNumerica) r1;
         RespostaNumerica resp2 = (RespostaNumerica) r2;
 
-        double valor1 = resp1.getValorEscollit();
-        double valor2 = resp2.getValorEscollit();
+        double valor1 = resp1.getValor();
+        double valor2 = resp2.getValor();
 
         // Utilitzem els valors min/max de la pregunta, no de la resposta (encara que
         // haurien de coincidir)
@@ -127,7 +127,7 @@ public class PreguntaNumerica extends Pregunta {
         int count = 0;
         for (RespostaAPregunta r : respostes) {
             if (r instanceof RespostaNumerica) {
-                suma += ((RespostaNumerica) r).getValorEscollit();
+                suma += ((RespostaNumerica) r).getValor();
                 count++;
             }
         }

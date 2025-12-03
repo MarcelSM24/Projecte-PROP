@@ -29,17 +29,14 @@ public class RespostaLliure extends RespostaAPregunta {
         this.contingut = contingut;
     }
 
-    /**@return Text de la resposta.*/
-    public String getContingut() {
-        return contingut;
-    }
-
-    /**@return Text de la resposta (alias).*/
+    /**
+     * Retorna el text de la resposta.
+     * @return Text de la resposta.
+     */
     public String getText() {
         return contingut;
     }
 
-    /**@return Contingut de la resposta com a Object.*/
     @Override
     public Object getValorDeResposta() {
         return contingut;
