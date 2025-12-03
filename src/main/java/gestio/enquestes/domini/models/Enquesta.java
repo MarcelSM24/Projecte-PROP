@@ -239,6 +239,17 @@ public class Enquesta {
     }
 
     /**
+     * Valida si l'enquesta es pot editar (no té respostes).
+     *
+     * @throws IllegalArgumentException si l'enquesta té respostes associades.
+     */
+    public void validarEditable() throws IllegalArgumentException {
+        if (!respostesAEnquesta.isEmpty()) {
+            throw new IllegalArgumentException("L'enquesta té respostes associades i no es pot editar.");
+        }
+    }
+
+    /**
      * Retorna una representació textual de l’enquesta per a depuració o registre.
      *
      * @return String amb les dades principals de l’enquesta.

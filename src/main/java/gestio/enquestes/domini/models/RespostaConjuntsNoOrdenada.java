@@ -56,13 +56,17 @@ public class RespostaConjuntsNoOrdenada extends RespostaAPregunta {
         return opcionsEscollides;
     }
 
+    /** @return Llista amb els índexs seleccionats (alias).*/
+    public List<Integer> getIndices() {
+        return opcionsEscollides;
+    }
+
     /**
      * Actualitza el nombre total d'opcions disponibles.
      *
      * @param numOpcions Nou nombre d'opcions.
      */
     public void setNumOpcions(int numOpcions) {
-
         this.numOpcions = numOpcions;
     }
 
@@ -74,7 +78,6 @@ public class RespostaConjuntsNoOrdenada extends RespostaAPregunta {
     /**@return Llista amb els índexs de les opcions seleccionades.*/
     @Override
     public Object getValorDeResposta() {
-
         return opcionsEscollides;
     }
 }

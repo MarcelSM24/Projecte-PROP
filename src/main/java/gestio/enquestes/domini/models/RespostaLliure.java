@@ -17,7 +17,6 @@ public class RespostaLliure extends RespostaAPregunta {
      * @param contingut Text introduït per l'usuari com a resposta.
      */
     public RespostaLliure(String contingut) {
-
         this.contingut = contingut;
     }
 
@@ -27,20 +26,22 @@ public class RespostaLliure extends RespostaAPregunta {
      * @param contingut Nou text de la resposta.
      */
     public void setContingut(String contingut) {
-
         this.contingut = contingut;
     }
 
     /**@return Text de la resposta.*/
     public String getContingut() {
+        return contingut;
+    }
 
+    /**@return Text de la resposta (alias).*/
+    public String getText() {
         return contingut;
     }
 
     /**@return Contingut de la resposta com a Object.*/
     @Override
     public Object getValorDeResposta() {
-
         return contingut;
     }
 }
