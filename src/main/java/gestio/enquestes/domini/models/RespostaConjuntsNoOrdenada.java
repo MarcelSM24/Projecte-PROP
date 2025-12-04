@@ -71,6 +71,11 @@ public class RespostaConjuntsNoOrdenada extends RespostaAPregunta {
         return numOpcions;
     }
 
+    /** @return Llista amb els índexs seleccionats (alias de getOpcionsEscollides). */
+    public List<Integer> getIndices() {
+        return opcionsEscollides;
+    }
+
     /**@return Llista amb els índexs de les opcions seleccionades.*/
     @Override
     public Object getValorDeResposta() {

@@ -71,6 +71,11 @@ public class RespostaNumerica extends RespostaAPregunta {
         return min;
     }
 
+    /** @return Valor escollit per l'usuari (alias de getValorEscollit). */
+    public int getValor() {
+        return valorEscollit;
+    }
+
     /**@return Valor escollit per l'usuari com a Object.*/
     @Override
     public Object getValorDeResposta() {

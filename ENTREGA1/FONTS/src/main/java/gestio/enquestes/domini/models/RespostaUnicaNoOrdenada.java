@@ -36,6 +36,11 @@ public class RespostaUnicaNoOrdenada extends RespostaAPregunta {
         return opcioEscollida;
     }
 
+    /** @return Índex de l'opció seleccionada (alias de getOpcioEscollida). */
+    public int getIndex() {
+        return opcioEscollida;
+    }
+
     /**@return Índex de l'opció seleccionada com a Object.*/
     @Override
     public Object getValorDeResposta() {

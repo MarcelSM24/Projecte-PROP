@@ -37,6 +37,11 @@ public class RespostaLliure extends RespostaAPregunta {
         return contingut;
     }
 
+    /** @return Text de la resposta (alias de getContingut). */
+    public String getText() {
+        return contingut;
+    }
+
     /**@return Contingut de la resposta com a Object.*/
     @Override
     public Object getValorDeResposta() {

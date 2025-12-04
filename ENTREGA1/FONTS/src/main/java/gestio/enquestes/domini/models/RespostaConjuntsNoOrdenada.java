@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Implementació de resposta de selecció múltiple en què l’ordre de les opcions no és rellevant.
+ * Implementació de resposta de selecció múltiple en què l'ordre de les opcions no és rellevant.
  * La resposta consisteix en una selecció de múltiples opcions sense un ordre concret.
  *
  * @author Carles Ramon Fortuny
@@ -69,6 +69,11 @@ public class RespostaConjuntsNoOrdenada extends RespostaAPregunta {
     /** @return Nombre total d'opcions.*/
     public int getNumOpcions() {
         return numOpcions;
+    }
+
+    /** @return Llista amb els índexs seleccionats (alias de getOpcionsEscollides). */
+    public List<Integer> getIndices() {
+        return opcionsEscollides;
     }
 
     /**@return Llista amb els índexs de les opcions seleccionades.*/

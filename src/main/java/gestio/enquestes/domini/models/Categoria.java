@@ -66,10 +66,22 @@ public class Categoria {
     /**
      * Actualitza la descripció de la categoria.
      *
-     * @param descripcio Nova descripció (si és {@code null}, s’estableix a cadena buida).
+     * @param descripcio Nova descripció (si és {@code null}, s'estableix a cadena buida).
      */
     public void setDescripcio(String descripcio) {
         this.descripcio = descripcio != null ? descripcio.trim() : "";
+    }
+
+    /**
+     * Actualitza el nom de la categoria.
+     *
+     * @param nom Nou nom de la categoria.
+     * @throws IllegalArgumentException si el nom és {@code null} o està en blanc.
+     */
+    public void setNom(String nom) {
+        if (nom == null || nom.isBlank())
+            throw new IllegalArgumentException("El nom de la categoria és obligatori");
+        this.nom = nom.trim();
     }
 
     /**
@@ -89,7 +101,7 @@ public class Categoria {
 
     /**
      * Genera un hash consistent amb {@link #equals(Object)}.
-     * El nom s’utilitza en minúscules per garantir coherència.
+     * El nom s'utilitza en minúscules per garantir coherència.
      *
      * @return Codi hash de la categoria.
      */
