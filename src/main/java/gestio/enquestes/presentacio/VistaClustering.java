@@ -1,0 +1,221 @@
+package gestio.enquestes.presentacio;
+
+import javax.swing.*;
+import java.awt.*;
+import java.util.List;
+import java.util.Map;
+
+public class VistaClustering extends JFrame {
+
+    private CtrlPresentacio ctrlPresentacio;
+    private JTextArea txtResultat;
+
+    public VistaClustering(CtrlPresentacio ctrlPresentacio) {
+        this.ctrlPresentacio = ctrlPresentacio;
+        inicialitzarComponents();
+    }
+
+    private void inicialitzarComponents() {
+        setTitle("Clustering");
+        setSize(800, 600);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout());
+
+        // Panel Superior: Configuració
+        JPanel panelConfig = new JPanel(new GridLayout(5, 2, 10, 10));
+        Estils.aplicarEstilPanel(panelConfig);
+        panelConfig.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        JLabel lblEnquesta = new JLabel("ID Enquesta:");
+        Estils.aplicarEstilLabelText(lblEnquesta);
+        JTextField txtEnquesta = new JTextField();
+        Estils.aplicarEstilTextField(txtEnquesta);
+        Integer idActual = ctrlPresentacio.getIdEnquestaActual();
+        if (idActual != null) {
+            txtEnquesta.setText(idActual.toString());
+        }
+
+        JLabel lblK = new JLabel("Nombre de clústers (k):");
+        Estils.aplicarEstilLabelText(lblK);
+        JTextField txtK = new JTextField("2");
+        Estils.aplicarEstilTextField(txtK);
+
+        JLabel lblAlgoritme = new JLabel("Algoritme:");
+        Estils.aplicarEstilLabelText(lblAlgoritme);
+        String[] algoritmes = { "kmeans-random", "kmeans-plusplus", "kmedoids-random", "kmedoids-plusplus",
+                "kmeansplusplus-suboptim" };
+        JComboBox<String> cmbAlgoritme = new JComboBox<>(algoritmes);
+        cmbAlgoritme.setBackground(Estils.COLOR_BLANC);
+        cmbAlgoritme.setFont(Estils.FONT_TEXT);
+
+        JLabel lblDistancia = new JLabel("Distància:");
+        Estils.aplicarEstilLabelText(lblDistancia);
+        String[] distancies = { "EUCLIDIANA", "MANHATTAN", "CHEBYSHEV" };
+        JComboBox<String> cmbDistancia = new JComboBox<>(distancies);
+        cmbDistancia.setBackground(Estils.COLOR_BLANC);
+        cmbDistancia.setFont(Estils.FONT_TEXT);
+
+        JButton btnExecutar = new JButton("Executar Clustering");
+        Estils.aplicarEstilBoto(btnExecutar, false);
+
+        panelConfig.add(lblEnquesta);
+        panelConfig.add(txtEnquesta);
+        panelConfig.add(lblK);
+        panelConfig.add(txtK);
+        panelConfig.add(lblAlgoritme);
+        panelConfig.add(cmbAlgoritme);
+        panelConfig.add(lblDistancia);
+        panelConfig.add(cmbDistancia);
+        panelConfig.add(new JLabel("")); // Espai buit
+        panelConfig.add(btnExecutar);
+
+        add(panelConfig, BorderLayout.NORTH);
+
+        // Panel Central: Resultats
+        txtResultat = new JTextArea();
+        txtResultat.setEditable(false);
+        txtResultat.setFont(new Font("Monospaced", Font.PLAIN, 12));
+        txtResultat.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        JScrollPane scrollPane = new JScrollPane(txtResultat);
+        scrollPane.setBorder(BorderFactory.createTitledBorder("Resultats"));
+        add(scrollPane, BorderLayout.CENTER);
+
+        // Panel Inferior: Botons
+        JPanel panelBotons = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
+        Estils.aplicarEstilPanel(panelBotons);
+
+        JButton btnVisualitzar = new JButton("Visualitzar Clusterings");
+        Estils.aplicarEstilBoto(btnVisualitzar, false);
+        btnVisualitzar.addActionListener(e -> visualitzarClusterings());
+        panelBotons.add(btnVisualitzar);
+
+        JButton btnAvaluar = new JButton("Avaluar Clustering");
+        Estils.aplicarEstilBoto(btnAvaluar, false);
+        btnAvaluar.addActionListener(e -> avaluarClustering());
+        panelBotons.add(btnAvaluar);
+
+        JButton btnEsborrar = new JButton("Esborrar Clustering");
+        Estils.aplicarEstilBoto(btnEsborrar, false);
+        btnEsborrar.addActionListener(e -> esborrarClustering());
+        panelBotons.add(btnEsborrar);
+
+        JButton btnTornar = new JButton("Tornar");
+        Estils.aplicarEstilBoto(btnTornar, true);
+        btnTornar.addActionListener(e -> ctrlPresentacio.sincronitzacioVistaPrincipal());
+        panelBotons.add(btnTornar);
+
+        add(panelBotons, BorderLayout.SOUTH);
+
+        // Acció Botó Executar
+        btnExecutar.addActionListener(e -> {
+            try {
+                int idEnquesta = Integer.parseInt(txtEnquesta.getText());
+                int k = Integer.parseInt(txtK.getText());
+                String algoritme = (String) cmbAlgoritme.getSelectedItem();
+                String distancia = (String) cmbDistancia.getSelectedItem();
+
+                String idClustering = ctrlPresentacio.executarClustering(idEnquesta, k, algoritme, distancia);
+                Map<String, Object> info = ctrlPresentacio.obtenirInfoClustering(idClustering);
+
+                StringBuilder sb = new StringBuilder();
+                sb.append("Clustering executat correctament!\n");
+                sb.append("ID: ").append(idClustering).append("\n");
+                sb.append("K: ").append(info.get("k")).append("\n");
+                sb.append("Algoritme: ").append(info.get("algoritme")).append("\n");
+                sb.append("\nClusters:\n");
+                sb.append(info.get("clusters").toString());
+
+                if (info.containsKey("silhouette")) {
+                    sb.append("\n\nCoeficient Silhouette: ").append(info.get("silhouette"));
+                }
+
+                txtResultat.setText(sb.toString());
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "Els valors han de ser enters.", "Error",
+                        JOptionPane.ERROR_MESSAGE);
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error executant clustering: " + ex.getMessage(), "Error",
+                        JOptionPane.ERROR_MESSAGE);
+            }
+        });
+    }
+
+    private void visualitzarClusterings() {
+        List<String> ids = ctrlPresentacio.obtenirIdsClusterings();
+        if (ids.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "No hi ha clusterings disponibles.", "Informació",
+                    JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        StringBuilder sb = new StringBuilder("Clusterings disponibles:\n\n");
+        for (String id : ids) {
+            Map<String, Object> info = ctrlPresentacio.obtenirInfoClustering(id);
+            sb.append("ID: ").append(id).append("\n");
+            sb.append("  K: ").append(info.get("k")).append("\n");
+            sb.append("  Algoritme: ").append(info.get("algoritme")).append("\n");
+            if (info.containsKey("silhouette")) {
+                sb.append("  Silhouette: ").append(info.get("silhouette")).append("\n");
+            }
+            sb.append("\n");
+        }
+        txtResultat.setText(sb.toString());
+    }
+
+    private void avaluarClustering() {
+        List<String> ids = ctrlPresentacio.obtenirIdsClusterings();
+        if (ids.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "No hi ha clusterings disponibles.", "Informació",
+                    JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        String id = (String) JOptionPane.showInputDialog(this, "Selecciona un clustering:",
+                "Avaluar Clustering", JOptionPane.QUESTION_MESSAGE, null, ids.toArray(), ids.get(0));
+
+        if (id != null) {
+            try {
+                double silhouette = ctrlPresentacio.avaluarClustering(id);
+                JOptionPane.showMessageDialog(this,
+                        "Coeficient de Silhouette: " + silhouette,
+                        "Avaluació", JOptionPane.INFORMATION_MESSAGE);
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error avaluant clustering: " + ex.getMessage(), "Error",
+                        JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+
+    private void esborrarClustering() {
+        List<String> ids = ctrlPresentacio.obtenirIdsClusterings();
+        if (ids.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "No hi ha clusterings disponibles.", "Informació",
+                    JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        String id = (String) JOptionPane.showInputDialog(this, "Selecciona un clustering a esborrar:",
+                "Esborrar Clustering", JOptionPane.QUESTION_MESSAGE, null, ids.toArray(), ids.get(0));
+
+        if (id != null) {
+            int confirm = JOptionPane.showConfirmDialog(this,
+                    "Estàs segur que vols esborrar el clustering '" + id + "'?",
+                    "Confirmar Eliminació", JOptionPane.YES_NO_OPTION);
+
+            if (confirm == JOptionPane.YES_OPTION) {
+                ctrlPresentacio.esborrarClustering(id);
+                JOptionPane.showMessageDialog(this, "Clustering esborrat correctament!");
+                txtResultat.setText("");
+            }
+        }
+    }
+
+    public void ferVisible() {
+        setVisible(true);
+    }
+
+    public void ferInvisible() {
+        setVisible(false);
+    }
+}

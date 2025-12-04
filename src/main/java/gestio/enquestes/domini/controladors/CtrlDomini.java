@@ -10,6 +10,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Collections;
 import java.util.ArrayList;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.Arrays;
 
 /**
  * Controlador principal del domini que coordina tots els models de dades
@@ -24,13 +28,19 @@ import java.util.ArrayList;
 public class CtrlDomini {
 
     // Controladors
-    private CtrlClustering ctrlClustering; /** Controlador de clustering */
+    private CtrlClustering ctrlClustering;
+    /** Controlador de clustering */
 
     // Models de dades
-    private Map<Integer, Enquesta> enquestes; /** Map d'enquestes */
-    private Map<String, Categoria> categories; /** Map de categories */
-    private Map<String, Administrador> administradors; /** Map d'administradors */
-    private Map<String, Contestador> contestadors; /** Map de contestadors */
+    private Map<Integer, Enquesta> enquestes;
+    /** Map d'enquestes */
+    private Map<String, Categoria> categories;
+    /** Map de categories */
+    private Map<String, Administrador> administradors;
+    /** Map d'administradors */
+    private Map<String, Contestador> contestadors;
+
+    /** Map de contestadors */
 
     /**
      * Constructor que inicialitza el controlador de domini.
@@ -48,12 +58,13 @@ public class CtrlDomini {
     /**
      * Crea una nova enquesta.
      *
-     * @param titol      Títol de l'enquesta
-     * @param descripcio Descripció de l'enquesta
+     * @param titol        Títol de l'enquesta
+     * @param descripcio   Descripció de l'enquesta
      * @param nomCategoria Nom de la categoria
-     * @param creador    Nom del creador (ha de ser un administrador existent)
+     * @param creador      Nom del creador (ha de ser un administrador existent)
      * @return El codi de l'enquesta creada
-     * @throws IllegalArgumentException si la categoria no existeix o el creador no és un administrador
+     * @throws IllegalArgumentException si la categoria no existeix o el creador no
+     *                                  és un administrador
      */
     public int crearEnquesta(String titol, String descripcio, String nomCategoria, String creador) {
         Categoria categoria = obtenirCategoria(nomCategoria);
@@ -68,7 +79,7 @@ public class CtrlDomini {
 
         Enquesta enquesta = new Enquesta(titol, descripcio, categoria, creador);
         enquestes.put(enquesta.getCodiEnquesta(), enquesta);
-        
+
         // Actualitzar estadístiques de l'administrador
         admin.afegirEnquesta(enquesta);
         admin.incrementarEnquestesCreades();
@@ -100,7 +111,8 @@ public class CtrlDomini {
      * Elimina una enquesta.
      *
      * @param codiEnquesta Codi de l'enquesta a eliminar
-     * @throws IllegalArgumentException si l'enquesta no existeix o té respostes associades
+     * @throws IllegalArgumentException si l'enquesta no existeix o té respostes
+     *                                  associades
      */
     public void eliminarEnquesta(int codiEnquesta) {
         Enquesta enquesta = enquestes.get(codiEnquesta);
@@ -121,9 +133,9 @@ public class CtrlDomini {
     /**
      * Modifica les metadades d'una enquesta (CU14).
      *
-     * @param codiEnquesta Codi de l'enquesta
-     * @param nouTitol Nou títol (null per no modificar)
-     * @param novaDescripcio Nova descripció (null per no modificar)
+     * @param codiEnquesta    Codi de l'enquesta
+     * @param nouTitol        Nou títol (null per no modificar)
+     * @param novaDescripcio  Nova descripció (null per no modificar)
      * @param nouNomCategoria Nom de la nova categoria (null per no modificar)
      * @throws IllegalArgumentException si l'enquesta no es pot editar
      */
@@ -152,42 +164,42 @@ public class CtrlDomini {
      * Filtra enquestes per categoria, estat i creador (CU13 - opcional).
      *
      * @param nomCategoria Nom de la categoria (null per no filtrar)
-     * @param estat Estat de l'enquesta (null per no filtrar)
+     * @param estat        Estat de l'enquesta (null per no filtrar)
      * @param emailCreador Email del creador (null per no filtrar)
      * @return Llista d'enquestes filtrades
      */
     public List<Enquesta> filtrarEnquestes(String nomCategoria, TipusEstat estat, String emailCreador) {
         List<Enquesta> resultats = new ArrayList<>();
-        
+
         for (Enquesta enquesta : enquestes.values()) {
             boolean coincideix = true;
-            
+
             // Filtrar per categoria
             if (nomCategoria != null) {
                 if (!enquesta.getCategoria().getNom().equalsIgnoreCase(nomCategoria)) {
                     coincideix = false;
                 }
             }
-            
+
             // Filtrar per estat
             if (estat != null) {
                 if (enquesta.getEstat() != estat) {
                     coincideix = false;
                 }
             }
-            
+
             // Filtrar per creador
             if (emailCreador != null) {
                 if (!enquesta.getCreador().equalsIgnoreCase(emailCreador)) {
                     coincideix = false;
                 }
             }
-            
+
             if (coincideix) {
                 resultats.add(enquesta);
             }
         }
-        
+
         return resultats;
     }
 
@@ -206,8 +218,8 @@ public class CtrlDomini {
 
         // Crear nova enquesta amb el mateix títol + " (Còpia)"
         String nouTitol = enquesta.getTitol() + " (Còpia)";
-        Enquesta copia = new Enquesta(nouTitol, enquesta.getDescripcio(), 
-            enquesta.getCategoria(), enquesta.getCreador());
+        Enquesta copia = new Enquesta(nouTitol, enquesta.getDescripcio(),
+                enquesta.getCategoria(), enquesta.getCreador());
 
         // Copiar totes les preguntes
         for (Pregunta pregunta : enquesta.getPreguntes()) {
@@ -239,20 +251,20 @@ public class CtrlDomini {
     private Pregunta clonarPregunta(Pregunta pregunta, Enquesta enquesta) {
         if (pregunta instanceof PreguntaNumerica) {
             PreguntaNumerica pn = (PreguntaNumerica) pregunta;
-            return new PreguntaNumerica(pn.getEnunciatPregunta(), enquesta, 
-                pn.getValorMin(), pn.getValorMax());
+            return new PreguntaNumerica(pn.getEnunciatPregunta(), enquesta,
+                    pn.getValorMin(), pn.getValorMax());
         } else if (pregunta instanceof PreguntaUnicaOrdenada) {
             PreguntaUnicaOrdenada puo = (PreguntaUnicaOrdenada) pregunta;
-            return new PreguntaUnicaOrdenada(puo.getEnunciatPregunta(), enquesta, 
-                new ArrayList<>(puo.getOpcions()));
+            return new PreguntaUnicaOrdenada(puo.getEnunciatPregunta(), enquesta,
+                    new ArrayList<>(puo.getOpcions()));
         } else if (pregunta instanceof PreguntaUnicaNoOrdenada) {
             PreguntaUnicaNoOrdenada puno = (PreguntaUnicaNoOrdenada) pregunta;
-            return new PreguntaUnicaNoOrdenada(puno.getEnunciatPregunta(), enquesta, 
-                new ArrayList<>(puno.getOpcions()));
+            return new PreguntaUnicaNoOrdenada(puno.getEnunciatPregunta(), enquesta,
+                    new ArrayList<>(puno.getOpcions()));
         } else if (pregunta instanceof PreguntaConjuntsNoOrdenada) {
             PreguntaConjuntsNoOrdenada pcno = (PreguntaConjuntsNoOrdenada) pregunta;
-            return new PreguntaConjuntsNoOrdenada(pcno.getEnunciatPregunta(), enquesta, 
-                new ArrayList<>(pcno.getOpcions()));
+            return new PreguntaConjuntsNoOrdenada(pcno.getEnunciatPregunta(), enquesta,
+                    new ArrayList<>(pcno.getOpcions()));
         } else if (pregunta instanceof PreguntaLliure) {
             PreguntaLliure pl = (PreguntaLliure) pregunta;
             return new PreguntaLliure(pl.getEnunciatPregunta(), enquesta);
@@ -261,14 +273,13 @@ public class CtrlDomini {
         }
     }
 
-
     /**
      * Afegeix una pregunta numèrica a una enquesta.
      *
      * @param codiEnquesta Codi de l'enquesta
-     * @param enunciat Enunciat de la pregunta
-     * @param min Valor mínim
-     * @param max Valor màxim
+     * @param enunciat     Enunciat de la pregunta
+     * @param min          Valor mínim
+     * @param max          Valor màxim
      * @throws IllegalArgumentException si l'enquesta no existeix
      */
     public void afegirPreguntaNumerica(int codiEnquesta, String enunciat, int min, int max) {
@@ -284,8 +295,8 @@ public class CtrlDomini {
      * Afegeix una pregunta única ordenada a una enquesta.
      *
      * @param codiEnquesta Codi de l'enquesta
-     * @param enunciat Enunciat de la pregunta
-     * @param opcions Llista d'opcions
+     * @param enunciat     Enunciat de la pregunta
+     * @param opcions      Llista d'opcions
      * @throws IllegalArgumentException si l'enquesta no existeix
      */
     public void afegirPreguntaUnicaOrdenada(int codiEnquesta, String enunciat, List<String> opcions) {
@@ -301,8 +312,8 @@ public class CtrlDomini {
      * Afegeix una pregunta única no ordenada a una enquesta.
      *
      * @param codiEnquesta Codi de l'enquesta
-     * @param enunciat Enunciat de la pregunta
-     * @param opcions Llista d'opcions
+     * @param enunciat     Enunciat de la pregunta
+     * @param opcions      Llista d'opcions
      * @throws IllegalArgumentException si l'enquesta no existeix
      */
     public void afegirPreguntaUnicaNoOrdenada(int codiEnquesta, String enunciat, List<String> opcions) {
@@ -318,8 +329,8 @@ public class CtrlDomini {
      * Afegeix una pregunta de conjunts no ordenada a una enquesta.
      *
      * @param codiEnquesta Codi de l'enquesta
-     * @param enunciat Enunciat de la pregunta
-     * @param opcions Llista d'opcions
+     * @param enunciat     Enunciat de la pregunta
+     * @param opcions      Llista d'opcions
      * @throws IllegalArgumentException si l'enquesta no existeix
      */
     public void afegirPreguntaConjuntsNoOrdenada(int codiEnquesta, String enunciat, List<String> opcions) {
@@ -335,7 +346,7 @@ public class CtrlDomini {
      * Afegeix una pregunta de text lliure a una enquesta.
      *
      * @param codiEnquesta Codi de l'enquesta
-     * @param enunciat Enunciat de la pregunta
+     * @param enunciat     Enunciat de la pregunta
      * @throws IllegalArgumentException si l'enquesta no existeix
      */
     public void afegirPreguntaLliure(int codiEnquesta, String enunciat) {
@@ -352,8 +363,8 @@ public class CtrlDomini {
     /**
      * Crea una nova categoria.
      *
-     * @param nom         Nom de la categoria
-     * @param descripcio  Descripció de la categoria (opcional)
+     * @param nom        Nom de la categoria
+     * @param descripcio Descripció de la categoria (opcional)
      * @return La categoria creada
      * @throws IllegalArgumentException si la categoria ja existeix
      */
@@ -399,10 +410,11 @@ public class CtrlDomini {
     /**
      * Actualitza una categoria existent (CU08).
      *
-     * @param nomActual Nom actual de la categoria
-     * @param nouNom Nou nom de la categoria
+     * @param nomActual      Nom actual de la categoria
+     * @param nouNom         Nou nom de la categoria
      * @param novaDescripcio Nova descripció
-     * @throws IllegalArgumentException si la categoria no existeix o el nou nom ja existeix
+     * @throws IllegalArgumentException si la categoria no existeix o el nou nom ja
+     *                                  existeix
      */
     public void actualitzarCategoria(String nomActual, String nouNom, String novaDescripcio) {
         Categoria categoria = obtenirCategoria(nomActual);
@@ -430,7 +442,7 @@ public class CtrlDomini {
     /**
      * Modifica una categoria (sobrecarrega que només actualitza la descripció).
      *
-     * @param nom Nom de la categoria
+     * @param nom            Nom de la categoria
      * @param novaDescripcio Nova descripció
      * @throws IllegalArgumentException si la categoria no existeix
      */
@@ -443,12 +455,14 @@ public class CtrlDomini {
     }
 
     /**
-     * Modifica una categoria (sobrecarrega completa - per compatibilitat amb tests).
+     * Modifica una categoria (sobrecarrega completa - per compatibilitat amb
+     * tests).
      *
-     * @param nomActual Nom actual de la categoria
-     * @param nouNom Nou nom de la categoria
+     * @param nomActual      Nom actual de la categoria
+     * @param nouNom         Nou nom de la categoria
      * @param novaDescripcio Nova descripció
-     * @throws IllegalArgumentException si la categoria no existeix o el nou nom ja existeix
+     * @throws IllegalArgumentException si la categoria no existeix o el nou nom ja
+     *                                  existeix
      */
     public void modificarCategoria(String nomActual, String nouNom, String novaDescripcio) {
         actualitzarCategoria(nomActual, nouNom, novaDescripcio);
@@ -458,7 +472,8 @@ public class CtrlDomini {
      * Elimina una categoria (CU09).
      *
      * @param nom Nom de la categoria a eliminar
-     * @throws IllegalArgumentException si la categoria no existeix o té enquestes associades
+     * @throws IllegalArgumentException si la categoria no existeix o té enquestes
+     *                                  associades
      */
     public void eliminarCategoria(String nom) {
         Categoria categoria = obtenirCategoria(nom);
@@ -469,29 +484,29 @@ public class CtrlDomini {
         // Verificar que no hi hagi enquestes associades
         for (Enquesta enquesta : enquestes.values()) {
             if (enquesta.getCategoria().equals(categoria)) {
-                throw new IllegalArgumentException("No es pot eliminar la categoria '" + nom + 
-                    "' perquè té enquestes associades");
+                throw new IllegalArgumentException("No es pot eliminar la categoria '" + nom +
+                        "' perquè té enquestes associades");
             }
         }
 
         categories.remove(nom.toLowerCase());
     }
 
-
     // ==================== GESTIÓ D'USUARIS ====================
 
     /**
      * Crea un nou administrador.
      *
-     * @param idUsuari ID de l'usuari
-     * @param nom      Nom de l'usuari
-     * @param email    Email de l'usuari
-     * @param password Contrasenya de l'usuari
+     * @param idUsuari  ID de l'usuari
+     * @param nom       Nom de l'usuari
+     * @param email     Email de l'usuari
+     * @param password  Contrasenya de l'usuari
      * @param codiAdmin Codi d'administrador
      * @return L'administrador creat
      * @throws IllegalArgumentException si ja existeix un usuari amb aquest email
      */
-    public Administrador crearAdministrador(String idUsuari, String nom, String email, String password, String codiAdmin) {
+    public Administrador crearAdministrador(String idUsuari, String nom, String email, String password,
+            String codiAdmin) {
         if (administradors.containsKey(email) || contestadors.containsKey(email)) {
             throw new IllegalArgumentException("Ja existeix un usuari amb l'email '" + email + "'");
         }
@@ -564,13 +579,14 @@ public class CtrlDomini {
     /**
      * Afegeix una resposta a una enquesta.
      *
-     * @param codiEnquesta Codi de l'enquesta
+     * @param codiEnquesta     Codi de l'enquesta
      * @param emailContestador Email del contestador
-     * @param respostes Llista de respostes a les preguntes
+     * @param respostes        Llista de respostes a les preguntes
      * @return La resposta a l'enquesta creada
      * @throws IllegalArgumentException si l'enquesta o el contestador no existeixen
      */
-    public RespostaAEnquesta afegirRespostaAEnquesta(int codiEnquesta, String emailContestador, List<RespostaAPregunta> respostes) {
+    public RespostaAEnquesta afegirRespostaAEnquesta(int codiEnquesta, String emailContestador,
+            List<RespostaAPregunta> respostes) {
         Enquesta enquesta = enquestes.get(codiEnquesta);
         if (enquesta == null) {
             throw new IllegalArgumentException("L'enquesta amb codi " + codiEnquesta + " no existeix");
@@ -592,19 +608,25 @@ public class CtrlDomini {
     /**
      * Afegeix una resposta a una enquesta utilitzant dades estructurades.
      *
-     * @param codiEnquesta Codi de l'enquesta
+     * @param codiEnquesta     Codi de l'enquesta
      * @param emailContestador Email del contestador
-     * @param dadesRespostes Llista de mapes amb les dades de cada resposta
-     *                       Cada mapa ha de contenir:
-     *                       - "tipus": String amb el tipus de pregunta ("PreguntaNumerica", "PreguntaUnicaOrdenada", etc.)
-     *                       - Per PreguntaNumerica: "valor" (int), "valorMax" (int), "valorMin" (int)
-     *                       - Per PreguntaUnicaOrdenada: "index" (int), "numOpcions" (int)
-     *                       - Per PreguntaUnicaNoOrdenada: "index" (int)
-     *                       - Per PreguntaConjuntsNoOrdenada: "indices" (List<Integer>), "numOpcions" (int)
-     *                       - Per PreguntaLliure: "text" (String)
-     * @throws IllegalArgumentException si l'enquesta o el contestador no existeixen, o si les dades són invàlides
+     * @param dadesRespostes   Llista de mapes amb les dades de cada resposta
+     *                         Cada mapa ha de contenir:
+     *                         - "tipus": String amb el tipus de pregunta
+     *                         ("PreguntaNumerica", "PreguntaUnicaOrdenada", etc.)
+     *                         - Per PreguntaNumerica: "valor" (int), "valorMax"
+     *                         (int), "valorMin" (int)
+     *                         - Per PreguntaUnicaOrdenada: "index" (int),
+     *                         "numOpcions" (int)
+     *                         - Per PreguntaUnicaNoOrdenada: "index" (int)
+     *                         - Per PreguntaConjuntsNoOrdenada: "indices"
+     *                         (List<Integer>), "numOpcions" (int)
+     *                         - Per PreguntaLliure: "text" (String)
+     * @throws IllegalArgumentException si l'enquesta o el contestador no
+     *                                  existeixen, o si les dades són invàlides
      */
-    public void afegirRespostaAEnquestaAmbDades(int codiEnquesta, String emailContestador, List<Map<String, Object>> dadesRespostes) {
+    public void afegirRespostaAEnquestaAmbDades(int codiEnquesta, String emailContestador,
+            List<Map<String, Object>> dadesRespostes) {
         Enquesta enquesta = enquestes.get(codiEnquesta);
         if (enquesta == null) {
             throw new IllegalArgumentException("L'enquesta amb codi " + codiEnquesta + " no existeix");
@@ -617,45 +639,45 @@ public class CtrlDomini {
 
         List<RespostaAPregunta> respostes = new ArrayList<>();
         List<Pregunta> preguntes = enquesta.getPreguntes();
-        
+
         if (dadesRespostes.size() != preguntes.size()) {
-            throw new IllegalArgumentException("El nombre de respostes (" + dadesRespostes.size() + 
-                ") no coincideix amb el nombre de preguntes (" + preguntes.size() + ")");
+            throw new IllegalArgumentException("El nombre de respostes (" + dadesRespostes.size() +
+                    ") no coincideix amb el nombre de preguntes (" + preguntes.size() + ")");
         }
 
         for (int i = 0; i < preguntes.size(); i++) {
             Map<String, Object> dadesResposta = dadesRespostes.get(i);
             String tipus = (String) dadesResposta.get("tipus");
-            
+
             RespostaAPregunta resposta = null;
-            
+
             if ("PreguntaNumerica".equals(tipus)) {
                 int valor = (Integer) dadesResposta.get("valor");
                 int valorMax = (Integer) dadesResposta.get("valorMax");
                 int valorMin = (Integer) dadesResposta.get("valorMin");
                 resposta = new RespostaNumerica(valor, valorMax, valorMin);
-                
+
             } else if ("PreguntaUnicaOrdenada".equals(tipus)) {
                 int index = (Integer) dadesResposta.get("index");
                 int numOpcions = (Integer) dadesResposta.get("numOpcions");
                 resposta = new RespostaUnicaOrdenada(index, numOpcions);
-                
+
             } else if ("PreguntaUnicaNoOrdenada".equals(tipus)) {
                 int index = (Integer) dadesResposta.get("index");
                 resposta = new RespostaUnicaNoOrdenada(index);
-                
+
             } else if ("PreguntaConjuntsNoOrdenada".equals(tipus)) {
                 List<Integer> indices = (List<Integer>) dadesResposta.get("indices");
                 int numOpcions = (Integer) dadesResposta.get("numOpcions");
                 resposta = new RespostaConjuntsNoOrdenada(indices, numOpcions);
-                
+
             } else if ("PreguntaLliure".equals(tipus)) {
                 String text = (String) dadesResposta.get("text");
                 resposta = new RespostaLliure(text);
             } else {
                 throw new IllegalArgumentException("Tipus de pregunta desconegut: " + tipus);
             }
-            
+
             respostes.add(resposta);
         }
 
@@ -669,8 +691,8 @@ public class CtrlDomini {
      * Crea una resposta numèrica.
      *
      * @param valor Valor numèric
-     * @param max Valor màxim
-     * @param min Valor mínim
+     * @param max   Valor màxim
+     * @param min   Valor mínim
      * @return La resposta creada
      */
     public RespostaAPregunta crearRespostaNumerica(int valor, int max, int min) {
@@ -680,7 +702,7 @@ public class CtrlDomini {
     /**
      * Crea una resposta única ordenada.
      *
-     * @param index Índex de l'opció seleccionada
+     * @param index      Índex de l'opció seleccionada
      * @param numOpcions Nombre d'opcions
      * @return La resposta creada
      */
@@ -701,7 +723,7 @@ public class CtrlDomini {
     /**
      * Crea una resposta de conjunts no ordenada.
      *
-     * @param indices Llista d'índexs seleccionats
+     * @param indices    Llista d'índexs seleccionats
      * @param numOpcions Nombre d'opcions
      * @return La resposta creada
      */
@@ -810,6 +832,78 @@ public class CtrlDomini {
     }
 
     /**
+     * Obté les respostes d'un usuari concret per a una enquesta (CU20).
+     *
+     * @param codiEnquesta     Codi de l'enquesta
+     * @param emailContestador Email del contestador
+     * @return Llista de mapes amb la informació de cada pregunta i la seva resposta
+     * @throws IllegalArgumentException si l'enquesta o el contestador no
+     *                                  existeixen,
+     *                                  o si l'usuari no ha respost l'enquesta
+     */
+    public List<Map<String, Object>> obtenirRespostaUsuari(int codiEnquesta, String emailContestador) {
+        Enquesta enquesta = enquestes.get(codiEnquesta);
+        if (enquesta == null) {
+            throw new IllegalArgumentException("L'enquesta amb codi " + codiEnquesta + " no existeix");
+        }
+
+        Contestador contestador = contestadors.get(emailContestador);
+        if (contestador == null) {
+            throw new IllegalArgumentException("El contestador amb email '" + emailContestador + "' no existeix");
+        }
+
+        // Buscar la resposta del contestador a aquesta enquesta
+        RespostaAEnquesta respostaTrobada = null;
+        for (RespostaAEnquesta r : enquesta.getRespostes()) {
+            if (r.getContestador().getEmail().equals(emailContestador)) {
+                respostaTrobada = r;
+                break;
+            }
+        }
+
+        if (respostaTrobada == null) {
+            throw new IllegalArgumentException(
+                    "L'usuari '" + emailContestador + "' no ha respost l'enquesta amb codi " + codiEnquesta);
+        }
+
+        // Construir el resultat
+        List<Map<String, Object>> resultat = new ArrayList<>();
+        List<Pregunta> preguntes = enquesta.getPreguntes();
+        List<RespostaAPregunta> respostes = respostaTrobada.getRespostes();
+
+        for (int i = 0; i < preguntes.size(); i++) {
+            Map<String, Object> item = new HashMap<>();
+            Pregunta p = preguntes.get(i);
+            RespostaAPregunta r = respostes.get(i);
+
+            item.put("enunciat", p.getEnunciatPregunta());
+            item.put("tipus", p.getTipusPregunta());
+            item.put("valor", r.getValorDeResposta());
+
+            // Afegim informació extra segons el tipus de pregunta per facilitar la
+            // visualització
+            if (p instanceof PreguntaNumerica) {
+                PreguntaNumerica pn = (PreguntaNumerica) p;
+                item.put("min", pn.getValorMin());
+                item.put("max", pn.getValorMax());
+            } else if (p instanceof PreguntaUnicaOrdenada) {
+                PreguntaUnicaOrdenada puo = (PreguntaUnicaOrdenada) p;
+                item.put("opcions", new ArrayList<>(puo.getOpcions()));
+            } else if (p instanceof PreguntaUnicaNoOrdenada) {
+                PreguntaUnicaNoOrdenada puno = (PreguntaUnicaNoOrdenada) p;
+                item.put("opcions", new ArrayList<>(puno.getOpcions()));
+            } else if (p instanceof PreguntaConjuntsNoOrdenada) {
+                PreguntaConjuntsNoOrdenada pcno = (PreguntaConjuntsNoOrdenada) p;
+                item.put("opcions", new ArrayList<>(pcno.getOpcions()));
+            }
+
+            resultat.add(item);
+        }
+
+        return resultat;
+    }
+
+    /**
      * Obté informació sobre un clustering.
      *
      * @param idClustering ID del clustering
@@ -827,7 +921,7 @@ public class CtrlDomini {
         info.put("numIndividus", clustering.getNumIndividus());
         info.put("tipusDistancia", clustering.getTipusDistancia().toString());
         info.put("coeficientSilhouette", clustering.getCoeficientSilhouette());
-        
+
         // Informació dels clusters
         List<Map<String, Object>> infoClusters = new ArrayList<>();
         List<RespostaAEnquesta> respostes = clustering.getEnquesta().getRespostes();
@@ -837,7 +931,7 @@ public class CtrlDomini {
             infoCluster.put("mida", cluster.getMida());
             infoCluster.put("esBuit", cluster.esBuit());
             infoCluster.put("representantIndex", cluster.getRepresentantIndex());
-            
+
             // Informació dels membres
             List<Map<String, Object>> membres = new ArrayList<>();
             for (int index : cluster.getIndexsIndividus()) {
@@ -852,7 +946,7 @@ public class CtrlDomini {
             infoClusters.add(infoCluster);
         }
         info.put("clusters", infoClusters);
-        
+
         // Informació de les respostes per als índexs
         List<Map<String, Object>> infoRespostes = new ArrayList<>();
         for (int i = 0; i < respostes.size(); i++) {
@@ -862,7 +956,7 @@ public class CtrlDomini {
             infoRespostes.add(infoResposta);
         }
         info.put("respostes", infoRespostes);
-        
+
         return info;
     }
 
@@ -880,9 +974,9 @@ public class CtrlDomini {
     /**
      * Executa clustering sobre una enquesta.
      *
-     * @param codiEnquesta Codi de l'enquesta a clusteritzar
-     * @param k Nombre de clusters
-     * @param nomAlgoritme Nom de l'algoritme de clustering
+     * @param codiEnquesta   Codi de l'enquesta a clusteritzar
+     * @param k              Nombre de clusters
+     * @param nomAlgoritme   Nom de l'algoritme de clustering
      * @param tipusDistancia Tipus de distància global
      * @return ID del clustering creat
      * @throws IllegalArgumentException si l'enquesta no existeix o no té respostes
@@ -904,7 +998,7 @@ public class CtrlDomini {
      * Executa clustering utilitzant la distància Manhattan per defecte.
      *
      * @param codiEnquesta Codi de l'enquesta a clusteritzar
-     * @param k Nombre de clusters
+     * @param k            Nombre de clusters
      * @param nomAlgoritme Nom de l'algoritme de clustering
      * @return ID del clustering creat
      */
@@ -913,14 +1007,17 @@ public class CtrlDomini {
     }
 
     /**
-     * Executa clustering sobre una enquesta utilitzant un String per especificar el tipus de distància.
+     * Executa clustering sobre una enquesta utilitzant un String per especificar el
+     * tipus de distància.
      *
-     * @param codiEnquesta Codi de l'enquesta a clusteritzar
-     * @param k Nombre de clusters
-     * @param nomAlgoritme Nom de l'algoritme de clustering
-     * @param tipusDistanciaStr Tipus de distància com a String ("MANHATTAN" o "EUCLIDIANA")
+     * @param codiEnquesta      Codi de l'enquesta a clusteritzar
+     * @param k                 Nombre de clusters
+     * @param nomAlgoritme      Nom de l'algoritme de clustering
+     * @param tipusDistanciaStr Tipus de distància com a String ("MANHATTAN" o
+     *                          "EUCLIDIANA")
      * @return ID del clustering creat
-     * @throws IllegalArgumentException si l'enquesta no existeix, no té respostes, o el tipus de distància és invàlid
+     * @throws IllegalArgumentException si l'enquesta no existeix, no té respostes,
+     *                                  o el tipus de distància és invàlid
      */
     public String executarClustering(int codiEnquesta, int k, String nomAlgoritme, String tipusDistanciaStr) {
         TipusDistancia tipusDistancia;
@@ -929,7 +1026,8 @@ public class CtrlDomini {
         } else if ("MANHATTAN".equalsIgnoreCase(tipusDistanciaStr)) {
             tipusDistancia = TipusDistancia.MANHATTAN;
         } else {
-            throw new IllegalArgumentException("Tipus de distància invàlid: " + tipusDistanciaStr + ". Valors vàlids: MANHATTAN, EUCLIDIANA");
+            throw new IllegalArgumentException(
+                    "Tipus de distància invàlid: " + tipusDistanciaStr + ". Valors vàlids: MANHATTAN, EUCLIDIANA");
         }
         return executarClustering(codiEnquesta, k, nomAlgoritme, tipusDistancia);
     }
@@ -974,7 +1072,8 @@ public class CtrlDomini {
     }
 
     /**
-     * Configura si s'ha d'avaluar automàticament el clustering després d'executar-lo.
+     * Configura si s'ha d'avaluar automàticament el clustering després
+     * d'executar-lo.
      *
      * @param avaluarAutomaticament true per avaluar automàticament, false altrament
      */
@@ -1009,13 +1108,13 @@ public class CtrlDomini {
      *
      * @param rutaFitxer Ruta del fitxer CSV
      * @return Codi de l'enquesta importada
-     * @throws java.io.IOException si hi ha error llegint el fitxer
+     * @throws java.io.IOException      si hi ha error llegint el fitxer
      * @throws IllegalArgumentException si el format és incorrecte
      */
     public int importarEnquestaCSV(String rutaFitxer) throws java.io.IOException {
         java.nio.file.Path path = java.nio.file.Paths.get(rutaFitxer);
         List<String> lines = java.nio.file.Files.readAllLines(path);
-        
+
         if (lines.isEmpty()) {
             throw new IllegalArgumentException("El fitxer CSV està buit");
         }
@@ -1025,7 +1124,7 @@ public class CtrlDomini {
         if (header.length < 4) {
             throw new IllegalArgumentException("Format CSV incorrecte a la capçalera");
         }
-        
+
         String nom = header[0].trim();
         String descripcio = header[1].trim();
         String nomCategoria = header[2].trim();
@@ -1078,9 +1177,9 @@ public class CtrlDomini {
      * Verifica si un string és un tipus de pregunta vàlid.
      */
     private boolean esTipusPregunta(String tipus) {
-        return tipus.equals("NUMERICA") || tipus.equals("ORDENADA") || 
-               tipus.equals("NO_ORDENADA") || tipus.equals("MULTIPLE") || 
-               tipus.equals("LLIURE");
+        return tipus.equals("NUMERICA") || tipus.equals("ORDENADA") ||
+                tipus.equals("NO_ORDENADA") || tipus.equals("MULTIPLE") ||
+                tipus.equals("LLIURE");
     }
 
     /**
@@ -1138,10 +1237,11 @@ public class CtrlDomini {
      */
     private void parseRespostaCSV(String line, Enquesta enquesta) {
         String[] parts = line.split(",");
-        if (parts.length < 1) return;
+        if (parts.length < 1)
+            return;
 
         String nomContestador = parts[0].trim();
-        
+
         // Crear o obtenir contestador
         String emailContestador = nomContestador.toLowerCase().replace(" ", "") + "@imported.com";
         if (obtenirContestador(emailContestador) == null) {
@@ -1169,8 +1269,7 @@ public class CtrlDomini {
             } else if (pregunta instanceof PreguntaConjuntsNoOrdenada) {
                 PreguntaConjuntsNoOrdenada pcno = (PreguntaConjuntsNoOrdenada) pregunta;
                 List<Integer> indices = new ArrayList<>();
-                String[] indexParts = valorResposta.contains(";") ? 
-                    valorResposta.split(";") : valorResposta.split(",");
+                String[] indexParts = valorResposta.contains(";") ? valorResposta.split(";") : valorResposta.split(",");
                 for (String idx : indexParts) {
                     indices.add(Integer.parseInt(idx.trim()));
                 }
@@ -1187,8 +1286,8 @@ public class CtrlDomini {
      * Exporta una enquesta a un fitxer CSV (CU12).
      *
      * @param codiEnquesta Codi de l'enquesta
-     * @param rutaFitxer Ruta del fitxer CSV de sortida
-     * @throws java.io.IOException si hi ha error escrivint el fitxer
+     * @param rutaFitxer   Ruta del fitxer CSV de sortida
+     * @throws java.io.IOException      si hi ha error escrivint el fitxer
      * @throws IllegalArgumentException si l'enquesta no existeix
      */
     public void exportarEnquestaCSV(int codiEnquesta, String rutaFitxer) throws java.io.IOException {
@@ -1200,11 +1299,11 @@ public class CtrlDomini {
         List<String> lines = new ArrayList<>();
 
         // Línia 1: Nom, Descripció, categoria, creador
-        lines.add(String.format("%s,%s,%s,%s", 
-            enquesta.getTitol(),
-            enquesta.getDescripcio(),
-            enquesta.getCategoria().getNom(),
-            enquesta.getCreador()));
+        lines.add(String.format("%s,%s,%s,%s",
+                enquesta.getTitol(),
+                enquesta.getDescripcio(),
+                enquesta.getCategoria().getNom(),
+                enquesta.getCreador()));
 
         // Línies de preguntes
         for (Pregunta pregunta : enquesta.getPreguntes()) {
@@ -1215,12 +1314,12 @@ public class CtrlDomini {
         for (RespostaAEnquesta resposta : enquesta.getRespostes()) {
             StringBuilder sb = new StringBuilder();
             sb.append(resposta.getContestador().getNom());
-            
+
             for (RespostaAPregunta resp : resposta.getRespostes()) {
                 sb.append(",");
                 sb.append(formatRespostaCSV(resp));
             }
-            
+
             lines.add(sb.toString());
         }
 
@@ -1234,20 +1333,20 @@ public class CtrlDomini {
     private String formatPreguntaCSV(Pregunta pregunta) {
         if (pregunta instanceof PreguntaNumerica) {
             PreguntaNumerica pn = (PreguntaNumerica) pregunta;
-            return String.format("NUMERICA,%s,%d-%d", 
-                pn.getEnunciatPregunta(), pn.getValorMin(), pn.getValorMax());
+            return String.format("NUMERICA,%s,%d-%d",
+                    pn.getEnunciatPregunta(), pn.getValorMin(), pn.getValorMax());
         } else if (pregunta instanceof PreguntaUnicaOrdenada) {
             PreguntaUnicaOrdenada puo = (PreguntaUnicaOrdenada) pregunta;
-            return String.format("ORDENADA,%s,%s", 
-                puo.getEnunciatPregunta(), String.join(";", puo.getOpcions()));
+            return String.format("ORDENADA,%s,%s",
+                    puo.getEnunciatPregunta(), String.join(";", puo.getOpcions()));
         } else if (pregunta instanceof PreguntaUnicaNoOrdenada) {
             PreguntaUnicaNoOrdenada puno = (PreguntaUnicaNoOrdenada) pregunta;
-            return String.format("NO_ORDENADA,%s,%s", 
-                puno.getEnunciatPregunta(), String.join(";", puno.getOpcions()));
+            return String.format("NO_ORDENADA,%s,%s",
+                    puno.getEnunciatPregunta(), String.join(";", puno.getOpcions()));
         } else if (pregunta instanceof PreguntaConjuntsNoOrdenada) {
             PreguntaConjuntsNoOrdenada pcno = (PreguntaConjuntsNoOrdenada) pregunta;
-            return String.format("MULTIPLE,%s,%s", 
-                pcno.getEnunciatPregunta(), String.join(";", pcno.getOpcions()));
+            return String.format("MULTIPLE,%s,%s",
+                    pcno.getEnunciatPregunta(), String.join(";", pcno.getOpcions()));
         } else if (pregunta instanceof PreguntaLliure) {
             return String.format("LLIURE,%s,", pregunta.getEnunciatPregunta());
         }
@@ -1272,7 +1371,8 @@ public class CtrlDomini {
             List<Integer> indices = rcno.getIndices();
             StringBuilder sb = new StringBuilder();
             for (int i = 0; i < indices.size(); i++) {
-                if (i > 0) sb.append(";");
+                if (i > 0)
+                    sb.append(";");
                 sb.append(indices.get(i));
             }
             return sb.toString();
@@ -1287,8 +1387,8 @@ public class CtrlDomini {
      * Exporta els resultats d'una enquesta a CSV (CU17 - opcional).
      *
      * @param codiEnquesta Codi de l'enquesta
-     * @param rutaFitxer Ruta del fitxer CSV de sortida
-     * @throws java.io.IOException si hi ha error escrivint el fitxer
+     * @param rutaFitxer   Ruta del fitxer CSV de sortida
+     * @throws java.io.IOException      si hi ha error escrivint el fitxer
      * @throws IllegalArgumentException si l'enquesta no té respostes
      */
     public void exportarResultats(int codiEnquesta, String rutaFitxer) throws java.io.IOException {
@@ -1314,16 +1414,230 @@ public class CtrlDomini {
         for (RespostaAEnquesta resposta : enquesta.getRespostes()) {
             StringBuilder sb = new StringBuilder();
             sb.append(resposta.getContestador().getNom());
-            
+
             for (RespostaAPregunta resp : resposta.getRespostes()) {
                 sb.append(",");
                 sb.append(formatRespostaCSV(resp));
             }
-            
             lines.add(sb.toString());
         }
 
         java.nio.file.Path path = java.nio.file.Paths.get(rutaFitxer);
         java.nio.file.Files.write(path, lines);
+    }
+
+    /**
+     * Exporta la resposta d'un contestador a una enquesta a CSV (CU23).
+     * 
+     * Cas d'ús CU23 – Exportar respostes
+     * Actor: Contestador
+     * Comportament:
+     * 1. El contestador selecciona una resposta d’enquesta.
+     * 2. El sistema genera un fitxer (CSV).
+     * 3. El contestador desa el fitxer.
+     * 
+     * Errors possibles:
+     * 2a) Si no hi ha respostes, es mostra un missatge.
+     *
+     * @param codiEnquesta     Codi de l'enquesta
+     * @param emailContestador Email del contestador
+     * @param rutaFitxer       Ruta del fitxer CSV de sortida
+     * @throws java.io.IOException      si hi ha error escrivint el fitxer
+     * @throws IllegalArgumentException si l'enquesta o contestador no existeixen o
+     *                                  no hi ha resposta
+     */
+    public void exportarRespostaContestadorCSV(int codiEnquesta, String emailContestador, String rutaFitxer)
+            throws java.io.IOException {
+        Enquesta enquesta = obtenirEnquesta(codiEnquesta);
+        if (enquesta == null) {
+            throw new IllegalArgumentException("L'enquesta amb codi " + codiEnquesta + " no existeix");
+        }
+
+        Contestador contestador = contestadors.get(emailContestador);
+        if (contestador == null) {
+            throw new IllegalArgumentException("El contestador amb email '" + emailContestador + "' no existeix");
+        }
+
+        RespostaAEnquesta respostaTrobada = null;
+        for (RespostaAEnquesta r : enquesta.getRespostes()) {
+            if (r.getContestador().getEmail().equals(emailContestador)) {
+                respostaTrobada = r;
+                break;
+            }
+        }
+
+        if (respostaTrobada == null) {
+            throw new IllegalArgumentException(
+                    "L'usuari '" + emailContestador + "' no ha respost l'enquesta amb codi " + codiEnquesta);
+        }
+
+        List<String> lines = new ArrayList<>();
+
+        // Capçalera: Pregunta 1, Pregunta 2, ...
+        StringBuilder header = new StringBuilder("Contestador");
+        for (int i = 0; i < enquesta.getPreguntes().size(); i++) {
+            header.append(",Pregunta ").append(i + 1);
+        }
+        lines.add(header.toString());
+
+        // Dades de la resposta
+        StringBuilder sb = new StringBuilder();
+        sb.append(contestador.getNom());
+        for (RespostaAPregunta resp : respostaTrobada.getRespostes()) {
+            sb.append(",");
+            sb.append(formatRespostaCSV(resp));
+        }
+        lines.add(sb.toString());
+
+        java.nio.file.Path path = java.nio.file.Paths.get(rutaFitxer);
+        java.nio.file.Files.write(path, lines);
+    }
+
+    /**
+     * Importa respostes a una enquesta existent des d'un fitxer CSV (CU19).
+     * 
+     * Cas d'ús CU19 – Importar respostes
+     * Actor: Contestador i Administrador
+     * Comportament:
+     * 1. L'actor selecciona "Importar respostes" per a una enquesta existent.
+     * 2. Carrega un fitxer amb dades de respostes (format complet).
+     * 3. El sistema valida i desa les respostes.
+     * 
+     * Errors possibles:
+     * 3a) Si el fitxer no té el format correcte o no coincideix amb l'enquesta, es
+     * mostra un error.
+     *
+     * @param codiEnquesta Codi de l'enquesta
+     * @param pathFitxer   Ruta del fitxer CSV
+     * @throws IOException              si hi ha error de lectura
+     * @throws IllegalArgumentException si l'enquesta no existeix o el format és
+     *                                  incorrecte
+     */
+    public void importarRespostesCSV(int codiEnquesta, String pathFitxer) throws IOException {
+        Enquesta enquesta = enquestes.get(codiEnquesta);
+        if (enquesta == null) {
+            throw new IllegalArgumentException("L'enquesta amb codi " + codiEnquesta + " no existeix");
+        }
+
+        try (BufferedReader br = new BufferedReader(new FileReader(pathFitxer))) {
+            String linia = br.readLine();
+            if (linia == null)
+                throw new IllegalArgumentException("El fitxer està buit");
+
+            String csvSplit = ",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)";
+
+            // 1. Validar capçalera (ignorem contingut, només validem format bàsic)
+            String[] partsEnquesta = linia.split(csvSplit);
+            if (partsEnquesta.length < 4)
+                throw new IllegalArgumentException("Format capçalera incorrecte");
+
+            // 2. Processar preguntes i respostes
+            List<Pregunta> preguntesEnquesta = enquesta.getPreguntes();
+            int indexPregunta = 0;
+            boolean llegintRespostes = false;
+
+            while ((linia = br.readLine()) != null) {
+                if (linia.trim().isEmpty())
+                    continue;
+
+                String[] parts = linia.split(csvSplit);
+                String primerCamp = netejarCsv(parts[0]);
+
+                if (esTipusPregunta(primerCamp)) {
+                    if (llegintRespostes) {
+                        throw new IllegalArgumentException("Format incorrecte: Pregunta trobada després de respostes");
+                    }
+                    if (indexPregunta >= preguntesEnquesta.size()) {
+                        throw new IllegalArgumentException("El fitxer conté més preguntes que l'enquesta original");
+                    }
+                    // Avancem índex de pregunta per validar que el nombre coincideix
+                    indexPregunta++;
+                } else {
+                    if (!llegintRespostes) {
+                        if (indexPregunta != preguntesEnquesta.size()) {
+                            throw new IllegalArgumentException(
+                                    "El fitxer no conté el mateix nombre de preguntes que l'enquesta (" + indexPregunta
+                                            + " vs " + preguntesEnquesta.size() + ")");
+                        }
+                        llegintRespostes = true;
+                    }
+                    parsejarIAfegirResposta(enquesta, parts);
+                }
+            }
+
+            // Si no hi ha respostes, validem que almenys les preguntes coincidien
+            if (!llegintRespostes && indexPregunta != preguntesEnquesta.size()) {
+                throw new IllegalArgumentException("El fitxer no conté totes les preguntes de l'enquesta");
+            }
+        }
+    }
+
+    private String netejarCsv(String camp) {
+        String net = camp.trim();
+        if (net.startsWith("\"") && net.endsWith("\"")) {
+            return net.substring(1, net.length() - 1).replace("\"\"", "\"");
+        }
+        return net;
+    }
+
+    private void parsejarIAfegirResposta(Enquesta enquesta, String[] parts) {
+        String idContestador = netejarCsv(parts[0]);
+        Contestador contestador = contestadors.get(idContestador);
+
+        if (contestador == null) {
+            try {
+                contestador = crearContestador(idContestador, idContestador, idContestador, "1234");
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException("Error creant contestador " + idContestador + ": " + e.getMessage());
+            }
+        }
+
+        List<Pregunta> preguntes = enquesta.getPreguntes();
+
+        List<RespostaAPregunta> respostes = new ArrayList<>();
+        for (int i = 0; i < preguntes.size(); i++) {
+            if (i + 1 >= parts.length) {
+                throw new IllegalArgumentException("Falten respostes per a l'usuari " + idContestador);
+            }
+
+            Pregunta p = preguntes.get(i);
+            String valorRaw = netejarCsv(parts[i + 1]);
+
+            RespostaAPregunta r = null;
+            try {
+                if (p instanceof PreguntaNumerica) {
+                    PreguntaNumerica pn = (PreguntaNumerica) p;
+                    int val = Integer.parseInt(valorRaw);
+                    r = new RespostaNumerica(val, pn.getValorMax(), pn.getValorMin());
+                } else if (p instanceof PreguntaLliure) {
+                    r = new RespostaLliure(valorRaw);
+                } else if (p instanceof PreguntaUnicaOrdenada) {
+                    PreguntaUnicaOrdenada puo = (PreguntaUnicaOrdenada) p;
+                    int idx = Integer.parseInt(valorRaw);
+                    r = new RespostaUnicaOrdenada(idx, puo.getNumOpcions());
+                } else if (p instanceof PreguntaUnicaNoOrdenada) {
+                    int idx = Integer.parseInt(valorRaw);
+                    r = new RespostaUnicaNoOrdenada(idx);
+                } else if (p instanceof PreguntaConjuntsNoOrdenada) {
+                    PreguntaConjuntsNoOrdenada pcno = (PreguntaConjuntsNoOrdenada) p;
+                    List<Integer> indices = new ArrayList<>();
+                    if (!valorRaw.isEmpty()) {
+                        String[] idxs = valorRaw.split("[;,]");
+                        for (String idxStr : idxs) {
+                            if (!idxStr.trim().isEmpty()) {
+                                indices.add(Integer.parseInt(idxStr.trim()));
+                            }
+                        }
+                    }
+                    r = new RespostaConjuntsNoOrdenada(indices, pcno.getNumOpcions());
+                }
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException(
+                        "Format numèric incorrecte a la resposta de " + idContestador + ": " + valorRaw);
+            }
+            respostes.add(r);
+        }
+
+        afegirRespostaAEnquesta(enquesta.getCodiEnquesta(), idContestador, respostes);
     }
 }
