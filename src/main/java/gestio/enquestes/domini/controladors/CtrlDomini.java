@@ -30,27 +30,24 @@ public class CtrlDomini {
     // Controladors
     private CtrlClustering ctrlClustering;
     /** Controlador de clustering */
+    private CtrlUsuari ctrlUsuari;
+    /** Controlador d'usuaris */
 
     // Models de dades
     private Map<Integer, Enquesta> enquestes;
     /** Map d'enquestes */
     private Map<String, Categoria> categories;
-    /** Map de categories */
-    private Map<String, Administrador> administradors;
-    /** Map d'administradors */
-    private Map<String, Contestador> contestadors;
 
-    /** Map de contestadors */
+    /** Map de categories */
 
     /**
      * Constructor que inicialitza el controlador de domini.
      */
     public CtrlDomini() {
         this.ctrlClustering = new CtrlClustering();
+        this.ctrlUsuari = new CtrlUsuari();
         this.enquestes = new HashMap<>();
         this.categories = new HashMap<>();
-        this.administradors = new HashMap<>();
-        this.contestadors = new HashMap<>();
     }
 
     // ==================== GESTIÓ D'ENQUESTES ====================
@@ -72,7 +69,7 @@ public class CtrlDomini {
             throw new IllegalArgumentException("La categoria '" + nomCategoria + "' no existeix");
         }
 
-        Administrador admin = administradors.get(creador);
+        Administrador admin = ctrlUsuari.obtenirAdministrador(creador);
         if (admin == null) {
             throw new IllegalArgumentException("El creador '" + creador + "' no és un administrador vàlid");
         }
@@ -124,7 +121,7 @@ public class CtrlDomini {
         enquestes.remove(codiEnquesta);
 
         // Actualitzar estadístiques de l'administrador
-        Administrador admin = administradors.get(enquesta.getCreador());
+        Administrador admin = ctrlUsuari.obtenirAdministrador(enquesta.getCreador());
         if (admin != null) {
             admin.decrementarEnquestesActives();
         }
@@ -231,7 +228,7 @@ public class CtrlDomini {
         enquestes.put(copia.getCodiEnquesta(), copia);
 
         // Actualitzar estadístiques de l'administrador
-        Administrador admin = administradors.get(copia.getCreador());
+        Administrador admin = ctrlUsuari.obtenirAdministrador(copia.getCreador());
         if (admin != null) {
             admin.afegirEnquesta(copia);
             admin.incrementarEnquestesCreades();
@@ -507,13 +504,7 @@ public class CtrlDomini {
      */
     public Administrador crearAdministrador(String idUsuari, String nom, String email, String password,
             String codiAdmin) {
-        if (administradors.containsKey(email) || contestadors.containsKey(email)) {
-            throw new IllegalArgumentException("Ja existeix un usuari amb l'email '" + email + "'");
-        }
-
-        Administrador admin = new Administrador(idUsuari, nom, email, password, codiAdmin);
-        administradors.put(email, admin);
-        return admin;
+        return ctrlUsuari.crearAdministrador(idUsuari, nom, email, password, codiAdmin);
     }
 
     /**
@@ -523,7 +514,7 @@ public class CtrlDomini {
      * @return L'administrador o null si no existeix
      */
     public Administrador obtenirAdministrador(String email) {
-        return administradors.get(email);
+        return ctrlUsuari.obtenirAdministrador(email);
     }
 
     /**
@@ -537,13 +528,7 @@ public class CtrlDomini {
      * @throws IllegalArgumentException si ja existeix un usuari amb aquest email
      */
     public Contestador crearContestador(String idUsuari, String nom, String email, String password) {
-        if (administradors.containsKey(email) || contestadors.containsKey(email)) {
-            throw new IllegalArgumentException("Ja existeix un usuari amb l'email '" + email + "'");
-        }
-
-        Contestador contestador = new Contestador(idUsuari, nom, email, password);
-        contestadors.put(email, contestador);
-        return contestador;
+        return ctrlUsuari.crearContestador(idUsuari, nom, email, password);
     }
 
     /**
@@ -553,7 +538,7 @@ public class CtrlDomini {
      * @return El contestador o null si no existeix
      */
     public Contestador obtenirContestador(String email) {
-        return contestadors.get(email);
+        return ctrlUsuari.obtenirContestador(email);
     }
 
     /**
@@ -562,7 +547,7 @@ public class CtrlDomini {
      * @return Llista immutable de tots els administradors
      */
     public List<Administrador> obtenirTotsAdministradors() {
-        return Collections.unmodifiableList(new ArrayList<>(administradors.values()));
+        return ctrlUsuari.obtenirTotsAdministradors();
     }
 
     /**
@@ -571,7 +556,76 @@ public class CtrlDomini {
      * @return Llista immutable de tots els contestadors
      */
     public List<Contestador> obtenirTotsContestadors() {
-        return Collections.unmodifiableList(new ArrayList<>(contestadors.values()));
+        return ctrlUsuari.obtenirTotsContestadors();
+    }
+
+    /**
+     * Consulta usuaris aplicant filtres opcionals.
+     *
+     * @param rol   Rol de l'usuari ("Administrador", "Contestador" o null per a
+     *              tots)
+     * @param estat Estat de l'usuari (true per actiu, false per inactiu, null per a
+     *              tots)
+     * @param nom   Nom de l'usuari (coincidència parcial, case-insensitive, o null
+     *              per a no filtrar)
+     * @return Llista d'usuaris que compleixen els criteris
+     */
+    public List<Usuari> consultarUsuaris(String requestorEmail, String rol, Boolean estat, String nom) {
+        return ctrlUsuari.consultarUsuaris(requestorEmail, rol, estat, nom);
+    }
+
+    /**
+     * Modifica les dades d'un contestador existent.
+     *
+     * @param currentEmail Email actual de l'usuari a modificar
+     * @param nouNom       Nou nom (o null per no modificar)
+     * @param nouEmail     Nou email (o null per no modificar)
+     * @param nouPassword  Nova contrasenya (o null per no modificar)
+     * @param nouActiu     Nou estat (o null per no modificar)
+     * @throws IllegalArgumentException si l'usuari no existeix, no és un
+     *                                  contestador,
+     *                                  el nou email ja està en ús o les dades són
+     *                                  invàlides
+     */
+    public void modificarUsuari(String requestorEmail, String currentEmail, String nouNom, String nouEmail,
+            String nouPassword,
+            Boolean nouActiu) {
+        ctrlUsuari.modificarUsuari(requestorEmail, currentEmail, nouNom, nouEmail, nouPassword, nouActiu);
+    }
+
+    /**
+     * Elimina un usuari del sistema.
+     * Només es poden eliminar contestadors.
+     *
+     * @param email Email de l'usuari a eliminar
+     * @throws IllegalArgumentException si l'usuari no existeix o és un
+     *                                  administrador
+     */
+    public void eliminarUsuari(String requestorEmail, String email) {
+        ctrlUsuari.eliminarUsuari(requestorEmail, email);
+    }
+
+    /**
+     * Autentica un usuari amb email i contrasenya.
+     *
+     * @param email    Email de l'usuari
+     * @param password Contrasenya de l'usuari
+     * @return L'usuari autenticat
+     * @throws IllegalArgumentException si les credencials són incorrectes o el
+     *                                  compte està inactiu
+     */
+    public Usuari autenticarUsuari(String email, String password) {
+        return ctrlUsuari.autenticarUsuari(email, password);
+    }
+
+    /**
+     * Tanca la sessió d'un usuari.
+     *
+     * @param email Email de l'usuari
+     * @throws IllegalArgumentException si l'usuari no existeix o no està connectat
+     */
+    public void tancarSessio(String email) {
+        ctrlUsuari.tancarSessio(email);
     }
 
     // ==================== GESTIÓ DE RESPOSTES ====================
@@ -585,6 +639,7 @@ public class CtrlDomini {
      * @return La resposta a l'enquesta creada
      * @throws IllegalArgumentException si l'enquesta o el contestador no existeixen
      */
+
     public RespostaAEnquesta afegirRespostaAEnquesta(int codiEnquesta, String emailContestador,
             List<RespostaAPregunta> respostes) {
         Enquesta enquesta = enquestes.get(codiEnquesta);
@@ -592,7 +647,7 @@ public class CtrlDomini {
             throw new IllegalArgumentException("L'enquesta amb codi " + codiEnquesta + " no existeix");
         }
 
-        Contestador contestador = contestadors.get(emailContestador);
+        Contestador contestador = ctrlUsuari.obtenirContestador(emailContestador);
         if (contestador == null) {
             throw new IllegalArgumentException("El contestador amb email '" + emailContestador + "' no existeix");
         }
@@ -632,7 +687,7 @@ public class CtrlDomini {
             throw new IllegalArgumentException("L'enquesta amb codi " + codiEnquesta + " no existeix");
         }
 
-        Contestador contestador = contestadors.get(emailContestador);
+        Contestador contestador = ctrlUsuari.obtenirContestador(emailContestador);
         if (contestador == null) {
             throw new IllegalArgumentException("El contestador amb email '" + emailContestador + "' no existeix");
         }
@@ -847,7 +902,7 @@ public class CtrlDomini {
             throw new IllegalArgumentException("L'enquesta amb codi " + codiEnquesta + " no existeix");
         }
 
-        Contestador contestador = contestadors.get(emailContestador);
+        Contestador contestador = ctrlUsuari.obtenirContestador(emailContestador);
         if (contestador == null) {
             throw new IllegalArgumentException("El contestador amb email '" + emailContestador + "' no existeix");
         }
@@ -1453,7 +1508,7 @@ public class CtrlDomini {
             throw new IllegalArgumentException("L'enquesta amb codi " + codiEnquesta + " no existeix");
         }
 
-        Contestador contestador = contestadors.get(emailContestador);
+        Contestador contestador = ctrlUsuari.obtenirContestador(emailContestador);
         if (contestador == null) {
             throw new IllegalArgumentException("El contestador amb email '" + emailContestador + "' no existeix");
         }
@@ -1582,7 +1637,7 @@ public class CtrlDomini {
 
     private void parsejarIAfegirResposta(Enquesta enquesta, String[] parts) {
         String idContestador = netejarCsv(parts[0]);
-        Contestador contestador = contestadors.get(idContestador);
+        Contestador contestador = ctrlUsuari.obtenirContestador(idContestador);
 
         if (contestador == null) {
             try {
