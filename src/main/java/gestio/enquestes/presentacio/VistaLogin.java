@@ -1,0 +1,157 @@
+package gestio.enquestes.presentacio;
+
+import javax.swing.*;
+import java.awt.*;
+import java.util.Map;
+
+/**
+ * Vista per a l'inici de sessió d'usuaris.
+ */
+public class VistaLogin extends JFrame {
+
+    private CtrlPresentacio ctrlPresentacio;
+    private JTextField txtEmail;
+    private JPasswordField txtPassword;
+
+    public VistaLogin(CtrlPresentacio ctrlPresentacio) {
+        this.ctrlPresentacio = ctrlPresentacio;
+        inicialitzarComponents();
+    }
+
+    private void inicialitzarComponents() {
+        setTitle("Iniciar Sessió - Sistema de Gestió d'Enquestes");
+        setSize(500, 400);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout());
+
+        // Panel Principal
+        JPanel panelPrincipal = new JPanel(new GridBagLayout());
+        Estils.aplicarEstilPanel(panelPrincipal);
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(10, 10, 10, 10);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+
+        // Títol
+        JLabel lblTitol = new JLabel("Iniciar Sessió", SwingConstants.CENTER);
+        Estils.aplicarEstilLabelTitol(lblTitol);
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.gridwidth = 2;
+        panelPrincipal.add(lblTitol, gbc);
+
+        // Subtítol
+        JLabel lblSubtitol = new JLabel("Sistema de Gestió d'Enquestes", SwingConstants.CENTER);
+        lblSubtitol.setFont(Estils.FONT_TEXT);
+        lblSubtitol.setForeground(Estils.COLOR_TEXT);
+        gbc.gridy = 1;
+        panelPrincipal.add(lblSubtitol, gbc);
+
+        // Email
+        gbc.gridwidth = 1;
+        gbc.gridy = 2;
+        gbc.gridx = 0;
+        JLabel lblEmail = new JLabel("Email:");
+        lblEmail.setFont(Estils.FONT_TEXT);
+        lblEmail.setForeground(Estils.COLOR_TEXT);
+        panelPrincipal.add(lblEmail, gbc);
+
+        gbc.gridx = 1;
+        txtEmail = new JTextField(20);
+        Estils.aplicarEstilTextField(txtEmail);
+        panelPrincipal.add(txtEmail, gbc);
+
+        // Password
+        gbc.gridy = 3;
+        gbc.gridx = 0;
+        JLabel lblPassword = new JLabel("Contrasenya:");
+        lblPassword.setFont(Estils.FONT_TEXT);
+        lblPassword.setForeground(Estils.COLOR_TEXT);
+        panelPrincipal.add(lblPassword, gbc);
+
+        gbc.gridx = 1;
+        txtPassword = new JPasswordField(20);
+        Estils.aplicarEstilTextField(txtPassword);
+        panelPrincipal.add(txtPassword, gbc);
+
+        // Botó Iniciar Sessió
+        gbc.gridy = 4;
+        gbc.gridx = 0;
+        gbc.gridwidth = 2;
+        JButton btnLogin = new JButton("Iniciar Sessió");
+        Estils.aplicarEstilBoto(btnLogin, false);
+        btnLogin.addActionListener(e -> iniciarSessio());
+        panelPrincipal.add(btnLogin, gbc);
+
+        // Listener per Enter
+        txtPassword.addActionListener(e -> iniciarSessio());
+
+        // Enllaç de registre
+        gbc.gridy = 5;
+        JPanel panelRegistre = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        panelRegistre.setBackground(Estils.COLOR_SECUNDARI);
+
+        JLabel lblNoTensCompte = new JLabel("No tens compte?");
+        lblNoTensCompte.setFont(Estils.FONT_TEXT);
+        lblNoTensCompte.setForeground(Estils.COLOR_TEXT);
+        panelRegistre.add(lblNoTensCompte);
+
+        JButton btnRegistre = new JButton("Registra't");
+        btnRegistre.setFont(Estils.FONT_TEXT);
+        btnRegistre.setForeground(Estils.COLOR_ACCENT);
+        btnRegistre.setBorderPainted(false);
+        btnRegistre.setContentAreaFilled(false);
+        btnRegistre.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnRegistre.addActionListener(e -> ctrlPresentacio.sincronitzacioVistaRegistre());
+        panelRegistre.add(btnRegistre);
+
+        panelPrincipal.add(panelRegistre, gbc);
+
+        add(panelPrincipal, BorderLayout.CENTER);
+    }
+
+    private void iniciarSessio() {
+        String email = txtEmail.getText().trim();
+        String password = new String(txtPassword.getPassword());
+
+        if (email.isEmpty() || password.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Si us plau, omple tots els camps.",
+                    "Camps buits",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        try {
+            Map<String, Object> usuari = ctrlPresentacio.autenticarUsuari(email, password);
+
+            // Guardar l'usuari autenticat al controlador
+            ctrlPresentacio.setUsuariAutenticat(usuari);
+
+            JOptionPane.showMessageDialog(this,
+                    "Benvingut/da, " + usuari.get("nom") + "!",
+                    "Inici de sessió correcte",
+                    JOptionPane.INFORMATION_MESSAGE);
+
+            // Navegar al menú principal
+            ctrlPresentacio.sincronitzacioVistaPrincipal();
+
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Error d'autenticació: " + ex.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE);
+            txtPassword.setText("");
+        }
+    }
+
+    public void ferVisible() {
+        txtEmail.setText("");
+        txtPassword.setText("");
+        setVisible(true);
+    }
+
+    public void ferInvisible() {
+        setVisible(false);
+    }
+}

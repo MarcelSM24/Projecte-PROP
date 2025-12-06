@@ -21,8 +21,11 @@ public class CtrlPresentacio {
     private VistaRespondreEnquesta vistaRespondreEnquesta;
     private VistaGestioCategories vistaGestioCategories;
     private VistaGestioUsuaris vistaGestioUsuaris;
+    private VistaLogin vistaLogin;
+    private VistaRegistre vistaRegistre;
 
     private Integer idEnquestaActual;
+    private Map<String, Object> usuariAutenticat;
 
     public CtrlPresentacio() {
         this.ctrlDomini = new CtrlDomini();
@@ -36,11 +39,72 @@ public class CtrlPresentacio {
         return this.idEnquestaActual;
     }
 
+    public void setUsuariAutenticat(Map<String, Object> usuari) {
+        this.usuariAutenticat = usuari;
+    }
+
+    public Map<String, Object> getUsuariAutenticat() {
+        return this.usuariAutenticat;
+    }
+
     public void inicialitzarPresentacio() {
-        sincronitzacioVistaPrincipal();
+        sincronitzacioVistaLogin();
+    }
+
+    public void tancarSessioUsuari() {
+        if (usuariAutenticat != null) {
+            try {
+                String email = (String) usuariAutenticat.get("email");
+                ctrlDomini.tancarSessio(email);
+            } catch (Exception e) {
+                // Ignorar errors al tancar sessió
+            }
+            usuariAutenticat = null;
+        }
+        sincronitzacioVistaLogin();
+    }
+
+    private String getEmailUsuariAutenticat() {
+        if (usuariAutenticat == null) {
+            throw new IllegalStateException("No hi ha cap usuari autenticat");
+        }
+        return (String) usuariAutenticat.get("email");
     }
 
     // --- Navegació ---
+
+    public void sincronitzacioVistaLogin() {
+        if (vistaLogin == null) {
+            vistaLogin = new VistaLogin(this);
+        }
+        vistaLogin.ferVisible();
+
+        // Amagar altres vistes
+        if (vistaRegistre != null)
+            vistaRegistre.ferInvisible();
+        if (vistaMenuPrincipal != null)
+            vistaMenuPrincipal.ferInvisible();
+        if (vistaGestioEnquestes != null)
+            vistaGestioEnquestes.ferInvisible();
+        if (vistaEnquestaActual != null)
+            vistaEnquestaActual.ferInvisible();
+        if (vistaClustering != null)
+            vistaClustering.ferInvisible();
+        if (vistaGestioCategories != null)
+            vistaGestioCategories.ferInvisible();
+        if (vistaGestioUsuaris != null)
+            vistaGestioUsuaris.ferInvisible();
+    }
+
+    public void sincronitzacioVistaRegistre() {
+        if (vistaRegistre == null) {
+            vistaRegistre = new VistaRegistre(this);
+        }
+        vistaRegistre.ferVisible();
+
+        if (vistaLogin != null)
+            vistaLogin.ferInvisible();
+    }
 
     public void sincronitzacioVistaPrincipal() {
         if (vistaMenuPrincipal == null) {
@@ -49,6 +113,10 @@ public class CtrlPresentacio {
         vistaMenuPrincipal.ferVisible();
 
         // Amagar altres vistes si cal
+        if (vistaLogin != null)
+            vistaLogin.ferInvisible();
+        if (vistaRegistre != null)
+            vistaRegistre.ferInvisible();
         if (vistaGestioEnquestes != null)
             vistaGestioEnquestes.ferInvisible();
         if (vistaEnquestaActual != null)
@@ -118,14 +186,7 @@ public class CtrlPresentacio {
 
     // Enquestes
     public Integer crearEnquesta(String titol, String descripcio, String categoria, String creador) throws Exception {
-        // Assegurar que categoria i admin existeixen (simplificació per la UI)
-        if (ctrlDomini.obtenirCategoria(categoria) == null) {
-            ctrlDomini.crearCategoria(categoria);
-        }
-        if (ctrlDomini.obtenirAdministrador(creador) == null) {
-            String nom = creador.split("@")[0];
-            ctrlDomini.crearAdministrador(nom, nom, creador, "password", "admin");
-        }
+        // El domini validarà que la categoria i l'administrador existeixen
         Integer id = ctrlDomini.crearEnquesta(titol, descripcio, categoria, creador);
         this.idEnquestaActual = id;
         return id;
@@ -234,7 +295,8 @@ public class CtrlPresentacio {
     // --- Gestió de Categories ---
 
     public void crearCategoria(String nom, String descripcio) throws Exception {
-        ctrlDomini.crearCategoria(nom, descripcio);
+        String emailUsuari = getEmailUsuariAutenticat();
+        ctrlDomini.crearCategoria(emailUsuari, nom, descripcio);
     }
 
     public List<Map<String, Object>> obtenirTotesCategories() {
@@ -249,11 +311,13 @@ public class CtrlPresentacio {
     }
 
     public void modificarCategoria(String nomActual, String nouNom, String novaDescripcio) throws Exception {
-        ctrlDomini.modificarCategoria(nomActual, nouNom, novaDescripcio);
+        String emailUsuari = getEmailUsuariAutenticat();
+        ctrlDomini.modificarCategoria(emailUsuari, nomActual, nouNom, novaDescripcio);
     }
 
     public void eliminarCategoria(String nom) throws Exception {
-        ctrlDomini.eliminarCategoria(nom);
+        String emailUsuari = getEmailUsuariAutenticat();
+        ctrlDomini.eliminarCategoria(emailUsuari, nom);
     }
 
     // --- Gestió d'Usuaris ---
@@ -289,6 +353,95 @@ public class CtrlPresentacio {
                     return info;
                 })
                 .collect(java.util.stream.Collectors.toList());
+    }
+
+    public void modificarUsuari(String requestorEmail, String currentEmail, String nouNom, String nouEmail,
+            String nouPassword, Boolean nouActiu) throws Exception {
+        ctrlDomini.modificarUsuari(requestorEmail, currentEmail, nouNom, nouEmail, nouPassword, nouActiu);
+    }
+
+    public void eliminarUsuari(String requestorEmail, String email) throws Exception {
+        ctrlDomini.eliminarUsuari(requestorEmail, email);
+    }
+
+    public Map<String, Object> obtenirAdministrador(String email) {
+        gestio.enquestes.domini.models.Administrador admin = ctrlDomini.obtenirAdministrador(email);
+        if (admin == null) {
+            return null;
+        }
+        Map<String, Object> info = new java.util.HashMap<>();
+        info.put("id", admin.getIdUsuari());
+        info.put("nom", admin.getNom());
+        info.put("email", admin.getEmail());
+        info.put("actiu", admin.isActiu());
+        info.put("enquestesCreades", admin.getEnquestesCreades());
+        info.put("enquestesActives", admin.getEnquestesActives());
+        return info;
+    }
+
+    public Map<String, Object> obtenirContestador(String email) {
+        gestio.enquestes.domini.models.Contestador contestador = ctrlDomini.obtenirContestador(email);
+        if (contestador == null) {
+            return null;
+        }
+        Map<String, Object> info = new java.util.HashMap<>();
+        info.put("id", contestador.getIdUsuari());
+        info.put("nom", contestador.getNom());
+        info.put("email", contestador.getEmail());
+        info.put("actiu", contestador.isActiu());
+        info.put("enquestesContestades", contestador.getEnquestesContestades());
+        return info;
+    }
+
+    public List<Map<String, Object>> consultarUsuaris(String requestorEmail, String rol, Boolean estat, String nom) {
+        return ctrlDomini.consultarUsuaris(requestorEmail, rol, estat, nom).stream()
+                .map(u -> {
+                    Map<String, Object> info = new java.util.HashMap<>();
+                    info.put("id", u.getIdUsuari());
+                    info.put("nom", u.getNom());
+                    info.put("email", u.getEmail());
+                    info.put("actiu", u.isActiu());
+                    if (u instanceof gestio.enquestes.domini.models.Administrador) {
+                        info.put("rol", "Administrador");
+                        gestio.enquestes.domini.models.Administrador admin = (gestio.enquestes.domini.models.Administrador) u;
+                        info.put("enquestesCreades", admin.getEnquestesCreades());
+                        info.put("enquestesActives", admin.getEnquestesActives());
+                    } else if (u instanceof gestio.enquestes.domini.models.Contestador) {
+                        info.put("rol", "Contestador");
+                        gestio.enquestes.domini.models.Contestador cont = (gestio.enquestes.domini.models.Contestador) u;
+                        info.put("enquestesContestades", cont.getEnquestesContestades());
+                    }
+                    return info;
+                })
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    public boolean existeixUsuari(String email) {
+        return ctrlDomini.obtenirAdministrador(email) != null || ctrlDomini.obtenirContestador(email) != null;
+    }
+
+    public Map<String, Object> autenticarUsuari(String email, String password) throws Exception {
+        gestio.enquestes.domini.models.Usuari usuari = ctrlDomini.autenticarUsuari(email, password);
+        Map<String, Object> info = new java.util.HashMap<>();
+        info.put("id", usuari.getIdUsuari());
+        info.put("nom", usuari.getNom());
+        info.put("email", usuari.getEmail());
+        info.put("actiu", usuari.isActiu());
+        if (usuari instanceof gestio.enquestes.domini.models.Administrador) {
+            info.put("rol", "Administrador");
+            gestio.enquestes.domini.models.Administrador admin = (gestio.enquestes.domini.models.Administrador) usuari;
+            info.put("enquestesCreades", admin.getEnquestesCreades());
+            info.put("enquestesActives", admin.getEnquestesActives());
+        } else if (usuari instanceof gestio.enquestes.domini.models.Contestador) {
+            info.put("rol", "Contestador");
+            gestio.enquestes.domini.models.Contestador cont = (gestio.enquestes.domini.models.Contestador) usuari;
+            info.put("enquestesContestades", cont.getEnquestesContestades());
+        }
+        return info;
+    }
+
+    public void tancarSessio(String email) throws Exception {
+        ctrlDomini.tancarSessio(email);
     }
 
     // --- Clustering Avançat ---

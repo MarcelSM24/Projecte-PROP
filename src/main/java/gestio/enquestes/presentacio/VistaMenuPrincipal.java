@@ -6,6 +6,7 @@ import java.awt.*;
 public class VistaMenuPrincipal extends JFrame {
 
     private CtrlPresentacio ctrlPresentacio;
+    private JLabel lblBenvinguda;
 
     public VistaMenuPrincipal(CtrlPresentacio ctrlPresentacio) {
         this.ctrlPresentacio = ctrlPresentacio;
@@ -14,46 +15,105 @@ public class VistaMenuPrincipal extends JFrame {
 
     private void inicialitzarComponents() {
         setTitle("Sistema de Gestió d'Enquestes");
-        setSize(500, 500);
+        setSize(500, 650);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
+        setLayout(new BorderLayout());
 
-        JPanel panel = new JPanel(new GridLayout(7, 1, 20, 20));
+        // Panel principal amb BoxLayout per gestionar dinàmicament els botons
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         Estils.aplicarEstilPanel(panel);
         panel.setBorder(BorderFactory.createEmptyBorder(40, 40, 40, 40));
-        setContentPane(panel);
 
+        // Títol
         JLabel lblTitol = new JLabel("Menú Principal", SwingConstants.CENTER);
         Estils.aplicarEstilLabelTitol(lblTitol);
-        add(lblTitol);
+        lblTitol.setAlignmentX(Component.CENTER_ALIGNMENT);
+        panel.add(lblTitol);
+        panel.add(Box.createRigidArea(new Dimension(0, 20)));
 
+        // Missatge de benvinguda
+        lblBenvinguda = new JLabel("", SwingConstants.CENTER);
+        lblBenvinguda.setFont(Estils.FONT_TEXT);
+        lblBenvinguda.setForeground(Estils.COLOR_TEXT);
+        lblBenvinguda.setAlignmentX(Component.CENTER_ALIGNMENT);
+        panel.add(lblBenvinguda);
+        panel.add(Box.createRigidArea(new Dimension(0, 20)));
+
+        // Verificar si l'usuari és administrador
+        java.util.Map<String, Object> usuari = ctrlPresentacio.getUsuariAutenticat();
+        boolean esAdministrador = usuari != null && "Administrador".equals(usuari.get("rol"));
+
+        // Botons
         JButton btnGestioEnquestes = new JButton("Gestió d'Enquestes");
         Estils.aplicarEstilBoto(btnGestioEnquestes, false);
+        btnGestioEnquestes.setAlignmentX(Component.CENTER_ALIGNMENT);
+        btnGestioEnquestes.setMaximumSize(new Dimension(300, 50));
         btnGestioEnquestes.addActionListener(e -> ctrlPresentacio.sincronitzacioVistaGestioEnquestes());
-        add(btnGestioEnquestes);
+        panel.add(btnGestioEnquestes);
+        panel.add(Box.createRigidArea(new Dimension(0, 15)));
 
         JButton btnGestioCategories = new JButton("Gestió de Categories");
         Estils.aplicarEstilBoto(btnGestioCategories, false);
+        btnGestioCategories.setAlignmentX(Component.CENTER_ALIGNMENT);
+        btnGestioCategories.setMaximumSize(new Dimension(300, 50));
         btnGestioCategories.addActionListener(e -> ctrlPresentacio.sincronitzacioVistaGestioCategories());
-        add(btnGestioCategories);
+        panel.add(btnGestioCategories);
+        panel.add(Box.createRigidArea(new Dimension(0, 15)));
 
-        JButton btnGestioUsuaris = new JButton("Gestió d'Usuaris");
-        Estils.aplicarEstilBoto(btnGestioUsuaris, false);
-        btnGestioUsuaris.addActionListener(e -> ctrlPresentacio.sincronitzacioVistaGestioUsuaris());
-        add(btnGestioUsuaris);
+        // Només mostrar Gestió d'Usuaris per administradors
+        if (esAdministrador) {
+            JButton btnGestioUsuaris = new JButton("Gestió d'Usuaris");
+            Estils.aplicarEstilBoto(btnGestioUsuaris, false);
+            btnGestioUsuaris.setAlignmentX(Component.CENTER_ALIGNMENT);
+            btnGestioUsuaris.setMaximumSize(new Dimension(300, 50));
+            btnGestioUsuaris.addActionListener(e -> ctrlPresentacio.sincronitzacioVistaGestioUsuaris());
+            panel.add(btnGestioUsuaris);
+            panel.add(Box.createRigidArea(new Dimension(0, 15)));
+        }
 
         JButton btnClustering = new JButton("Clustering");
         Estils.aplicarEstilBoto(btnClustering, false);
+        btnClustering.setAlignmentX(Component.CENTER_ALIGNMENT);
+        btnClustering.setMaximumSize(new Dimension(300, 50));
         btnClustering.addActionListener(e -> ctrlPresentacio.sincronitzacioVistaClustering());
-        add(btnClustering);
+        panel.add(btnClustering);
+        panel.add(Box.createRigidArea(new Dimension(0, 15)));
+
+        JButton btnTancarSessio = new JButton("Tancar Sessió");
+        Estils.aplicarEstilBoto(btnTancarSessio, false);
+        btnTancarSessio.setAlignmentX(Component.CENTER_ALIGNMENT);
+        btnTancarSessio.setMaximumSize(new Dimension(300, 50));
+        btnTancarSessio.addActionListener(e -> {
+            int confirmacio = JOptionPane.showConfirmDialog(this,
+                    "Estàs segur que vols tancar la sessió?",
+                    "Tancar Sessió", JOptionPane.YES_NO_OPTION);
+            if (confirmacio == JOptionPane.YES_OPTION) {
+                ctrlPresentacio.tancarSessioUsuari();
+            }
+        });
+        panel.add(btnTancarSessio);
+        panel.add(Box.createRigidArea(new Dimension(0, 15)));
 
         JButton btnSortir = new JButton("Sortir");
-        Estils.aplicarEstilBoto(btnSortir, true); // Accent Red for Exit
+        Estils.aplicarEstilBoto(btnSortir, true);
+        btnSortir.setAlignmentX(Component.CENTER_ALIGNMENT);
+        btnSortir.setMaximumSize(new Dimension(300, 50));
         btnSortir.addActionListener(e -> System.exit(0));
-        add(btnSortir);
+        panel.add(btnSortir);
+
+        add(panel, BorderLayout.CENTER);
     }
 
     public void ferVisible() {
+        // Actualitzar missatge de benvinguda
+        java.util.Map<String, Object> usuari = ctrlPresentacio.getUsuariAutenticat();
+        if (usuari != null) {
+            String nom = (String) usuari.get("nom");
+            String rol = (String) usuari.get("rol");
+            lblBenvinguda.setText("Benvingut/da, " + nom + " (" + rol + ")");
+        }
         setVisible(true);
     }
 

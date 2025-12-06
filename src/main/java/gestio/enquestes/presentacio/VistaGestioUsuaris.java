@@ -84,6 +84,16 @@ public class VistaGestioUsuaris extends JFrame {
         btnCrearContestador.addActionListener(e -> mostrarDialegCrearContestador());
         panelBotons.add(btnCrearContestador);
 
+        JButton btnModificar = new JButton("Modificar Contestador");
+        Estils.aplicarEstilBoto(btnModificar, false);
+        btnModificar.addActionListener(e -> mostrarDialegModificarContestador());
+        panelBotons.add(btnModificar);
+
+        JButton btnEliminar = new JButton("Eliminar Contestador");
+        Estils.aplicarEstilBoto(btnEliminar, true);
+        btnEliminar.addActionListener(e -> eliminarContestador());
+        panelBotons.add(btnEliminar);
+
         JButton btnTornar = new JButton("Tornar");
         Estils.aplicarEstilBoto(btnTornar, true);
         btnTornar.addActionListener(e -> ctrlPresentacio.sincronitzacioVistaPrincipal());
@@ -99,9 +109,9 @@ public class VistaGestioUsuaris extends JFrame {
         taula.setFillsViewportHeight(true);
         taula.setRowHeight(30);
         taula.setFont(Estils.FONT_TEXT);
-        taula.getTableHeader().setFont(Estils.FONT_BOTO);
+        taula.getTableHeader().setFont(Estils.FONT_BOTO.deriveFont(Font.BOLD));
         taula.getTableHeader().setBackground(Estils.COLOR_PRIMARI);
-        taula.getTableHeader().setForeground(Estils.COLOR_BLANC);
+        taula.getTableHeader().setForeground(Estils.COLOR_TEXT);
         taula.setSelectionBackground(Estils.COLOR_PRIMARI_FOSC);
         taula.setSelectionForeground(Estils.COLOR_BLANC);
         return taula;
@@ -111,6 +121,8 @@ public class VistaGestioUsuaris extends JFrame {
         // Actualitzar administradors
         modelAdministradors.setRowCount(0);
         List<Map<String, Object>> admins = ctrlPresentacio.obtenirTotsAdministradors();
+        // Ordenar alfabèticament per nom
+        admins.sort((a1, a2) -> ((String) a1.get("nom")).compareToIgnoreCase((String) a2.get("nom")));
         for (Map<String, Object> admin : admins) {
             modelAdministradors.addRow(new Object[] {
                     admin.get("id"),
@@ -122,6 +134,8 @@ public class VistaGestioUsuaris extends JFrame {
         // Actualitzar contestadors
         modelContestadors.setRowCount(0);
         List<Map<String, Object>> contestadors = ctrlPresentacio.obtenirTotsContestadors();
+        // Ordenar alfabèticament per nom
+        contestadors.sort((c1, c2) -> ((String) c1.get("nom")).compareToIgnoreCase((String) c2.get("nom")));
         for (Map<String, Object> cont : contestadors) {
             modelContestadors.addRow(new Object[] {
                     cont.get("id"),
@@ -211,5 +225,83 @@ public class VistaGestioUsuaris extends JFrame {
 
     public void ferInvisible() {
         setVisible(false);
+    }
+
+    private void mostrarDialegModificarContestador() {
+        int filaSeleccionada = taulaContestadors.getSelectedRow();
+        if (filaSeleccionada == -1) {
+            JOptionPane.showMessageDialog(this, "Si us plau, selecciona un contestador per modificar.",
+                    "Avís", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String emailActual = (String) modelContestadors.getValueAt(filaSeleccionada, 2);
+        String nomActual = (String) modelContestadors.getValueAt(filaSeleccionada, 1);
+
+        JTextField txtNom = new JTextField(nomActual);
+        Estils.aplicarEstilTextField(txtNom);
+        JTextField txtEmail = new JTextField(emailActual);
+        Estils.aplicarEstilTextField(txtEmail);
+        JPasswordField txtPassword = new JPasswordField();
+        Estils.aplicarEstilTextField(txtPassword);
+        JCheckBox chkActiu = new JCheckBox("Actiu", true);
+        chkActiu.setFont(Estils.FONT_TEXT);
+
+        Object[] message = {
+                "Nom:", txtNom,
+                "Email:", txtEmail,
+                "Nova Password (deixa en blanc per no canviar):", txtPassword,
+                chkActiu
+        };
+
+        int option = JOptionPane.showConfirmDialog(this, message, "Modificar Contestador",
+                JOptionPane.OK_CANCEL_OPTION);
+        if (option == JOptionPane.OK_OPTION) {
+            try {
+                String nouNom = txtNom.getText().trim().isEmpty() ? null : txtNom.getText();
+                String nouEmail = txtEmail.getText().trim().isEmpty() ? null : txtEmail.getText();
+                String nouPassword = txtPassword.getPassword().length == 0 ? null
+                        : new String(txtPassword.getPassword());
+                Boolean nouActiu = chkActiu.isSelected();
+
+                // Utilitzem "admin" com a requestor (en un sistema real, seria l'usuari
+                // autenticat)
+                ctrlPresentacio.modificarUsuari("admin", emailActual, nouNom, nouEmail, nouPassword, nouActiu);
+                JOptionPane.showMessageDialog(this, "Contestador modificat correctament!");
+                actualitzarDades();
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage(), "Error",
+                        JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+
+    private void eliminarContestador() {
+        int filaSeleccionada = taulaContestadors.getSelectedRow();
+        if (filaSeleccionada == -1) {
+            JOptionPane.showMessageDialog(this, "Si us plau, selecciona un contestador per eliminar.",
+                    "Avís", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String email = (String) modelContestadors.getValueAt(filaSeleccionada, 2);
+        String nom = (String) modelContestadors.getValueAt(filaSeleccionada, 1);
+
+        int confirmacio = JOptionPane.showConfirmDialog(this,
+                "Estàs segur que vols eliminar el contestador '" + nom + "'?",
+                "Confirmar Eliminació", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+
+        if (confirmacio == JOptionPane.YES_OPTION) {
+            try {
+                // Utilitzem "admin" com a requestor (en un sistema real, seria l'usuari
+                // autenticat)
+                ctrlPresentacio.eliminarUsuari("admin", email);
+                JOptionPane.showMessageDialog(this, "Contestador eliminat correctament!");
+                actualitzarDades();
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage(), "Error",
+                        JOptionPane.ERROR_MESSAGE);
+            }
+        }
     }
 }

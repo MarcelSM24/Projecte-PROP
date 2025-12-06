@@ -22,7 +22,7 @@ public class VistaGestioCategories extends JFrame {
 
     private void inicialitzarComponents() {
         setTitle("Gestió de Categories");
-        setSize(700, 500);
+        setSize(800, 600);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
@@ -47,9 +47,9 @@ public class VistaGestioCategories extends JFrame {
         taulaCategories.setFillsViewportHeight(true);
         taulaCategories.setRowHeight(30);
         taulaCategories.setFont(Estils.FONT_TEXT);
-        taulaCategories.getTableHeader().setFont(Estils.FONT_BOTO);
+        taulaCategories.getTableHeader().setFont(Estils.FONT_BOTO.deriveFont(Font.BOLD));
         taulaCategories.getTableHeader().setBackground(Estils.COLOR_PRIMARI);
-        taulaCategories.getTableHeader().setForeground(Estils.COLOR_BLANC);
+        taulaCategories.getTableHeader().setForeground(Estils.COLOR_TEXT);
         taulaCategories.setSelectionBackground(Estils.COLOR_PRIMARI_FOSC);
         taulaCategories.setSelectionForeground(Estils.COLOR_BLANC);
 
@@ -62,25 +62,40 @@ public class VistaGestioCategories extends JFrame {
         JPanel panelBotons = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 20));
         Estils.aplicarEstilPanel(panelBotons);
 
+        // Verificar si l'usuari és administrador
+        Map<String, Object> usuari = ctrlPresentacio.getUsuariAutenticat();
+        boolean esAdministrador = usuari != null && "Administrador".equals(usuari.get("rol"));
+
         JButton btnCrear = new JButton("Crear Categoria");
         Estils.aplicarEstilBoto(btnCrear, false);
         btnCrear.addActionListener(e -> mostrarDialegCrearCategoria());
+        btnCrear.setEnabled(esAdministrador);
         panelBotons.add(btnCrear);
 
         JButton btnModificar = new JButton("Modificar Categoria");
         Estils.aplicarEstilBoto(btnModificar, false);
         btnModificar.addActionListener(e -> mostrarDialegModificarCategoria());
+        btnModificar.setEnabled(esAdministrador);
         panelBotons.add(btnModificar);
 
         JButton btnEliminar = new JButton("Eliminar Categoria");
         Estils.aplicarEstilBoto(btnEliminar, false);
         btnEliminar.addActionListener(e -> eliminarCategoria());
+        btnEliminar.setEnabled(esAdministrador);
         panelBotons.add(btnEliminar);
 
         JButton btnTornar = new JButton("Tornar");
         Estils.aplicarEstilBoto(btnTornar, true);
         btnTornar.addActionListener(e -> ctrlPresentacio.sincronitzacioVistaPrincipal());
         panelBotons.add(btnTornar);
+
+        // Missatge informatiu per a contestadors
+        if (!esAdministrador) {
+            JLabel lblInfo = new JLabel("Mode només lectura - Només els administradors poden modificar categories");
+            lblInfo.setFont(Estils.FONT_TEXT.deriveFont(12f));
+            lblInfo.setForeground(Estils.COLOR_ACCENT);
+            panelBotons.add(lblInfo);
+        }
 
         add(panelBotons, BorderLayout.SOUTH);
 
@@ -90,6 +105,14 @@ public class VistaGestioCategories extends JFrame {
     private void actualitzarDades() {
         modelCategories.setRowCount(0);
         List<Map<String, Object>> categories = ctrlPresentacio.obtenirTotesCategories();
+
+        // Ordenar alfabèticament per nom
+        categories.sort((c1, c2) -> {
+            String nom1 = (String) c1.get("nom");
+            String nom2 = (String) c2.get("nom");
+            return nom1.compareToIgnoreCase(nom2);
+        });
+
         for (Map<String, Object> cat : categories) {
             modelCategories.addRow(new Object[] {
                     cat.get("nom"),
@@ -109,15 +132,26 @@ public class VistaGestioCategories extends JFrame {
                 "Descripció:", txtDescripcio
         };
 
-        int option = JOptionPane.showConfirmDialog(this, message, "Crear Categoria", JOptionPane.OK_CANCEL_OPTION);
-        if (option == JOptionPane.OK_OPTION) {
-            try {
-                ctrlPresentacio.crearCategoria(txtNom.getText(), txtDescripcio.getText());
-                JOptionPane.showMessageDialog(this, "Categoria creada correctament!");
-                actualitzarDades();
-            } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage(), "Error",
-                        JOptionPane.ERROR_MESSAGE);
+        boolean creacioExitosa = false;
+        while (!creacioExitosa) {
+            int option = JOptionPane.showConfirmDialog(this, message, "Crear Categoria", JOptionPane.OK_CANCEL_OPTION);
+
+            if (option == JOptionPane.OK_OPTION) {
+                try {
+                    ctrlPresentacio.crearCategoria(txtNom.getText(), txtDescripcio.getText());
+                    JOptionPane.showMessageDialog(this, "Categoria creada correctament!");
+                    actualitzarDades();
+                    creacioExitosa = true;
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage(), "Error",
+                            JOptionPane.ERROR_MESSAGE);
+                    // Netejar només el camp Nom després de l'error
+                    txtNom.setText("");
+                    // El diàleg es tornarà a mostrar amb la descripció mantinguda
+                }
+            } else {
+                // L'usuari ha cancel·lat
+                break;
             }
         }
     }
@@ -143,16 +177,27 @@ public class VistaGestioCategories extends JFrame {
                 "Nova Descripció:", txtNovaDescripcio
         };
 
-        int option = JOptionPane.showConfirmDialog(this, message, "Modificar Categoria",
-                JOptionPane.OK_CANCEL_OPTION);
-        if (option == JOptionPane.OK_OPTION) {
-            try {
-                ctrlPresentacio.modificarCategoria(nomActual, txtNouNom.getText(), txtNovaDescripcio.getText());
-                JOptionPane.showMessageDialog(this, "Categoria modificada correctament!");
-                actualitzarDades();
-            } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage(), "Error",
-                        JOptionPane.ERROR_MESSAGE);
+        boolean modificacioExitosa = false;
+        while (!modificacioExitosa) {
+            int option = JOptionPane.showConfirmDialog(this, message, "Modificar Categoria",
+                    JOptionPane.OK_CANCEL_OPTION);
+
+            if (option == JOptionPane.OK_OPTION) {
+                try {
+                    ctrlPresentacio.modificarCategoria(nomActual, txtNouNom.getText(), txtNovaDescripcio.getText());
+                    JOptionPane.showMessageDialog(this, "Categoria modificada correctament!");
+                    actualitzarDades();
+                    modificacioExitosa = true;
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage(), "Error",
+                            JOptionPane.ERROR_MESSAGE);
+                    // Restaurar el nom original després de l'error
+                    txtNouNom.setText(nomActual);
+                    // El diàleg es tornarà a mostrar amb el nom original
+                }
+            } else {
+                // L'usuari ha cancel·lat
+                break;
             }
         }
     }

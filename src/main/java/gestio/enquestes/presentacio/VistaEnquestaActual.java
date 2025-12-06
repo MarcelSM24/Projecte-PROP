@@ -36,7 +36,7 @@ public class VistaEnquestaActual extends JFrame {
         add(panelInfo, BorderLayout.NORTH);
 
         // Panel Central: Taula de Preguntes
-        String[] columnes = { "ID", "Enunciat", "Tipus", "Detalls" };
+        String[] columnes = { "ID", "Enunciat", "Tipus" };
         modelPreguntes = new DefaultTableModel(columnes, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -47,9 +47,9 @@ public class VistaEnquestaActual extends JFrame {
         taulaPreguntes.setFillsViewportHeight(true);
         taulaPreguntes.setRowHeight(30);
         taulaPreguntes.setFont(Estils.FONT_TEXT);
-        taulaPreguntes.getTableHeader().setFont(Estils.FONT_BOTO);
+        taulaPreguntes.getTableHeader().setFont(Estils.FONT_BOTO.deriveFont(Font.BOLD));
         taulaPreguntes.getTableHeader().setBackground(Estils.COLOR_PRIMARI);
-        taulaPreguntes.getTableHeader().setForeground(Estils.COLOR_BLANC);
+        taulaPreguntes.getTableHeader().setForeground(Estils.COLOR_TEXT);
         taulaPreguntes.setSelectionBackground(Estils.COLOR_PRIMARI_FOSC);
         taulaPreguntes.setSelectionForeground(Estils.COLOR_BLANC);
 
@@ -125,8 +125,7 @@ public class VistaEnquestaActual extends JFrame {
             modelPreguntes.addRow(new Object[] {
                     i + 1, // Index visual
                     p.get("enunciat"),
-                    p.get("tipus"),
-                    p.toString() // Simplificació per veure detalls
+                    p.get("tipus")
             });
         }
     }

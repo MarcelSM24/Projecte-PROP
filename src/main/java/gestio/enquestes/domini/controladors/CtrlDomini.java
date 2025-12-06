@@ -360,12 +360,20 @@ public class CtrlDomini {
     /**
      * Crea una nova categoria.
      *
-     * @param nom        Nom de la categoria
-     * @param descripcio Descripció de la categoria (opcional)
+     * @param requestorEmail Email de l'usuari que fa la petició
+     * @param nom            Nom de la categoria
+     * @param descripcio     Descripció de la categoria (opcional)
      * @return La categoria creada
-     * @throws IllegalArgumentException si la categoria ja existeix
+     * @throws IllegalArgumentException si la categoria ja existeix o l'usuari no
+     *                                  és administrador
      */
-    public Categoria crearCategoria(String nom, String descripcio) {
+    public Categoria crearCategoria(String requestorEmail, String nom, String descripcio) {
+        // Verificar que l'usuari sigui administrador
+        if (!ctrlUsuari.obtenirTotsAdministradors().stream()
+                .anyMatch(a -> a.getEmail().equals(requestorEmail))) {
+            throw new IllegalArgumentException("Accés denegat: Només els administradors poden crear categories");
+        }
+
         if (categories.containsKey(nom.toLowerCase())) {
             throw new IllegalArgumentException("La categoria '" + nom + "' ja existeix");
         }
@@ -378,11 +386,12 @@ public class CtrlDomini {
     /**
      * Crea una categoria només amb el nom.
      *
-     * @param nom Nom de la categoria
+     * @param requestorEmail Email de l'usuari que fa la petició
+     * @param nom            Nom de la categoria
      * @return La categoria creada
      */
-    public Categoria crearCategoria(String nom) {
-        return crearCategoria(nom, "");
+    public Categoria crearCategoria(String requestorEmail, String nom) {
+        return crearCategoria(requestorEmail, nom, "");
     }
 
     /**
@@ -407,13 +416,20 @@ public class CtrlDomini {
     /**
      * Actualitza una categoria existent (CU08).
      *
+     * @param requestorEmail Email de l'usuari que fa la petició
      * @param nomActual      Nom actual de la categoria
      * @param nouNom         Nou nom de la categoria
      * @param novaDescripcio Nova descripció
-     * @throws IllegalArgumentException si la categoria no existeix o el nou nom ja
-     *                                  existeix
+     * @throws IllegalArgumentException si la categoria no existeix, el nou nom ja
+     *                                  existeix o l'usuari no és administrador
      */
-    public void actualitzarCategoria(String nomActual, String nouNom, String novaDescripcio) {
+    public void actualitzarCategoria(String requestorEmail, String nomActual, String nouNom, String novaDescripcio) {
+        // Verificar que l'usuari sigui administrador
+        if (!ctrlUsuari.obtenirTotsAdministradors().stream()
+                .anyMatch(a -> a.getEmail().equals(requestorEmail))) {
+            throw new IllegalArgumentException("Accés denegat: Només els administradors poden modificar categories");
+        }
+
         Categoria categoria = obtenirCategoria(nomActual);
         if (categoria == null) {
             throw new IllegalArgumentException("La categoria '" + nomActual + "' no existeix");
@@ -439,11 +455,19 @@ public class CtrlDomini {
     /**
      * Modifica una categoria (sobrecarrega que només actualitza la descripció).
      *
+     * @param requestorEmail Email de l'usuari que fa la petició
      * @param nom            Nom de la categoria
      * @param novaDescripcio Nova descripció
-     * @throws IllegalArgumentException si la categoria no existeix
+     * @throws IllegalArgumentException si la categoria no existeix o l'usuari no
+     *                                  és administrador
      */
-    public void modificarCategoria(String nom, String novaDescripcio) {
+    public void modificarCategoria(String requestorEmail, String nom, String novaDescripcio) {
+        // Verificar que l'usuari sigui administrador
+        if (!ctrlUsuari.obtenirTotsAdministradors().stream()
+                .anyMatch(a -> a.getEmail().equals(requestorEmail))) {
+            throw new IllegalArgumentException("Accés denegat: Només els administradors poden modificar categories");
+        }
+
         Categoria categoria = obtenirCategoria(nom);
         if (categoria == null) {
             throw new IllegalArgumentException("La categoria '" + nom + "' no existeix");
@@ -455,24 +479,32 @@ public class CtrlDomini {
      * Modifica una categoria (sobrecarrega completa - per compatibilitat amb
      * tests).
      *
+     * @param requestorEmail Email de l'usuari que fa la petició
      * @param nomActual      Nom actual de la categoria
      * @param nouNom         Nou nom de la categoria
      * @param novaDescripcio Nova descripció
-     * @throws IllegalArgumentException si la categoria no existeix o el nou nom ja
-     *                                  existeix
+     * @throws IllegalArgumentException si la categoria no existeix, el nou nom ja
+     *                                  existeix o l'usuari no és administrador
      */
-    public void modificarCategoria(String nomActual, String nouNom, String novaDescripcio) {
-        actualitzarCategoria(nomActual, nouNom, novaDescripcio);
+    public void modificarCategoria(String requestorEmail, String nomActual, String nouNom, String novaDescripcio) {
+        actualitzarCategoria(requestorEmail, nomActual, nouNom, novaDescripcio);
     }
 
     /**
      * Elimina una categoria (CU09).
      *
-     * @param nom Nom de la categoria a eliminar
-     * @throws IllegalArgumentException si la categoria no existeix o té enquestes
-     *                                  associades
+     * @param requestorEmail Email de l'usuari que fa la petició
+     * @param nom            Nom de la categoria a eliminar
+     * @throws IllegalArgumentException si la categoria no existeix, té enquestes
+     *                                  associades o l'usuari no és administrador
      */
-    public void eliminarCategoria(String nom) {
+    public void eliminarCategoria(String requestorEmail, String nom) {
+        // Verificar que l'usuari sigui administrador
+        if (!ctrlUsuari.obtenirTotsAdministradors().stream()
+                .anyMatch(a -> a.getEmail().equals(requestorEmail))) {
+            throw new IllegalArgumentException("Accés denegat: Només els administradors poden eliminar categories");
+        }
+
         Categoria categoria = obtenirCategoria(nom);
         if (categoria == null) {
             throw new IllegalArgumentException("La categoria '" + nom + "' no existeix");

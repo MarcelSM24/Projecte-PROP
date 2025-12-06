@@ -191,7 +191,7 @@ public class ClusteringDriver {
         try {
             // Crear categoria si no existeix
             if (ctrlDomini.obtenirCategoria(nomCategoria) == null) {
-                ctrlDomini.crearCategoria(nomCategoria);
+                ctrlDomini.crearCategoria(emailCreador, nomCategoria);
             }
 
             // Crear administrador si no existeix
@@ -405,7 +405,7 @@ public class ClusteringDriver {
 
             // Crear categoria si no existeix
             if (ctrlDomini.obtenirCategoria(nomCategoria) == null) {
-                ctrlDomini.crearCategoria(nomCategoria);
+                ctrlDomini.crearCategoria(emailCreador, nomCategoria);
             }
 
             // Crear administrador si no existeix
