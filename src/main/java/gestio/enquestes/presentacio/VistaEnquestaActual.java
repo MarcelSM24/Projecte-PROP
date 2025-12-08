@@ -93,10 +93,20 @@ public class VistaEnquestaActual extends JFrame {
         btnClonar.addActionListener(e -> clonarEnquesta());
         panelBotons.add(btnClonar);
 
-        JButton btnClustering = new JButton("Anar a Clustering");
-        Estils.aplicarEstilBoto(btnClustering, false);
-        btnClustering.addActionListener(e -> ctrlPresentacio.sincronitzacioVistaClustering());
-        panelBotons.add(btnClustering);
+        // Verificar si l'usuari és administrador per mostrar el botó de clustering
+        java.util.Map<String, Object> usuari = ctrlPresentacio.getUsuariAutenticat();
+        boolean esAdministrador = usuari != null && "Administrador".equals(usuari.get("rol"));
+
+        if (esAdministrador) {
+            JButton btnClustering = new JButton("Anar a Clustering");
+            Estils.aplicarEstilBoto(btnClustering, false);
+            btnClustering.addActionListener(e -> ctrlPresentacio.sincronitzacioVistaClustering());
+            panelBotons.add(btnClustering);
+        } else {
+            // Per mantenir la graella alineada si cal, o simplement no afegir res
+            // En GridLayout(2, 4), si falten components, queden buits, la qual cosa està bé
+            panelBotons.add(new JLabel("")); // Placeholder buit
+        }
 
         JButton btnTornar = new JButton("Tornar");
         Estils.aplicarEstilBoto(btnTornar, true);
@@ -123,7 +133,7 @@ public class VistaEnquestaActual extends JFrame {
         for (int i = 0; i < preguntes.size(); i++) {
             Map<String, Object> p = preguntes.get(i);
             modelPreguntes.addRow(new Object[] {
-                    i + 1, // Index visual
+                    i + 1,
                     p.get("enunciat"),
                     p.get("tipus")
             });

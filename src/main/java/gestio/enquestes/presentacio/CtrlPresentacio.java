@@ -61,6 +61,44 @@ public class CtrlPresentacio {
             }
             usuariAutenticat = null;
         }
+
+        // Netejar l'estat de la sessió
+        idEnquestaActual = null;
+
+        // Destruir totes les vistes excepte la de login
+        if (vistaMenuPrincipal != null) {
+            vistaMenuPrincipal.dispose();
+            vistaMenuPrincipal = null;
+        }
+        if (vistaGestioEnquestes != null) {
+            vistaGestioEnquestes.dispose();
+            vistaGestioEnquestes = null;
+        }
+        if (vistaEnquestaActual != null) {
+            vistaEnquestaActual.dispose();
+            vistaEnquestaActual = null;
+        }
+        if (vistaClustering != null) {
+            vistaClustering.dispose();
+            vistaClustering = null;
+        }
+        if (vistaGestioCategories != null) {
+            vistaGestioCategories.dispose();
+            vistaGestioCategories = null;
+        }
+        if (vistaGestioUsuaris != null) {
+            vistaGestioUsuaris.dispose();
+            vistaGestioUsuaris = null;
+        }
+        if (vistaRespondreEnquesta != null) {
+            vistaRespondreEnquesta.dispose();
+            vistaRespondreEnquesta = null;
+        }
+        if (vistaRegistre != null) {
+            vistaRegistre.dispose();
+            vistaRegistre = null;
+        }
+
         sincronitzacioVistaLogin();
     }
 
@@ -190,6 +228,42 @@ public class CtrlPresentacio {
         Integer id = ctrlDomini.crearEnquesta(titol, descripcio, categoria, creador);
         this.idEnquestaActual = id;
         return id;
+    }
+
+    public List<Map<String, Object>> obtenirTotesEnquestes() {
+        return ctrlDomini.obtenirTotesEnquestes().stream()
+                .map(e -> {
+                    Map<String, Object> info = new java.util.HashMap<>();
+                    info.put("id", e.getCodiEnquesta());
+                    info.put("titol", e.getTitol());
+                    info.put("categoria", e.getCategoria().getNom());
+                    return info;
+                })
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    public List<Map<String, Object>> obtenirEnquestesNoContestades(String emailContestador) {
+        return ctrlDomini.obtenirEnquestesNoContestades(emailContestador).stream()
+                .map(e -> {
+                    Map<String, Object> info = new java.util.HashMap<>();
+                    info.put("id", e.getCodiEnquesta());
+                    info.put("titol", e.getTitol());
+                    info.put("categoria", e.getCategoria().getNom());
+                    return info;
+                })
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    public List<Map<String, Object>> obtenirEnquestesContestades(String emailContestador) {
+        return ctrlDomini.obtenirEnquestesContestades(emailContestador).stream()
+                .map(e -> {
+                    Map<String, Object> info = new java.util.HashMap<>();
+                    info.put("id", e.getCodiEnquesta());
+                    info.put("titol", e.getTitol());
+                    info.put("categoria", e.getCategoria().getNom());
+                    return info;
+                })
+                .collect(java.util.stream.Collectors.toList());
     }
 
     public Map<String, Object> obtenirInfoEnquestaActual(Integer id) {

@@ -27,20 +27,34 @@ public class VistaGestioEnquestes extends JFrame {
         Estils.aplicarEstilLabelTitol(lblTitol);
         add(lblTitol);
 
-        JButton btnCrear = new JButton("Crear Nova Enquesta");
-        Estils.aplicarEstilBoto(btnCrear, false);
-        btnCrear.addActionListener(e -> mostrarDialegCrearEnquesta());
-        add(btnCrear);
+        // Verificar si l'usuari és administrador o contestador
+        java.util.Map<String, Object> usuari = ctrlPresentacio.getUsuariAutenticat();
+        boolean esContestador = usuari != null && "Contestador".equals(usuari.get("rol"));
+        boolean esAdministrador = usuari != null && "Administrador".equals(usuari.get("rol"));
 
-        JButton btnImportar = new JButton("Importar Enquesta CSV");
-        Estils.aplicarEstilBoto(btnImportar, false);
-        btnImportar.addActionListener(e -> importarEnquestaCSV());
-        add(btnImportar);
+        if (esAdministrador) {
+            JButton btnCrear = new JButton("Crear Nova Enquesta");
+            Estils.aplicarEstilBoto(btnCrear, false);
+            btnCrear.addActionListener(e -> mostrarDialegCrearEnquesta());
+            add(btnCrear);
 
-        JButton btnRespondre = new JButton("Respondre Enquesta");
-        Estils.aplicarEstilBoto(btnRespondre, false);
-        btnRespondre.addActionListener(e -> respondreEnquesta());
-        add(btnRespondre);
+            JButton btnImportar = new JButton("Importar Enquesta CSV");
+            Estils.aplicarEstilBoto(btnImportar, false);
+            btnImportar.addActionListener(e -> importarEnquestaCSV());
+            add(btnImportar);
+        }
+
+        if (esContestador) {
+            JButton btnRespondre = new JButton("Respondre Enquesta");
+            Estils.aplicarEstilBoto(btnRespondre, false);
+            btnRespondre.addActionListener(e -> respondreEnquesta());
+            add(btnRespondre);
+
+            JButton btnVeureRespostes = new JButton("Les Meves Respostes");
+            Estils.aplicarEstilBoto(btnVeureRespostes, false);
+            btnVeureRespostes.addActionListener(e -> veureEnquestesContestades());
+            add(btnVeureRespostes);
+        }
 
         JButton btnTornar = new JButton("Tornar al Menú Principal");
         Estils.aplicarEstilBoto(btnTornar, true); // Accent Red for Back/Exit
@@ -55,24 +69,24 @@ public class VistaGestioEnquestes extends JFrame {
         Estils.aplicarEstilTextField(txtDescripcio);
         JTextField txtCategoria = new JTextField();
         Estils.aplicarEstilTextField(txtCategoria);
-        JTextField txtCreador = new JTextField();
-        Estils.aplicarEstilTextField(txtCreador);
 
         Object[] message = {
                 "Títol:", txtTitol,
                 "Descripció:", txtDescripcio,
-                "Categoria:", txtCategoria,
-                "Creador (email):", txtCreador
+                "Categoria:", txtCategoria
         };
 
         int option = JOptionPane.showConfirmDialog(this, message, "Crear Nova Enquesta", JOptionPane.OK_CANCEL_OPTION);
         if (option == JOptionPane.OK_OPTION) {
             try {
+                // Obtenir email de l'administrador actual automàticament
+                String emailCreador = (String) ctrlPresentacio.getUsuariAutenticat().get("email");
+
                 ctrlPresentacio.crearEnquesta(
                         txtTitol.getText(),
                         txtDescripcio.getText(),
                         txtCategoria.getText(),
-                        txtCreador.getText());
+                        emailCreador);
                 JOptionPane.showMessageDialog(this, "Enquesta creada correctament!");
                 ctrlPresentacio.sincronitzacioVistaEnquestaActual();
             } catch (Exception ex) {
@@ -97,25 +111,127 @@ public class VistaGestioEnquestes extends JFrame {
     }
 
     private void respondreEnquesta() {
-        JTextField txtId = new JTextField();
-        Estils.aplicarEstilTextField(txtId);
-        JTextField txtEmail = new JTextField();
-        Estils.aplicarEstilTextField(txtEmail);
+        try {
+            // Obtenir email de l'usuari actual automàticament
+            String email = (String) ctrlPresentacio.getUsuariAutenticat().get("email");
 
-        Object[] message = {
-                "ID Enquesta:", txtId,
-                "Email Contestador:", txtEmail
-        };
+            // Obtenir només les enquestes NO contestades per aquest usuari
+            java.util.List<java.util.Map<String, Object>> enquestes = ctrlPresentacio
+                    .obtenirEnquestesNoContestades(email);
 
-        int option = JOptionPane.showConfirmDialog(this, message, "Respondre Enquesta", JOptionPane.OK_CANCEL_OPTION);
-        if (option == JOptionPane.OK_OPTION) {
-            try {
-                int id = Integer.parseInt(txtId.getText());
-                String email = txtEmail.getText();
-                ctrlPresentacio.sincronitzacioVistaRespondreEnquesta(id, email);
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "ID ha de ser un número.", "Error", JOptionPane.ERROR_MESSAGE);
+            if (enquestes.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "No tens enquestes pendents de respondre.", "Informació",
+                        JOptionPane.INFORMATION_MESSAGE);
+                return;
             }
+
+            // Create array for selection
+            String[] opcions = enquestes.stream()
+                    .map(e -> e.get("id") + ": " + e.get("titol") + " (" + e.get("categoria") + ")")
+                    .toArray(String[]::new);
+
+            String seleccio = (String) JOptionPane.showInputDialog(
+                    this,
+                    "Selecciona l'enquesta a respondre:",
+                    "Respondre Enquesta",
+                    JOptionPane.QUESTION_MESSAGE,
+                    null,
+                    opcions,
+                    opcions[0]);
+
+            if (seleccio != null) {
+                // Parse ID
+                int id = Integer.parseInt(seleccio.split(":")[0]);
+                ctrlPresentacio.sincronitzacioVistaRespondreEnquesta(id, email);
+            }
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void veureEnquestesContestades() {
+        try {
+            String email = (String) ctrlPresentacio.getUsuariAutenticat().get("email");
+            java.util.List<java.util.Map<String, Object>> enquestes = ctrlPresentacio
+                    .obtenirEnquestesContestades(email);
+
+            if (enquestes.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "No has contestat cap enquesta.", "Informació",
+                        JOptionPane.INFORMATION_MESSAGE);
+                return;
+            }
+
+            String[] opcions = enquestes.stream()
+                    .map(e -> e.get("id") + ": " + e.get("titol") + " (" + e.get("categoria") + ")")
+                    .toArray(String[]::new);
+
+            String seleccio = (String) JOptionPane.showInputDialog(
+                    this,
+                    "Selecciona una enquesta per veure les teves respostes:",
+                    "Enquestes Contestades",
+                    JOptionPane.QUESTION_MESSAGE,
+                    null,
+                    opcions,
+                    opcions[0]);
+
+            if (seleccio != null) {
+                int id = Integer.parseInt(seleccio.split(":")[0]);
+                mostrarDetallRespostes(id, email, seleccio);
+            }
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Error recuperant enquestes: " + ex.getMessage(), "Error",
+                    JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void mostrarDetallRespostes(int idEnquesta, String email, String titolEnquesta) {
+        try {
+            java.util.List<java.util.Map<String, Object>> respostes = ctrlPresentacio.obtenirRespostaUsuari(idEnquesta,
+                    email);
+
+            StringBuilder sb = new StringBuilder();
+            sb.append("Respostes per a: ").append(titolEnquesta).append("\n\n");
+
+            int i = 1;
+            for (java.util.Map<String, Object> resp : respostes) {
+                sb.append("Pregunta ").append(i).append(": ");
+                // Intentem obtenir enunciat si existeix, si no mostrem index
+                if (resp.containsKey("enunciat")) {
+                    sb.append(resp.get("enunciat"));
+                } else if (resp.containsKey("pregunta")) {
+                    sb.append(resp.get("pregunta"));
+                } else {
+                    sb.append("(Sense enunciat)");
+                }
+                sb.append("\n");
+
+                sb.append("Resposta: ");
+                if (resp.containsKey("valor")) {
+                    sb.append(resp.get("valor"));
+                } else if (resp.containsKey("resposta")) {
+                    sb.append(resp.get("resposta"));
+                } else {
+                    // Fallback: mostrar tot el mapa
+                    sb.append(resp.toString());
+                }
+                sb.append("\n\n");
+                i++;
+            }
+
+            JTextArea textArea = new JTextArea(sb.toString());
+            textArea.setEditable(false);
+            textArea.setLineWrap(true);
+            textArea.setWrapStyleWord(true);
+            textArea.setFont(new Font("SansSerif", Font.PLAIN, 14));
+
+            JScrollPane scrollPane = new JScrollPane(textArea);
+            scrollPane.setPreferredSize(new Dimension(500, 400));
+
+            JOptionPane.showMessageDialog(this, scrollPane, "Detall de Respostes", JOptionPane.INFORMATION_MESSAGE);
+
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Error recuperant respostes: " + ex.getMessage(), "Error",
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 

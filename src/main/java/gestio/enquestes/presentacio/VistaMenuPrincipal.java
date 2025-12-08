@@ -73,12 +73,22 @@ public class VistaMenuPrincipal extends JFrame {
             panel.add(Box.createRigidArea(new Dimension(0, 15)));
         }
 
-        JButton btnClustering = new JButton("Clustering");
-        Estils.aplicarEstilBoto(btnClustering, false);
-        btnClustering.setAlignmentX(Component.CENTER_ALIGNMENT);
-        btnClustering.setMaximumSize(new Dimension(300, 50));
-        btnClustering.addActionListener(e -> ctrlPresentacio.sincronitzacioVistaClustering());
-        panel.add(btnClustering);
+        if (esAdministrador) {
+            JButton btnClustering = new JButton("Clustering");
+            Estils.aplicarEstilBoto(btnClustering, false);
+            btnClustering.setAlignmentX(Component.CENTER_ALIGNMENT);
+            btnClustering.setMaximumSize(new Dimension(300, 50));
+            btnClustering.addActionListener(e -> ctrlPresentacio.sincronitzacioVistaClustering());
+            panel.add(btnClustering);
+            panel.add(Box.createRigidArea(new Dimension(0, 15)));
+        }
+
+        JButton btnModificarPerfil = new JButton("Modificar Perfil");
+        Estils.aplicarEstilBoto(btnModificarPerfil, false);
+        btnModificarPerfil.setAlignmentX(Component.CENTER_ALIGNMENT);
+        btnModificarPerfil.setMaximumSize(new Dimension(300, 50));
+        btnModificarPerfil.addActionListener(e -> mostrarDialegModificarPerfil());
+        panel.add(btnModificarPerfil);
         panel.add(Box.createRigidArea(new Dimension(0, 15)));
 
         JButton btnTancarSessio = new JButton("Tancar Sessió");
@@ -104,6 +114,48 @@ public class VistaMenuPrincipal extends JFrame {
         panel.add(btnSortir);
 
         add(panel, BorderLayout.CENTER);
+    }
+
+    private void mostrarDialegModificarPerfil() {
+        java.util.Map<String, Object> usuari = ctrlPresentacio.getUsuariAutenticat();
+        if (usuari == null)
+            return;
+
+        String nomActual = (String) usuari.get("nom");
+        String emailActual = (String) usuari.get("email");
+        // Password no es mostra per seguretat
+
+        JTextField txtNom = new JTextField(nomActual);
+        Estils.aplicarEstilTextField(txtNom);
+        JTextField txtEmail = new JTextField(emailActual);
+        Estils.aplicarEstilTextField(txtEmail);
+        JPasswordField txtPassword = new JPasswordField();
+        Estils.aplicarEstilTextField(txtPassword);
+
+        Object[] message = {
+                "Nom:", txtNom,
+                "Email:", txtEmail,
+                "Nova Contrasenya (deixar en blanc per no canviar):", txtPassword
+        };
+
+        int option = JOptionPane.showConfirmDialog(this, message, "Modificar Perfil", JOptionPane.OK_CANCEL_OPTION);
+        if (option == JOptionPane.OK_OPTION) {
+            try {
+                String nouPassword = new String(txtPassword.getPassword());
+                if (nouPassword.isEmpty()) {
+                    nouPassword = null; // No canviar
+                }
+
+                // Utilitzem l'email actual com a requestor i com a target
+                ctrlPresentacio.modificarUsuari(emailActual, emailActual,
+                        txtNom.getText(), txtEmail.getText(), nouPassword, true);
+
+                JOptionPane.showMessageDialog(this, "Perfil actualitzat correctament! Cal tornar a iniciar sessió.");
+                ctrlPresentacio.tancarSessioUsuari();
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
     }
 
     public void ferVisible() {

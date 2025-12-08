@@ -105,6 +105,67 @@ public class CtrlDomini {
     }
 
     /**
+     * Obté les enquestes que un contestador encara no ha respost.
+     *
+     * @param emailContestador Email del contestador
+     * @return Llista d'enquestes no contestades
+     * @throws IllegalArgumentException si el contestador no existeix
+     */
+    public List<Enquesta> obtenirEnquestesNoContestades(String emailContestador) {
+        Contestador contestador = ctrlUsuari.obtenirContestador(emailContestador);
+        if (contestador == null) {
+            throw new IllegalArgumentException("El contestador amb email '" + emailContestador + "' no existeix");
+        }
+
+        List<Enquesta> enquestesNoContestades = new ArrayList<>();
+
+        // Iterem sobre totes les enquestes per comprovar si el contestador hi ha
+        // participat
+        for (Enquesta enquesta : enquestes.values()) {
+            boolean jaContestada = false;
+            for (RespostaAEnquesta resposta : enquesta.getRespostes()) {
+                if (resposta.getContestador().getEmail().equals(emailContestador)) {
+                    jaContestada = true;
+                    break;
+                }
+            }
+
+            if (!jaContestada) {
+                enquestesNoContestades.add(enquesta);
+            }
+        }
+        return enquestesNoContestades;
+    }
+
+    /**
+     * Obté les enquestes que un contestador ja ha respost.
+     *
+     * @param emailContestador Email del contestador
+     * @return Llista d'enquestes contestades
+     * @throws IllegalArgumentException si el contestador no existeix
+     */
+    public List<Enquesta> obtenirEnquestesContestades(String emailContestador) {
+        Contestador contestador = ctrlUsuari.obtenirContestador(emailContestador);
+        if (contestador == null) {
+            throw new IllegalArgumentException("El contestador amb email '" + emailContestador + "' no existeix");
+        }
+
+        List<Enquesta> enquestesContestades = new ArrayList<>();
+
+        // Iterem sobre totes les enquestes per comprovar si el contestador hi ha
+        // participat
+        for (Enquesta enquesta : enquestes.values()) {
+            for (RespostaAEnquesta resposta : enquesta.getRespostes()) {
+                if (resposta.getContestador().getEmail().equals(emailContestador)) {
+                    enquestesContestades.add(enquesta);
+                    break;
+                }
+            }
+        }
+        return enquestesContestades;
+    }
+
+    /**
      * Elimina una enquesta.
      *
      * @param codiEnquesta Codi de l'enquesta a eliminar
