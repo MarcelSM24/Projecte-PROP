@@ -174,7 +174,7 @@ public class VistaRespondreEnquesta extends JFrame {
                     resposta.put("valorMax", dadesPregunta.get("valorMax"));
 
                 } else if (input instanceof JComboBox) {
-                    int index = ((JComboBox<?>) input).getSelectedIndex();
+                    int index = ((JComboBox<?>) input).getSelectedIndex() + 1; // Convertir de 0-based a 1-based
                     if (tipus.contains("Ordenada") && !tipus.contains("No")) {
                         resposta.put("tipus", "PreguntaUnicaOrdenada");
                     } else {
@@ -189,7 +189,7 @@ public class VistaRespondreEnquesta extends JFrame {
                     List<Integer> indices = new ArrayList<>();
                     for (int i = 0; i < boxes.size(); i++) {
                         if (boxes.get(i).isSelected()) {
-                            indices.add(i);
+                            indices.add(i + 1); // Convertir de 0-based a 1-based
                         }
                     }
                     resposta.put("indices", indices);

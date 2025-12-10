@@ -631,21 +631,6 @@ public class CtrlDomini {
     }
 
     /**
-     * Modifica una categoria (sobrecarrega completa - per compatibilitat amb
-     * tests).
-     *
-     * @param requestorEmail Email de l'usuari que fa la petició
-     * @param nomActual      Nom actual de la categoria
-     * @param nouNom         Nou nom de la categoria
-     * @param novaDescripcio Nova descripció
-     * @throws IllegalArgumentException si la categoria no existeix, el nou nom ja
-     *                                  existeix o l'usuari no és administrador
-     */
-    public void modificarCategoria(String requestorEmail, String nomActual, String nouNom, String novaDescripcio) {
-        actualitzarCategoria(requestorEmail, nomActual, nouNom, novaDescripcio);
-    }
-
-    /**
      * Elimina una categoria (CU09).
      *
      * @param requestorEmail Email de l'usuari que fa la petició
@@ -681,10 +666,10 @@ public class CtrlDomini {
     /**
      * Crea un nou administrador.
      *
-     * @param idUsuari  ID de l'usuari
-     * @param nom       Nom de l'usuari
-     * @param email     Email de l'usuari
-     * @param password  Contrasenya de l'usuari
+     * @param idUsuari ID de l'usuari
+     * @param nom      Nom de l'usuari
+     * @param email    Email de l'usuari
+     * @param password Contrasenya de l'usuari
      * @return L'administrador creat
      * @throws IllegalArgumentException si ja existeix un usuari amb aquest email
      */
@@ -1773,6 +1758,97 @@ public class CtrlDomini {
     }
 
     /**
+     * Exporta un clustering a un fitxer CSV (CU30).
+     * 
+     * Format del fitxer:
+     * - Secció 1: Configuració (k, algorisme, distància, mètriques)
+     * - Secció 2: Centroides de cada cluster
+     * - Secció 3: Membres de cada cluster
+     *
+     * @param idClustering ID del clustering a exportar
+     * @param rutaFitxer   Ruta del fitxer CSV de sortida
+     * @throws java.io.IOException      si hi ha error escrivint el fitxer
+     * @throws IllegalArgumentException si el clustering no existeix
+     */
+    public void exportarClusteringCSV(String idClustering, String rutaFitxer) throws java.io.IOException {
+        Clustering clustering = ctrlClustering.getClustering(idClustering);
+        if (clustering == null) {
+            throw new IllegalArgumentException("El clustering amb ID '" + idClustering + "' no existeix");
+        }
+
+        List<String> lines = new ArrayList<>();
+        Enquesta enquesta = clustering.getEnquesta();
+
+        lines.add("ID," + idClustering);
+        lines.add("Nombre de clusters (k)," + clustering.getK());
+        lines.add("Tipus de distància," + clustering.getTipusDistancia().toString());
+        lines.add("Nombre d'individus," + clustering.getNumIndividus());
+
+        // Mètriques
+        Double silhouette = clustering.getCoeficientSilhouette();
+        if (silhouette != null) {
+            lines.add("Coeficient de Silhouette," + String.format("%.4f", silhouette));
+        } else {
+            lines.add("Coeficient de Silhouette,No calculat");
+        }
+
+        lines.add(""); // Línia buida separadora
+
+        // Capçalera amb els enunciats de les preguntes
+        StringBuilder headerCentroides = new StringBuilder("Cluster ID");
+        for (Pregunta pregunta : enquesta.getPreguntes()) {
+            headerCentroides.append(",\"").append(pregunta.getEnunciatPregunta()).append("\"");
+        }
+        lines.add(headerCentroides.toString());
+
+        // Dades dels centroides
+        for (Cluster cluster : clustering.getClusters()) {
+            StringBuilder sb = new StringBuilder();
+            sb.append(cluster.getId());
+
+            // Calcular el centroide heterogeni
+            List<RespostaAPregunta> centroide = clustering.calcularCentroideHeterogeni(cluster);
+            List<Pregunta> preguntes = enquesta.getPreguntes();
+
+            for (int i = 0; i < centroide.size(); i++) {
+                sb.append(",");
+                if (i < preguntes.size()) {
+                    sb.append(formatRespostaCSV(centroide.get(i), preguntes.get(i)));
+                }
+            }
+            lines.add(sb.toString());
+        }
+
+        lines.add(""); // Línia buida separadora
+
+        lines.add("Cluster ID,Mida,Índex Individu,Nom Contestador");
+
+        List<RespostaAEnquesta> respostes = enquesta.getRespostes();
+        for (Cluster cluster : clustering.getClusters()) {
+            for (Integer indexIndividu : cluster.getIndexsIndividus()) {
+                StringBuilder sb = new StringBuilder();
+                sb.append(cluster.getId()).append(",");
+                sb.append(cluster.getMida()).append(",");
+                sb.append(indexIndividu).append(",");
+
+                // Obtenir el nom del contestador
+                if (indexIndividu < respostes.size()) {
+                    String nomContestador = respostes.get(indexIndividu).getContestador().getNom();
+                    sb.append("\"").append(nomContestador).append("\"");
+                } else {
+                    sb.append("Desconegut");
+                }
+
+                lines.add(sb.toString());
+            }
+        }
+
+        // Escriure al fitxer
+        java.nio.file.Path path = java.nio.file.Paths.get(rutaFitxer);
+        java.nio.file.Files.write(path, lines);
+    }
+
+    /**
      * Importa respostes a una enquesta existent des d'un fitxer CSV (CU19).
      * NOMÉS PER ADMINISTRADORS: Permet importar múltiples respostes.
      * 
@@ -1799,14 +1875,12 @@ public class CtrlDomini {
 
             String csvSplit = ",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)";
 
-            // Detectar format: amb o sense capçalera CONTESTADOR
-            if (primeraLinia.trim().startsWith("CONTESTADOR")) {
-                // FORMAT AMB CAPÇALERA: saltar la capçalera i processar respostes
-                importarRespostesFormatSimplificat(enquesta, br, csvSplit);
-            } else {
-                // FORMAT SENSE CAPÇALERA: la primera línia és una resposta
-                importarRespostesFormatSimplificatAmbPrimeraLinia(enquesta, primeraLinia, br, csvSplit);
-            }
+            // Si la primera línia comença per "CONTESTADOR", és capçalera i l'ignorem
+            // (null).
+            // Si no, és una línia de dades vàlida que hem de processar primer.
+            String liniaInicial = primeraLinia.trim().startsWith("CONTESTADOR") ? null : primeraLinia;
+
+            processarLecturaRespostes(enquesta, liniaInicial, br, csvSplit);
         }
     }
 
@@ -1933,40 +2007,52 @@ public class CtrlDomini {
     /**
      * Importa respostes en format simplificat (només respostes, sense preguntes).
      */
-    private void importarRespostesFormatSimplificat(Enquesta enquesta, BufferedReader br, String csvSplit)
-            throws IOException {
-        int comptador = 1;
-        String linia;
-        while ((linia = br.readLine()) != null) {
-            if (linia.trim().isEmpty())
-                continue;
-
-            String[] parts = linia.split(csvSplit);
-            parsejarIAfegirResposta(enquesta, parts, comptador++);
-        }
-    }
-
     /**
-     * Importa respostes en format simplificat començant per la primera línia.
+     * Mètode unificat per processar la lectura de respostes des d'un
+     * BufferedReader.
+     * Gestiona tant si hi ha una primera línia de dades pendent com si s'ha de
+     * llegir tot del stream.
+     *
+     * @param enquesta            Enquesta on afegir les respostes
+     * @param primeraLiniaDeDades Primera línia ja llegida (null si era capçalera o
+     *                            no existeix)
+     * @param br                  BufferedReader per llegir la resta
+     * @param csvSplit            Regex per separar camps
      */
-    private void importarRespostesFormatSimplificatAmbPrimeraLinia(Enquesta enquesta, String primeraLinia,
-            BufferedReader br, String csvSplit) throws IOException {
-        int comptador = 1;
+    private void processarLecturaRespostes(Enquesta enquesta, String primeraLiniaDeDades, BufferedReader br,
+            String csvSplit)
+            throws IOException {
+        // Generar un usuari "per defecte" per a aquest lot d'importació
+        // Servirà per agrupar totes les respostes anònimes (sense email) d'aquest
+        // fitxer
+        long batchId = System.currentTimeMillis();
+        String defaultEmail = "anonim_" + batchId + "@imported.com";
 
-        // Processar primera línia
-        if (!primeraLinia.trim().isEmpty()) {
-            String[] parts = primeraLinia.split(csvSplit);
-            parsejarIAfegirResposta(enquesta, parts, comptador++);
+        // Assegurar que l'usuari per defecte existeix (es crearà si no existeix)
+        try {
+            if (ctrlUsuari.obtenirContestador(defaultEmail) == null) {
+                crearContestador(defaultEmail, "anonim", defaultEmail, "12345678");
+            }
+        } catch (Exception e) {
+            // Si falla la creació, intentem un nom alternatiu o continuem (potser ja
+            // existeix)
+            System.err.println("Avís: No s'ha pogut crear l'usuari per defecte: " + e.getMessage());
         }
 
-        // Processar resta de línies
+        // 1. Processar la primera línia si són dades vàlides
+        if (primeraLiniaDeDades != null && !primeraLiniaDeDades.trim().isEmpty()) {
+            String[] parts = primeraLiniaDeDades.split(csvSplit);
+            parsejarIAfegirResposta(enquesta, parts, defaultEmail);
+        }
+
+        // 2. Processar la resta del fitxer
         String linia;
         while ((linia = br.readLine()) != null) {
             if (linia.trim().isEmpty())
                 continue;
 
             String[] parts = linia.split(csvSplit);
-            parsejarIAfegirResposta(enquesta, parts, comptador++);
+            parsejarIAfegirResposta(enquesta, parts, defaultEmail);
         }
     }
 
@@ -1978,7 +2064,7 @@ public class CtrlDomini {
         return net;
     }
 
-    private void parsejarIAfegirResposta(Enquesta enquesta, String[] parts, int comptador) {
+    private void parsejarIAfegirResposta(Enquesta enquesta, String[] parts, String defaultEmail) {
         String primerCamp = netejarCsv(parts[0]);
         String idContestador;
         int offsetRespostes;
@@ -1989,8 +2075,8 @@ public class CtrlDomini {
             idContestador = primerCamp;
             offsetRespostes = 1;
         } else {
-            // No és un email, generar ID automàtic
-            idContestador = "importat" + comptador + "@imported.com";
+            // No és un email, utilitzem l'email per defecte del lot
+            idContestador = defaultEmail;
             offsetRespostes = 0; // Les respostes comencen des del primer camp
         }
 
@@ -1998,10 +2084,10 @@ public class CtrlDomini {
 
         if (contestador == null) {
             try {
-                String nomContestador = idContestador.contains("@imported.com")
-                        ? "Importat " + comptador
-                        : idContestador;
-                contestador = crearContestador(idContestador, nomContestador, idContestador, "imported123");
+                // Si l'usuari específic (el de l'email de la línia) no existeix, el creem
+                // Nota: L'usuari defaultEmail ja l'hem creat abans, així que aquí entrarem
+                // només si és un email específic nou.
+                contestador = crearContestador(idContestador, idContestador, idContestador, "imported123");
             } catch (IllegalArgumentException e) {
                 throw new IllegalArgumentException("Error creant contestador " + idContestador + ": " + e.getMessage());
             }

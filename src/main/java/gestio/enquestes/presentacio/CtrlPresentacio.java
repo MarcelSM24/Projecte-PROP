@@ -440,7 +440,7 @@ public class CtrlPresentacio {
 
     public void modificarCategoria(String nomActual, String nouNom, String novaDescripcio) throws Exception {
         String emailUsuari = getEmailUsuariAutenticat();
-        ctrlDomini.modificarCategoria(emailUsuari, nomActual, nouNom, novaDescripcio);
+        ctrlDomini.actualitzarCategoria(emailUsuari, nomActual, nouNom, novaDescripcio);
     }
 
     public void eliminarCategoria(String nom) throws Exception {
@@ -576,6 +576,10 @@ public class CtrlPresentacio {
 
     public double avaluarClustering(String id) {
         return ctrlDomini.avaluarClustering(id);
+    }
+
+    public void exportarClusteringCSV(String idClustering, String rutaFitxer) throws IOException {
+        ctrlDomini.exportarClusteringCSV(idClustering, rutaFitxer);
     }
 
 }

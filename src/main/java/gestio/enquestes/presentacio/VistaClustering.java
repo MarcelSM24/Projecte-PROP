@@ -114,6 +114,11 @@ public class VistaClustering extends JFrame {
         btnEsborrar.addActionListener(e -> esborrarClustering());
         panelBotons.add(btnEsborrar);
 
+        JButton btnExportar = new JButton("Exportar Clustering");
+        Estils.aplicarEstilBoto(btnExportar, false);
+        btnExportar.addActionListener(e -> exportarClustering());
+        panelBotons.add(btnExportar);
+
         JButton btnTornar = new JButton("Tornar");
         Estils.aplicarEstilBoto(btnTornar, true);
         btnTornar.addActionListener(e -> ctrlPresentacio.sincronitzacioVistaPrincipal());
@@ -198,16 +203,26 @@ public class VistaClustering extends JFrame {
         txtResultat.setText(sb.toString());
     }
 
-    private void avaluarClustering() {
+    /**
+     * Mètode auxiliar per seleccionar un clustering amb validació.
+     * 
+     * @param missatge Missatge a mostrar al diàleg
+     * @param titol    Títol del diàleg
+     * @return ID del clustering seleccionat, o null si no n'hi ha o es cancel·la
+     */
+    private String seleccionarClustering(String missatge, String titol) {
         List<String> ids = ctrlPresentacio.obtenirIdsClusterings();
         if (ids.isEmpty()) {
             JOptionPane.showMessageDialog(this, "No hi ha clusterings disponibles.", "Informació",
                     JOptionPane.INFORMATION_MESSAGE);
-            return;
+            return null;
         }
+        return (String) JOptionPane.showInputDialog(this, missatge, titol,
+                JOptionPane.QUESTION_MESSAGE, null, ids.toArray(), ids.get(0));
+    }
 
-        String id = (String) JOptionPane.showInputDialog(this, "Selecciona un clustering:",
-                "Avaluar Clustering", JOptionPane.QUESTION_MESSAGE, null, ids.toArray(), ids.get(0));
+    private void avaluarClustering() {
+        String id = seleccionarClustering("Selecciona un clustering:", "Avaluar Clustering");
 
         if (id != null) {
             try {
@@ -223,15 +238,7 @@ public class VistaClustering extends JFrame {
     }
 
     private void esborrarClustering() {
-        List<String> ids = ctrlPresentacio.obtenirIdsClusterings();
-        if (ids.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "No hi ha clusterings disponibles.", "Informació",
-                    JOptionPane.INFORMATION_MESSAGE);
-            return;
-        }
-
-        String id = (String) JOptionPane.showInputDialog(this, "Selecciona un clustering a esborrar:",
-                "Esborrar Clustering", JOptionPane.QUESTION_MESSAGE, null, ids.toArray(), ids.get(0));
+        String id = seleccionarClustering("Selecciona un clustering a esborrar:", "Esborrar Clustering");
 
         if (id != null) {
             int confirm = JOptionPane.showConfirmDialog(this,
@@ -242,6 +249,39 @@ public class VistaClustering extends JFrame {
                 ctrlPresentacio.esborrarClustering(id);
                 JOptionPane.showMessageDialog(this, "Clustering esborrat correctament!");
                 txtResultat.setText("");
+            }
+        }
+    }
+
+    private void exportarClustering() {
+        String id = seleccionarClustering("Selecciona un clustering a exportar:", "Exportar Clustering");
+
+        if (id != null) {
+            JFileChooser fileChooser = new JFileChooser();
+            fileChooser.setDialogTitle("Desar clustering com a CSV");
+            fileChooser.setSelectedFile(new java.io.File("clustering_" + id + ".csv"));
+
+            int userSelection = fileChooser.showSaveDialog(this);
+
+            if (userSelection == JFileChooser.APPROVE_OPTION) {
+                java.io.File fileToSave = fileChooser.getSelectedFile();
+                String rutaFitxer = fileToSave.getAbsolutePath();
+
+                // Assegurar que té extensió .csv
+                if (!rutaFitxer.toLowerCase().endsWith(".csv")) {
+                    rutaFitxer += ".csv";
+                }
+
+                try {
+                    ctrlPresentacio.exportarClusteringCSV(id, rutaFitxer);
+                    JOptionPane.showMessageDialog(this,
+                            "Clustering exportat correctament a:\n" + rutaFitxer,
+                            "Èxit", JOptionPane.INFORMATION_MESSAGE);
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(this,
+                            "Error exportant clustering: " + ex.getMessage(),
+                            "Error", JOptionPane.ERROR_MESSAGE);
+                }
             }
         }
     }
