@@ -9,14 +9,11 @@ import java.awt.*;
 public class VistaRegistre extends JFrame {
 
     private CtrlPresentacio ctrlPresentacio;
-    private JTextField txtId;
     private JTextField txtNom;
     private JTextField txtEmail;
     private JPasswordField txtPassword;
     private JPasswordField txtConfirmarPassword;
     private JComboBox<String> cmbTipusUsuari;
-    private JTextField txtCodiAdmin;
-    private JLabel lblCodiAdmin;
 
     public VistaRegistre(CtrlPresentacio ctrlPresentacio) {
         this.ctrlPresentacio = ctrlPresentacio;
@@ -59,24 +56,10 @@ public class VistaRegistre extends JFrame {
         String[] tipusUsuaris = { "Contestador", "Administrador" };
         cmbTipusUsuari = new JComboBox<>(tipusUsuaris);
         cmbTipusUsuari.setFont(Estils.FONT_TEXT);
-        cmbTipusUsuari.addActionListener(e -> actualitzarCampsAdministrador());
         panelPrincipal.add(cmbTipusUsuari, gbc);
 
-        // ID
-        gbc.gridy = 2;
-        gbc.gridx = 0;
-        JLabel lblId = new JLabel("ID:");
-        lblId.setFont(Estils.FONT_TEXT);
-        lblId.setForeground(Estils.COLOR_TEXT);
-        panelPrincipal.add(lblId, gbc);
-
-        gbc.gridx = 1;
-        txtId = new JTextField(20);
-        Estils.aplicarEstilTextField(txtId);
-        panelPrincipal.add(txtId, gbc);
-
         // Nom
-        gbc.gridy = 3;
+        gbc.gridy = 2;
         gbc.gridx = 0;
         JLabel lblNom = new JLabel("Nom:");
         lblNom.setFont(Estils.FONT_TEXT);
@@ -89,7 +72,7 @@ public class VistaRegistre extends JFrame {
         panelPrincipal.add(txtNom, gbc);
 
         // Email
-        gbc.gridy = 4;
+        gbc.gridy = 3;
         gbc.gridx = 0;
         JLabel lblEmail = new JLabel("Email:");
         lblEmail.setFont(Estils.FONT_TEXT);
@@ -102,7 +85,7 @@ public class VistaRegistre extends JFrame {
         panelPrincipal.add(txtEmail, gbc);
 
         // Password
-        gbc.gridy = 5;
+        gbc.gridy = 4;
         gbc.gridx = 0;
         JLabel lblPassword = new JLabel("Contrasenya:");
         lblPassword.setFont(Estils.FONT_TEXT);
@@ -115,7 +98,7 @@ public class VistaRegistre extends JFrame {
         panelPrincipal.add(txtPassword, gbc);
 
         // Confirmar Password
-        gbc.gridy = 6;
+        gbc.gridy = 5;
         gbc.gridx = 0;
         JLabel lblConfirmar = new JLabel("Confirmar:");
         lblConfirmar.setFont(Estils.FONT_TEXT);
@@ -127,23 +110,8 @@ public class VistaRegistre extends JFrame {
         Estils.aplicarEstilTextField(txtConfirmarPassword);
         panelPrincipal.add(txtConfirmarPassword, gbc);
 
-        // Codi Admin (només per administradors)
-        gbc.gridy = 7;
-        gbc.gridx = 0;
-        lblCodiAdmin = new JLabel("Codi Admin:");
-        lblCodiAdmin.setFont(Estils.FONT_TEXT);
-        lblCodiAdmin.setForeground(Estils.COLOR_TEXT);
-        lblCodiAdmin.setVisible(false);
-        panelPrincipal.add(lblCodiAdmin, gbc);
-
-        gbc.gridx = 1;
-        txtCodiAdmin = new JTextField(20);
-        Estils.aplicarEstilTextField(txtCodiAdmin);
-        txtCodiAdmin.setVisible(false);
-        panelPrincipal.add(txtCodiAdmin, gbc);
-
         // Botons
-        gbc.gridy = 8;
+        gbc.gridy = 6;
         gbc.gridx = 0;
         gbc.gridwidth = 2;
         JPanel panelBotons = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
@@ -164,14 +132,7 @@ public class VistaRegistre extends JFrame {
         add(panelPrincipal, BorderLayout.CENTER);
     }
 
-    private void actualitzarCampsAdministrador() {
-        boolean esAdmin = cmbTipusUsuari.getSelectedItem().equals("Administrador");
-        lblCodiAdmin.setVisible(esAdmin);
-        txtCodiAdmin.setVisible(esAdmin);
-    }
-
     private void registrarUsuari() {
-        String id = txtId.getText().trim();
         String nom = txtNom.getText().trim();
         String email = txtEmail.getText().trim();
         String password = new String(txtPassword.getPassword());
@@ -179,7 +140,7 @@ public class VistaRegistre extends JFrame {
         String tipusUsuari = (String) cmbTipusUsuari.getSelectedItem();
 
         // Validacions
-        if (id.isEmpty() || nom.isEmpty() || email.isEmpty() || password.isEmpty()) {
+        if (nom.isEmpty() || email.isEmpty() || password.isEmpty()) {
             JOptionPane.showMessageDialog(this,
                     "Si us plau, omple tots els camps obligatoris.",
                     "Camps buits",
@@ -199,17 +160,9 @@ public class VistaRegistre extends JFrame {
 
         try {
             if (tipusUsuari.equals("Administrador")) {
-                String codiAdmin = txtCodiAdmin.getText().trim();
-                if (codiAdmin.isEmpty()) {
-                    JOptionPane.showMessageDialog(this,
-                            "El codi d'administrador és obligatori.",
-                            "Camp buit",
-                            JOptionPane.WARNING_MESSAGE);
-                    return;
-                }
-                ctrlPresentacio.crearAdministrador(id, nom, email, password, codiAdmin);
+                ctrlPresentacio.crearAdministrador(null, nom, email, password);
             } else {
-                ctrlPresentacio.crearContestador(id, nom, email, password);
+                ctrlPresentacio.crearContestador(null, nom, email, password);
             }
 
             JOptionPane.showMessageDialog(this,
@@ -229,14 +182,11 @@ public class VistaRegistre extends JFrame {
 
     public void ferVisible() {
         // Netejar camps
-        txtId.setText("");
         txtNom.setText("");
         txtEmail.setText("");
         txtPassword.setText("");
         txtConfirmarPassword.setText("");
-        txtCodiAdmin.setText("");
         cmbTipusUsuari.setSelectedIndex(0);
-        actualitzarCampsAdministrador();
         setVisible(true);
     }
 

@@ -102,7 +102,7 @@ public class CtrlPresentacio {
         sincronitzacioVistaLogin();
     }
 
-    private String getEmailUsuariAutenticat() {
+    public String getEmailUsuariAutenticat() {
         if (usuariAutenticat == null) {
             throw new IllegalStateException("No hi ha cap usuari autenticat");
         }
@@ -174,20 +174,33 @@ public class CtrlPresentacio {
         vistaGestioEnquestes.ferVisible();
         if (vistaMenuPrincipal != null)
             vistaMenuPrincipal.ferInvisible();
+        if (vistaEnquestaActual != null)
+            vistaEnquestaActual.ferInvisible();
+        if (vistaClustering != null)
+            vistaClustering.ferInvisible();
     }
 
-    public void sincronitzacioVistaEnquestaActual() {
+    public void sincronitzacioVistaEnquestaActual(boolean modoEdicio) {
         if (vistaEnquestaActual == null) {
             vistaEnquestaActual = new VistaEnquestaActual(this);
         }
         // Actualitzar dades de la vista abans de mostrar-la
         vistaEnquestaActual.actualitzarDades();
+        vistaEnquestaActual.setModoEdicio(modoEdicio);
         vistaEnquestaActual.ferVisible();
 
         if (vistaGestioEnquestes != null)
             vistaGestioEnquestes.ferInvisible();
         if (vistaMenuPrincipal != null)
             vistaMenuPrincipal.ferInvisible();
+        if (vistaMenuPrincipal != null)
+            vistaMenuPrincipal.ferInvisible();
+    }
+
+    // Overload per defecte (true = editable, compatibilitat) encara que caldria
+    // revisar usages
+    public void sincronitzacioVistaEnquestaActual() {
+        sincronitzacioVistaEnquestaActual(true);
     }
 
     public void sincronitzacioVistaClustering() {
@@ -283,6 +296,10 @@ public class CtrlPresentacio {
         return ctrlDomini.clonarEnquesta(id);
     }
 
+    public void eliminarEnquesta(Integer id) throws Exception {
+        ctrlDomini.eliminarEnquesta(id);
+    }
+
     public void exportarEnquestaCSV(Integer id, String rutaFitxer) throws Exception {
         ctrlDomini.exportarEnquestaCSV(id, rutaFitxer);
     }
@@ -313,6 +330,34 @@ public class CtrlPresentacio {
     public void afegirPreguntaConjuntsNoOrdenada(Integer idEnquesta, String enunciat, List<String> opcions)
             throws Exception {
         ctrlDomini.afegirPreguntaConjuntsNoOrdenada(idEnquesta, enunciat, opcions);
+    }
+
+    public void eliminarPregunta(int idEnquesta, int index) throws Exception {
+        ctrlDomini.eliminarPregunta(idEnquesta, index);
+    }
+
+    public void modificarPreguntaNumerica(int idEnquesta, int index, String enunciat, int min, int max)
+            throws Exception {
+        ctrlDomini.modificarPreguntaNumerica(idEnquesta, index, enunciat, min, max);
+    }
+
+    public void modificarPreguntaLliure(int idEnquesta, int index, String enunciat) throws Exception {
+        ctrlDomini.modificarPreguntaLliure(idEnquesta, index, enunciat);
+    }
+
+    public void modificarPreguntaUnicaOrdenada(int idEnquesta, int index, String enunciat, List<String> opcions)
+            throws Exception {
+        ctrlDomini.modificarPreguntaUnicaOrdenada(idEnquesta, index, enunciat, opcions);
+    }
+
+    public void modificarPreguntaUnicaNoOrdenada(int idEnquesta, int index, String enunciat, List<String> opcions)
+            throws Exception {
+        ctrlDomini.modificarPreguntaUnicaNoOrdenada(idEnquesta, index, enunciat, opcions);
+    }
+
+    public void modificarPreguntaConjuntsNoOrdenada(int idEnquesta, int index, String enunciat, List<String> opcions)
+            throws Exception {
+        ctrlDomini.modificarPreguntaConjuntsNoOrdenada(idEnquesta, index, enunciat, opcions);
     }
 
     // Clustering
@@ -357,6 +402,11 @@ public class CtrlPresentacio {
         ctrlDomini.importarRespostesCSV(codiEnquesta, pathFitxer);
     }
 
+    public void importarMevaRespostaCSV(int codiEnquesta, String emailContestador, String pathFitxer)
+            throws IOException {
+        ctrlDomini.importarMevaRespostaCSV(codiEnquesta, emailContestador, pathFitxer);
+    }
+
     public List<Map<String, Object>> obtenirRespostaUsuari(int codiEnquesta, String emailContestador) {
         return ctrlDomini.obtenirRespostaUsuari(codiEnquesta, emailContestador);
     }
@@ -364,6 +414,10 @@ public class CtrlPresentacio {
     public void exportarRespostaContestadorCSV(int codiEnquesta, String emailContestador, String rutaFitxer)
             throws IOException {
         ctrlDomini.exportarRespostaContestadorCSV(codiEnquesta, emailContestador, rutaFitxer);
+    }
+
+    public List<Map<String, Object>> obtenirInfoRespostes(int codiEnquesta) {
+        return ctrlDomini.obtenirInfoRespostes(codiEnquesta);
     }
 
     // --- Gestió de Categories ---
@@ -396,9 +450,9 @@ public class CtrlPresentacio {
 
     // --- Gestió d'Usuaris ---
 
-    public void crearAdministrador(String id, String nom, String email, String password, String codiAdmin)
+    public void crearAdministrador(String id, String nom, String email, String password)
             throws Exception {
-        ctrlDomini.crearAdministrador(id, nom, email, password, codiAdmin);
+        ctrlDomini.crearAdministrador(id, nom, email, password);
     }
 
     public void crearContestador(String id, String nom, String email, String password) throws Exception {
@@ -512,10 +566,6 @@ public class CtrlPresentacio {
             info.put("enquestesContestades", cont.getEnquestesContestades());
         }
         return info;
-    }
-
-    public void tancarSessio(String email) throws Exception {
-        ctrlDomini.tancarSessio(email);
     }
 
     // --- Clustering Avançat ---

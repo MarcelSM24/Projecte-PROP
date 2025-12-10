@@ -87,9 +87,8 @@ public class GestioUsuarisDriver {
         String nom = llegirString("Nom: ");
         String email = llegirString("Email: ");
         String password = llegirString("Password: ");
-        String codiAdmin = llegirString("Codi Admin: ");
 
-        Administrador admin = ctrl.crearAdministrador(id, nom, email, password, codiAdmin);
+        Administrador admin = ctrl.crearAdministrador(id, nom, email, password);
         System.out.println("Administrador creat: " + admin.getNom() + " (" + admin.getEmail() + ")");
     }
 
@@ -213,8 +212,7 @@ public class GestioUsuarisDriver {
         System.out.println("\n--- Test: Crear Usuaris ---");
         try {
             // Crear Administrador
-            Administrador admin = ctrl.crearAdministrador("admin1", "Admin One", "admin1@example.com", "password123",
-                    "CODE1");
+            Administrador admin = ctrl.crearAdministrador("admin1", "Admin One", "admin1@example.com", "password123");
             if (admin != null && admin.getEmail().equals("admin1@example.com")) {
                 System.out.println("OK: Administrador creat correctament.");
             } else {

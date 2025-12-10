@@ -15,6 +15,19 @@ public class VistaEnquestaActual extends JFrame {
     private DefaultTableModel modelPreguntes;
     private JLabel lblInfoEnquesta;
 
+    // Botons
+    private JButton btnAfegirPregunta;
+    private JButton btnModificarPregunta;
+    private JButton btnEliminarPregunta;
+    private JButton btnImportarRespostes;
+    private JButton btnExportarEnquesta;
+    private JButton btnExportarResultats;
+    private JButton btnModificar;
+    private JButton btnClonar;
+    private JButton btnEliminar;
+    private JButton btnClustering;
+    private JButton btnTornar;
+
     public VistaEnquestaActual(CtrlPresentacio ctrlPresentacio) {
         this.ctrlPresentacio = ctrlPresentacio;
         inicialitzarComponents();
@@ -36,7 +49,7 @@ public class VistaEnquestaActual extends JFrame {
         add(panelInfo, BorderLayout.NORTH);
 
         // Panel Central: Taula de Preguntes
-        String[] columnes = { "ID", "Enunciat", "Tipus" };
+        String[] columnes = { "ID", "Enunciat", "Tipus", "Detalls" };
         modelPreguntes = new DefaultTableModel(columnes, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -53,67 +66,113 @@ public class VistaEnquestaActual extends JFrame {
         taulaPreguntes.setSelectionBackground(Estils.COLOR_PRIMARI_FOSC);
         taulaPreguntes.setSelectionForeground(Estils.COLOR_BLANC);
 
+        // Ajustar amplada de columnes
+        taulaPreguntes.getColumnModel().getColumn(0).setPreferredWidth(50); // ID
+        taulaPreguntes.getColumnModel().getColumn(1).setPreferredWidth(300); // Enunciat
+        taulaPreguntes.getColumnModel().getColumn(2).setPreferredWidth(150); // Tipus
+        taulaPreguntes.getColumnModel().getColumn(3).setPreferredWidth(300); // Detalls
+
         JScrollPane scrollPane = new JScrollPane(taulaPreguntes);
         scrollPane.getViewport().setBackground(Estils.COLOR_SECUNDARI);
         scrollPane.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 20));
         add(scrollPane, BorderLayout.CENTER);
 
         // Panel Inferior: Botons
-        JPanel panelBotons = new JPanel(new GridLayout(2, 4, 10, 10));
+        // Utilitzem un únic panel amb FlowLayout
+        JPanel panelBotons = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
         Estils.aplicarEstilPanel(panelBotons);
         panelBotons.setBorder(BorderFactory.createEmptyBorder(10, 20, 20, 20));
 
-        JButton btnAfegirPregunta = new JButton("Afegir Pregunta");
-        Estils.aplicarEstilBoto(btnAfegirPregunta, false);
-        btnAfegirPregunta.addActionListener(e -> mostrarDialegAfegirPregunta());
-        panelBotons.add(btnAfegirPregunta);
-
-        JButton btnImportarRespostes = new JButton("Importar Respostes CSV");
-        Estils.aplicarEstilBoto(btnImportarRespostes, false);
-        btnImportarRespostes.addActionListener(e -> importarRespostesCSV());
-        panelBotons.add(btnImportarRespostes);
-
-        JButton btnExportarEnquesta = new JButton("Exportar Enquesta CSV");
-        Estils.aplicarEstilBoto(btnExportarEnquesta, false);
-        btnExportarEnquesta.addActionListener(e -> exportarEnquestaCSV());
-        panelBotons.add(btnExportarEnquesta);
-
-        JButton btnExportarResultats = new JButton("Exportar Resultats CSV");
-        Estils.aplicarEstilBoto(btnExportarResultats, false);
-        btnExportarResultats.addActionListener(e -> exportarResultatsCSV());
-        panelBotons.add(btnExportarResultats);
-
-        JButton btnModificar = new JButton("Modificar Enquesta");
+        // 1. Accions d'Enquesta
+        btnModificar = new JButton("Modificar Enquesta");
         Estils.aplicarEstilBoto(btnModificar, false);
         btnModificar.addActionListener(e -> modificarEnquesta());
         panelBotons.add(btnModificar);
 
-        JButton btnClonar = new JButton("Clonar Enquesta");
+        btnEliminar = new JButton("Eliminar Enquesta");
+        Estils.aplicarEstilBoto(btnEliminar, true);
+        btnEliminar.addActionListener(e -> eliminarEnquesta());
+        panelBotons.add(btnEliminar);
+
+        btnClonar = new JButton("Clonar Enquesta");
         Estils.aplicarEstilBoto(btnClonar, false);
         btnClonar.addActionListener(e -> clonarEnquesta());
         panelBotons.add(btnClonar);
 
-        // Verificar si l'usuari és administrador per mostrar el botó de clustering
-        java.util.Map<String, Object> usuari = ctrlPresentacio.getUsuariAutenticat();
-        boolean esAdministrador = usuari != null && "Administrador".equals(usuari.get("rol"));
+        // 2. Accions de Pregunta
+        btnAfegirPregunta = new JButton("Afegir Pregunta");
+        Estils.aplicarEstilBoto(btnAfegirPregunta, false);
+        btnAfegirPregunta.addActionListener(e -> mostrarDialegAfegirPregunta());
+        panelBotons.add(btnAfegirPregunta);
 
-        if (esAdministrador) {
-            JButton btnClustering = new JButton("Anar a Clustering");
-            Estils.aplicarEstilBoto(btnClustering, false);
-            btnClustering.addActionListener(e -> ctrlPresentacio.sincronitzacioVistaClustering());
-            panelBotons.add(btnClustering);
-        } else {
-            // Per mantenir la graella alineada si cal, o simplement no afegir res
-            // En GridLayout(2, 4), si falten components, queden buits, la qual cosa està bé
-            panelBotons.add(new JLabel("")); // Placeholder buit
-        }
+        btnModificarPregunta = new JButton("Modificar Pregunta");
+        Estils.aplicarEstilBoto(btnModificarPregunta, false);
+        btnModificarPregunta.addActionListener(e -> modificarPreguntaSeleccionada());
+        panelBotons.add(btnModificarPregunta);
 
-        JButton btnTornar = new JButton("Tornar");
+        btnEliminarPregunta = new JButton("Eliminar Pregunta");
+        Estils.aplicarEstilBoto(btnEliminarPregunta, true);
+        btnEliminarPregunta.addActionListener(e -> eliminarPreguntaSeleccionada());
+        panelBotons.add(btnEliminarPregunta);
+
+        // 3. Accions de Dades
+        btnImportarRespostes = new JButton("Importar Respostes CSV");
+        Estils.aplicarEstilBoto(btnImportarRespostes, false);
+        btnImportarRespostes.addActionListener(e -> importarRespostesCSV());
+        panelBotons.add(btnImportarRespostes);
+
+        btnExportarEnquesta = new JButton("Exportar Enquesta CSV");
+        Estils.aplicarEstilBoto(btnExportarEnquesta, false);
+        btnExportarEnquesta.addActionListener(e -> exportarEnquestaCSV());
+        panelBotons.add(btnExportarEnquesta);
+
+        btnExportarResultats = new JButton("Exportar Resultats CSV");
+        Estils.aplicarEstilBoto(btnExportarResultats, false);
+        btnExportarResultats.addActionListener(e -> exportarResultatsCSV());
+        panelBotons.add(btnExportarResultats);
+
+        btnClustering = new JButton("Anar a Clustering");
+        Estils.aplicarEstilBoto(btnClustering, false);
+        btnClustering.addActionListener(e -> ctrlPresentacio.sincronitzacioVistaClustering());
+        panelBotons.add(btnClustering);
+
+        // 4. Navegació
+        btnTornar = new JButton("Tornar");
         Estils.aplicarEstilBoto(btnTornar, true);
         btnTornar.addActionListener(e -> ctrlPresentacio.sincronitzacioVistaGestioEnquestes());
         panelBotons.add(btnTornar);
 
         add(panelBotons, BorderLayout.SOUTH);
+    }
+
+    /**
+     * Configura la vista segons si estem en mode edició o només
+     * visualització/exportació.
+     * 
+     * @param editable true si es permet modificar, false si només clonar/exportar
+     */
+    public void setModoEdicio(boolean editable) {
+        // Elements EXCLUSIUS de Mode Edició (Creació/Modificació)
+        btnAfegirPregunta.setVisible(editable);
+        btnModificarPregunta.setVisible(editable);
+        btnEliminarPregunta.setVisible(editable);
+        btnModificar.setVisible(editable);
+        btnEliminar.setVisible(editable);
+
+        // Elements EXCLUSIUS de Mode Visualització (Veure Enquestes Creades)
+        btnImportarRespostes.setVisible(!editable);
+        btnClonar.setVisible(!editable);
+
+        // Botons que NO han d'aparèixer en aquesta vista segons peticions recents:
+        // - Exportar Enquesta (mogut a Gestió Enquestes)
+        // - Clustering (eliminat d'aquí)
+        // - Exportar Resultats (limitat a "només clonar i importar respostes")
+        btnExportarEnquesta.setVisible(false);
+        btnClustering.setVisible(false);
+        btnExportarResultats.setVisible(false);
+
+        // Sempre visibles
+        btnTornar.setVisible(true);
     }
 
     public void actualitzarDades() {
@@ -132,11 +191,104 @@ public class VistaEnquestaActual extends JFrame {
         List<Map<String, Object>> preguntes = ctrlPresentacio.obtenirPreguntesEnquesta(idEnquesta);
         for (int i = 0; i < preguntes.size(); i++) {
             Map<String, Object> p = preguntes.get(i);
+            String tipus = (String) p.get("tipus");
+            String detalls = "";
+
+            if ("PreguntaNumerica".equals(tipus)) {
+                detalls = "Min: " + p.get("valorMin") + ", Max: " + p.get("valorMax");
+            } else if (p.containsKey("opcions")) {
+                List<?> opcions = (List<?>) p.get("opcions");
+                detalls = "Opcions: " + opcions.toString();
+            }
+
             modelPreguntes.addRow(new Object[] {
                     i + 1,
                     p.get("enunciat"),
-                    p.get("tipus")
+                    tipus,
+                    detalls
             });
+        }
+    }
+
+    private void eliminarPreguntaSeleccionada() {
+        int fila = taulaPreguntes.getSelectedRow();
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this, "Selecciona una pregunta per eliminar.", "Avís",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Estàs segur que vols eliminar la pregunta seleccionada?",
+                "Confirmar Eliminació", JOptionPane.YES_NO_OPTION);
+
+        if (confirm == JOptionPane.YES_OPTION) {
+            try {
+                ctrlPresentacio.eliminarPregunta(ctrlPresentacio.getIdEnquestaActual(), fila);
+                actualitzarDades();
+                JOptionPane.showMessageDialog(this, "Pregunta eliminada correctament.");
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+
+    private void modificarPreguntaSeleccionada() {
+        int fila = taulaPreguntes.getSelectedRow();
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this, "Selecciona una pregunta per modificar.", "Avís",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        try {
+            Integer idEnquesta = ctrlPresentacio.getIdEnquestaActual();
+            Map<String, Object> info = ctrlPresentacio.obtenirPreguntesEnquesta(idEnquesta).get(fila);
+            String tipus = (String) info.get("tipus");
+            String enunciatActual = (String) info.get("enunciat");
+
+            String nouEnunciat = JOptionPane.showInputDialog(this, "Enunciat:", enunciatActual);
+            if (nouEnunciat == null || nouEnunciat.trim().isEmpty())
+                return;
+
+            if ("PreguntaNumerica".equals(tipus)) {
+                int minActual = (int) info.get("valorMin");
+                int maxActual = (int) info.get("valorMax");
+                String minStr = JOptionPane.showInputDialog(this, "Valor Mínim:", minActual);
+                String maxStr = JOptionPane.showInputDialog(this, "Valor Màxim:", maxActual);
+                if (minStr != null && maxStr != null) {
+                    ctrlPresentacio.modificarPreguntaNumerica(idEnquesta, fila, nouEnunciat, Integer.parseInt(minStr),
+                            Integer.parseInt(maxStr));
+                }
+            } else if ("PreguntaLliure".equals(tipus)) {
+                ctrlPresentacio.modificarPreguntaLliure(idEnquesta, fila, nouEnunciat);
+            } else {
+                // Preguntes amb opcions
+                @SuppressWarnings("unchecked")
+                List<String> opcionsActuals = (List<String>) info.get("opcions");
+                String opcionsStr = String.join(", ", opcionsActuals);
+                String novesOpcionsStr = JOptionPane.showInputDialog(this, "Opcions (separades per comes):",
+                        opcionsStr);
+
+                if (novesOpcionsStr != null && !novesOpcionsStr.trim().isEmpty()) {
+                    List<String> novesOpcions = new ArrayList<>(Arrays.asList(novesOpcionsStr.split(",")));
+                    novesOpcions.replaceAll(String::trim);
+
+                    if ("PreguntaUnicaOrdenada".equals(tipus)) {
+                        ctrlPresentacio.modificarPreguntaUnicaOrdenada(idEnquesta, fila, nouEnunciat, novesOpcions);
+                    } else if ("PreguntaUnicaNoOrdenada".equals(tipus)) {
+                        ctrlPresentacio.modificarPreguntaUnicaNoOrdenada(idEnquesta, fila, nouEnunciat, novesOpcions);
+                    } else if ("PreguntaConjuntsNoOrdenada".equals(tipus)) {
+                        ctrlPresentacio.modificarPreguntaConjuntsNoOrdenada(idEnquesta, fila, nouEnunciat,
+                                novesOpcions);
+                    }
+                }
+            }
+            actualitzarDades();
+            JOptionPane.showMessageDialog(this, "Pregunta modificada correctament.");
+
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -191,8 +343,19 @@ public class VistaEnquestaActual extends JFrame {
         if (result == JFileChooser.APPROVE_OPTION) {
             try {
                 Integer id = ctrlPresentacio.getIdEnquestaActual();
-                ctrlPresentacio.importarRespostesCSV(id, fileChooser.getSelectedFile().getAbsolutePath());
-                JOptionPane.showMessageDialog(this, "Respostes importades correctament!");
+                Map<String, Object> usuari = ctrlPresentacio.getUsuariAutenticat();
+                String rol = (String) usuari.get("rol");
+                String email = (String) usuari.get("email");
+
+                if ("Contestador".equals(rol)) {
+                    // Contestador: només pot importar la seva pròpia resposta
+                    ctrlPresentacio.importarMevaRespostaCSV(id, email, fileChooser.getSelectedFile().getAbsolutePath());
+                    JOptionPane.showMessageDialog(this, "La teva resposta s'ha importat correctament!");
+                } else {
+                    // Administrador: pot importar múltiples respostes
+                    ctrlPresentacio.importarRespostesCSV(id, fileChooser.getSelectedFile().getAbsolutePath());
+                    JOptionPane.showMessageDialog(this, "Respostes importades correctament!");
+                }
                 actualitzarDades();
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, "Error important respostes: " + ex.getMessage(), "Error",
@@ -249,13 +412,25 @@ public class VistaEnquestaActual extends JFrame {
         Estils.aplicarEstilTextField(txtTitol);
         JTextField txtDescripcio = new JTextField((String) info.get("descripcio"));
         Estils.aplicarEstilTextField(txtDescripcio);
-        JTextField txtCategoria = new JTextField((String) info.get("categoria"));
-        Estils.aplicarEstilTextField(txtCategoria);
+        // Utilitzem ComboBox per a la Categoria
+        List<Map<String, Object>> categories = ctrlPresentacio.obtenirTotesCategories();
+        String[] nomsCategories = categories.stream()
+                .map(c -> (String) c.get("nom"))
+                .toArray(String[]::new);
+
+        JComboBox<String> cmbCategoria = new JComboBox<>(nomsCategories);
+        cmbCategoria.setEditable(true);
+        cmbCategoria.setFont(Estils.FONT_TEXT);
+        // Seleccionar categoria actual
+        String currentCat = (String) info.get("categoria");
+        if (currentCat != null) {
+            cmbCategoria.setSelectedItem(currentCat);
+        }
 
         Object[] message = {
                 "Títol:", txtTitol,
                 "Descripció:", txtDescripcio,
-                "Categoria:", txtCategoria
+                "Categoria:", cmbCategoria
         };
 
         int option = JOptionPane.showConfirmDialog(this, message, "Modificar Enquesta",
@@ -263,7 +438,7 @@ public class VistaEnquestaActual extends JFrame {
         if (option == JOptionPane.OK_OPTION) {
             try {
                 ctrlPresentacio.modificarEnquesta(id, txtTitol.getText(), txtDescripcio.getText(),
-                        txtCategoria.getText());
+                        (String) cmbCategoria.getSelectedItem());
                 JOptionPane.showMessageDialog(this, "Enquesta modificada correctament!");
                 actualitzarDades();
             } catch (Exception ex) {
@@ -273,19 +448,78 @@ public class VistaEnquestaActual extends JFrame {
         }
     }
 
-    private void clonarEnquesta() {
+    private void eliminarEnquesta() {
         Integer id = ctrlPresentacio.getIdEnquestaActual();
         int confirm = JOptionPane.showConfirmDialog(this,
-                "Estàs segur que vols clonar aquesta enquesta?",
-                "Confirmar Clonació", JOptionPane.YES_NO_OPTION);
+                "Estàs segur que vols eliminar aquesta enquesta?",
+                "Confirmar Eliminació", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
 
         if (confirm == JOptionPane.YES_OPTION) {
             try {
+                ctrlPresentacio.eliminarEnquesta(id);
+                JOptionPane.showMessageDialog(this, "Enquesta eliminada correctament.");
+                ctrlPresentacio.sincronitzacioVistaGestioEnquestes();
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error eliminant enquesta: " + ex.getMessage(), "Error",
+                        JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+
+    private void clonarEnquesta() {
+        Integer id = ctrlPresentacio.getIdEnquestaActual();
+        Map<String, Object> info = ctrlPresentacio.obtenirInfoEnquestaActual(id);
+
+        JTextField txtTitol = new JTextField((String) info.get("titol") + " (Còpia)");
+        Estils.aplicarEstilTextField(txtTitol);
+
+        JTextField txtDescripcio = new JTextField((String) info.get("descripcio"));
+        Estils.aplicarEstilTextField(txtDescripcio);
+
+        // Utilitzem ComboBox per a la Categoria com a Crear Enquesta
+        List<Map<String, Object>> categories = ctrlPresentacio.obtenirTotesCategories();
+        String[] nomsCategories = categories.stream()
+                .map(c -> (String) c.get("nom"))
+                .toArray(String[]::new);
+
+        JComboBox<String> cmbCategoria = new JComboBox<>(nomsCategories);
+        cmbCategoria.setEditable(true);
+        cmbCategoria.setFont(Estils.FONT_TEXT);
+        // Seleccionar categoria actual si existeix
+        String currentCat = (String) info.get("categoria");
+        if (currentCat != null) {
+            cmbCategoria.setSelectedItem(currentCat);
+        }
+
+        Object[] message = {
+                "Títol de la nova còpia:", txtTitol,
+                "Descripció:", txtDescripcio,
+                "Categoria:", cmbCategoria
+        };
+
+        int confirm = JOptionPane.showConfirmDialog(this,
+                message,
+                "Clonar Enquesta", JOptionPane.OK_CANCEL_OPTION);
+
+        if (confirm == JOptionPane.OK_OPTION) {
+            try {
+                // 1. Clonar
                 Integer nouId = ctrlPresentacio.clonarEnquesta(id);
-                JOptionPane.showMessageDialog(this,
-                        "Enquesta clonada correctament! Nou ID: " + nouId);
+
+                // 2. Modificar amb les dades introduïdes
+                String titol = txtTitol.getText();
+                String desc = txtDescripcio.getText();
+                String cat = (String) cmbCategoria.getSelectedItem();
+
+                ctrlPresentacio.modificarEnquesta(nouId, titol, desc, cat);
+
+                // 3. Canviar a la nova enquesta i activar mode edició
                 ctrlPresentacio.setIdEnquestaActual(nouId);
+                setModoEdicio(true);
                 actualitzarDades();
+
+                JOptionPane.showMessageDialog(this, "Enquesta clonada i creada correctament! Ara pots editar-la.");
+
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, "Error clonant enquesta: " + ex.getMessage(), "Error",
                         JOptionPane.ERROR_MESSAGE);

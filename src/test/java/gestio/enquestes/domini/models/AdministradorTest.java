@@ -12,7 +12,7 @@ public class AdministradorTest {
 
     @Before
     public void setUp() {
-        administrador = new Administrador("admin1", "Admin Name", "mailadmin@ejemplo.com", "adminpass", "SuperAdmin");
+        administrador = new Administrador("admin1", "Admin Name", "mailadmin@ejemplo.com", "adminpass");
         mockEnquesta = mock(Enquesta.class);
     }
 
@@ -23,18 +23,6 @@ public class AdministradorTest {
         assertEquals("Admin Name", administrador.getNom());
         assertEquals("mailadmin@ejemplo.com", administrador.getEmail());
         assertEquals("adminpass", administrador.getPassword());
-        assertEquals("SuperAdmin", administrador.getCodiAdmin());
-    }
-
-    @Test
-    public void getCodiAdmin_ok_returnsCorrectCode() {
-        assertEquals("SuperAdmin", administrador.getCodiAdmin());
-    }
-
-    @Test
-    public void setCodiAdmin_ok_updatesCode() {
-        administrador.setCodiAdmin("MegaAdmin");
-        assertEquals("MegaAdmin", administrador.getCodiAdmin());
     }
 
     @Test
@@ -85,7 +73,7 @@ public class AdministradorTest {
         assertEquals(1, administrador.getEnquestesActives());
     }
 
-    //test superclase
+    // test superclase
     @Test
     public void getEnquestes_ok_returnsCorrectList() {
 

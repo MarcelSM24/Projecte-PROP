@@ -54,7 +54,7 @@ public class VistaMenuPrincipal extends JFrame {
         panel.add(btnGestioEnquestes);
         panel.add(Box.createRigidArea(new Dimension(0, 15)));
 
-        JButton btnGestioCategories = new JButton("Gestió de Categories");
+        JButton btnGestioCategories = new JButton(esAdministrador ? "Gestió de Categories" : "Consultar Categories");
         Estils.aplicarEstilBoto(btnGestioCategories, false);
         btnGestioCategories.setAlignmentX(Component.CENTER_ALIGNMENT);
         btnGestioCategories.setMaximumSize(new Dimension(300, 50));
