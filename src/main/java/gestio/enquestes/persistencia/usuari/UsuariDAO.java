@@ -19,7 +19,7 @@ import java.util.Map;
 public class UsuariDAO {
 
     private static final String NOM_FITXER = "usuaris";
-    private static final String[] CAPÇALERA = {"idUsuari", "nom", "email", "password", "actiu", "tipus", "codiAdmin"};
+    private static final String[] CAPÇALERA = {"idUsuari", "nom", "email", "password", "actiu", "tipus"};
 
     // Cache en memòria
     private Map<String, Usuari> cache;
@@ -130,12 +130,11 @@ public class UsuariDAO {
                 String password = camps.get(3);
                 boolean actiu = Boolean.parseBoolean(camps.get(4));
                 String tipus = camps.size() > 5 ? camps.get(5) : "";
-                String codiAdmin = camps.size() > 6 ? camps.get(6) : "";
 
                 if (idUsuari != null && !idUsuari.isEmpty()) {
                     Usuari usuari;
                     if ("Administrador".equals(tipus)) {
-                        usuari = new Administrador(idUsuari, nom, email, password, codiAdmin);
+                        usuari = new Administrador(idUsuari, nom, email, password);
                     } else {
                         usuari = new Contestador(idUsuari, nom, email, password);
                     }
@@ -161,7 +160,6 @@ public class UsuariDAO {
             línia.add(usuari.getPassword());
             línia.add(String.valueOf(usuari.isActiu()));
             línia.add(usuari instanceof Administrador ? "Administrador" : "Contestador");
-            línia.add(usuari instanceof Administrador ? ((Administrador) usuari).getCodiAdmin() : "");
             dades.add(línia);
         }
 

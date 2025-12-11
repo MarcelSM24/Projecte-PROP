@@ -21,7 +21,12 @@ public class VistaGestioCategories extends JFrame {
     }
 
     private void inicialitzarComponents() {
-        setTitle("Gestió de Categories");
+        // Verificar si l'usuari és administrador
+        Map<String, Object> usuari = ctrlPresentacio.getUsuariAutenticat();
+        boolean esAdministrador = usuari != null && "Administrador".equals(usuari.get("rol"));
+
+        String titol = esAdministrador ? "Gestió de Categories" : "Consultar Categories";
+        setTitle(titol);
         setSize(800, 600);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
@@ -30,7 +35,7 @@ public class VistaGestioCategories extends JFrame {
         // Panel Superior: Títol
         JPanel panelTitol = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 20));
         Estils.aplicarEstilPanel(panelTitol);
-        JLabel lblTitol = new JLabel("Gestió de Categories");
+        JLabel lblTitol = new JLabel(titol);
         Estils.aplicarEstilLabelTitol(lblTitol);
         panelTitol.add(lblTitol);
         add(panelTitol, BorderLayout.NORTH);
@@ -61,10 +66,6 @@ public class VistaGestioCategories extends JFrame {
         // Panel Inferior: Botons
         JPanel panelBotons = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 20));
         Estils.aplicarEstilPanel(panelBotons);
-
-        // Verificar si l'usuari és administrador
-        Map<String, Object> usuari = ctrlPresentacio.getUsuariAutenticat();
-        boolean esAdministrador = usuari != null && "Administrador".equals(usuari.get("rol"));
 
         JButton btnCrear = new JButton("Crear Categoria");
         Estils.aplicarEstilBoto(btnCrear, false);

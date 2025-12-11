@@ -20,10 +20,12 @@ public class CtrlUsuari {
 
     private Map<String, Administrador> administradors;
     private Map<String, Contestador> contestadors;
+    private int proximId;
 
     public CtrlUsuari() {
         this.administradors = new HashMap<>();
         this.contestadors = new HashMap<>();
+        this.proximId = 1;
     }
 
     /**
@@ -33,17 +35,19 @@ public class CtrlUsuari {
      * @param nom       Nom de l'usuari
      * @param email     Email de l'usuari
      * @param password  Contrasenya de l'usuari
-     * @param codiAdmin Codi d'administrador
      * @return L'administrador creat
      * @throws IllegalArgumentException si ja existeix un usuari amb aquest email
      */
-    public Administrador crearAdministrador(String idUsuari, String nom, String email, String password,
-            String codiAdmin) {
+    public Administrador crearAdministrador(String idUsuari, String nom, String email, String password) {
         if (existeixUsuari(email)) {
             throw new IllegalArgumentException("Ja existeix un usuari amb l'email '" + email + "'");
         }
 
-        Administrador admin = new Administrador(idUsuari, nom, email, password, codiAdmin);
+        if (idUsuari == null || idUsuari.trim().isEmpty()) {
+            idUsuari = String.valueOf(proximId++);
+        }
+
+        Administrador admin = new Administrador(idUsuari, nom, email, password);
         administradors.put(email, admin);
         return admin;
     }
@@ -71,6 +75,10 @@ public class CtrlUsuari {
     public Contestador crearContestador(String idUsuari, String nom, String email, String password) {
         if (existeixUsuari(email)) {
             throw new IllegalArgumentException("Ja existeix un usuari amb l'email '" + email + "'");
+        }
+
+        if (idUsuari == null || idUsuari.trim().isEmpty()) {
+            idUsuari = String.valueOf(proximId++);
         }
 
         Contestador contestador = new Contestador(idUsuari, nom, email, password);
@@ -189,16 +197,26 @@ public class CtrlUsuari {
     public void modificarUsuari(String requestorEmail, String currentEmail, String nouNom, String nouEmail,
             String nouPassword,
             Boolean nouActiu) {
-        if (!administradors.containsKey(requestorEmail)) {
-            throw new IllegalArgumentException("Accés denegat: Només els administradors poden realitzar aquesta acció");
+        boolean esAdminRequestor = administradors.containsKey(requestorEmail);
+        boolean esSelfModification = requestorEmail.equals(currentEmail);
+        if (!esAdminRequestor && !esSelfModification) {
+            throw new IllegalArgumentException(
+                    "Accés denegat: Només els administradors poden modificar altres usuaris.");
         }
-        Contestador contestador = null;
 
-        // Buscar l'usuari i verificar que sigui un contestador
+        Usuari usuari = null;
+        boolean esAdmin = false;
+
+        // Buscar l'usuari
         if (administradors.containsKey(currentEmail)) {
-            throw new IllegalArgumentException("No es pot modificar un administrador");
+            // Si l'usuari objectiu és un administrador, només es pot modificar a si mateix
+            if (!requestorEmail.equals(currentEmail)) {
+                throw new IllegalArgumentException("Només pots modificar el teu propi compte d'administrador");
+            }
+            usuari = administradors.get(currentEmail);
+            esAdmin = true;
         } else if (contestadors.containsKey(currentEmail)) {
-            contestador = contestadors.get(currentEmail);
+            usuari = contestadors.get(currentEmail);
         } else {
             throw new IllegalArgumentException("No existeix cap usuari amb l'email '" + currentEmail + "'");
         }
@@ -212,17 +230,35 @@ public class CtrlUsuari {
 
         // Modificar camps bàsics
         if (nouNom != null)
-            contestador.setNom(nouNom);
+            usuari.setNom(nouNom);
         if (nouPassword != null)
-            contestador.setPassword(nouPassword);
-        if (nouActiu != null)
-            contestador.setActiu(nouActiu);
+            usuari.setPassword(nouPassword);
+        // Només permetem canviar l'estat si és admin i NO és ell mateix (o si és ell
+        // mateix però som flexibles...
+        // millor: un usuari no es pot bloquejar a si mateix excepte si és contestador i
+        // vol donar-se de baixa?
+        // Per simplificar: Si és self-modif, ignorem el canvi d'estat per evitar
+        // bloquejos accidentals,
+        // a menys que sigui un admin modificant un altre usuari.
+
+        if (nouActiu != null) {
+            if (esAdminRequestor && !esSelfModification) {
+                usuari.setActiu(nouActiu);
+            }
+            // Si és self-modification, generalment no deixem canviar l'estat per "modificar
+            // perfil".
+        }
 
         // Gestionar canvi d'email (re-keying)
         if (nouEmail != null && !nouEmail.equals(currentEmail)) {
-            contestador.setEmail(nouEmail);
-            contestadors.remove(currentEmail);
-            contestadors.put(nouEmail, contestador);
+            usuari.setEmail(nouEmail);
+            if (esAdmin) {
+                administradors.remove(currentEmail);
+                administradors.put(nouEmail, (Administrador) usuari);
+            } else {
+                contestadors.remove(currentEmail);
+                contestadors.put(nouEmail, (Contestador) usuari);
+            }
         }
     }
 

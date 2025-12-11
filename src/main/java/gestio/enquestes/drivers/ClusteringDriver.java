@@ -200,8 +200,7 @@ public class ClusteringDriver {
                         emailCreador,
                         emailCreador.split("@")[0],
                         emailCreador,
-                        "password",
-                        "admin");
+                        "password");
             }
 
             codiEnquestaActual = ctrlDomini.crearEnquesta(titol, descripcio, nomCategoria, emailCreador);
@@ -411,7 +410,7 @@ public class ClusteringDriver {
             // Crear administrador si no existeix
             if (ctrlDomini.obtenirAdministrador(emailCreador) == null) {
                 String nom = emailCreador.split("@")[0];
-                ctrlDomini.crearAdministrador(nom, nom, emailCreador, "password", "admin");
+                ctrlDomini.crearAdministrador(nom, nom, emailCreador, "password");
             }
 
             codiEnquestaActual = ctrlDomini.crearEnquesta(titol, descripcio, nomCategoria, emailCreador);
