@@ -4,6 +4,7 @@ import gestio.enquestes.domini.models.*;
 import gestio.enquestes.domini.models.clustering.Cluster;
 import gestio.enquestes.domini.models.clustering.Clustering;
 import gestio.enquestes.domini.models.clustering.distancies.TipusDistancia;
+import gestio.enquestes.persistencia.CtrlPersistencia;
 
 import java.util.HashMap;
 import java.util.List;
@@ -13,7 +14,6 @@ import java.util.ArrayList;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
-import java.util.Arrays;
 
 /**
  * Controlador principal del domini que coordina tots els models de dades
@@ -32,6 +32,8 @@ public class CtrlDomini {
     /** Controlador de clustering */
     private CtrlUsuari ctrlUsuari;
     /** Controlador d'usuaris */
+    private CtrlPersistencia ctrlPersistencia;
+    /** Controlador de persistència */
 
     // Models de dades
     private Map<Integer, Enquesta> enquestes;
@@ -41,13 +43,142 @@ public class CtrlDomini {
     /** Map de categories */
 
     /**
-     * Constructor que inicialitza el controlador de domini.
+     * Constructor que inicialitza el controlador de domini i carrega les dades persistides.
+     * La persistència és obligatòria: si hi ha errors, es llança una excepció.
+     *
+     * @throws RuntimeException si no es pot inicialitzar la persistència
      */
     public CtrlDomini() {
+        try {
+            this.ctrlPersistencia = new CtrlPersistencia();
+        } catch (Exception e) {
+            // La persistència és obligatòria, no podem continuar sense ella
+            throw new RuntimeException("Error crític: No s'ha pogut inicialitzar la persistència. " +
+                    "L'aplicació no pot funcionar sense persistència de dades.", e);
+        }
+        
         this.ctrlClustering = new CtrlClustering();
         this.ctrlUsuari = new CtrlUsuari();
         this.enquestes = new HashMap<>();
         this.categories = new HashMap<>();
+        
+        // Carregar dades persistides
+        carregarDades();
+    }
+    
+    /**
+     * Carrega totes les dades des de la persistència.
+     * La persistència és obligatòria, per tant sempre ha d'estar disponible.
+     *
+     * @throws RuntimeException si hi ha errors carregant les dades
+     */
+    private void carregarDades() {
+        try {
+            // Carregar categories
+            List<Categoria> categoriesCarregades = ctrlPersistencia.carregarCategories();
+            for (Categoria categoria : categoriesCarregades) {
+                categories.put(categoria.getNom().toLowerCase(), categoria);
+            }
+            
+            // Carregar usuaris (utilitzem els mètodes de creació, però només si no existeixen)
+            List<Usuari> usuarisCarregats = ctrlPersistencia.carregarUsuaris();
+            for (Usuari usuari : usuarisCarregats) {
+                if (!ctrlUsuari.existeixUsuari(usuari.getEmail())) {
+                    if (usuari instanceof Administrador) {
+                        Administrador admin = (Administrador) usuari;
+                        // Crear amb les dades existents
+                        try {
+                            ctrlUsuari.crearAdministrador(
+                                admin.getIdUsuari(), admin.getNom(), admin.getEmail(),
+                                admin.getPassword(), admin.getCodiAdmin());
+                            // Restaurar estat i estadístiques
+                            admin.setActiu(admin.isActiu());
+                        } catch (IllegalArgumentException e) {
+                            // Usuari ja existeix, ignorar
+                        }
+                    } else if (usuari instanceof Contestador) {
+                        Contestador cont = (Contestador) usuari;
+                        try {
+                            ctrlUsuari.crearContestador(
+                                cont.getIdUsuari(), cont.getNom(), cont.getEmail(),
+                                cont.getPassword());
+                            // Restaurar estat i estadístiques
+                            cont.setActiu(cont.isActiu());
+                        } catch (IllegalArgumentException e) {
+                            // Usuari ja existeix, ignorar
+                        }
+                    }
+                }
+            }
+            
+            // Carregar enquestes
+            List<Enquesta> enquestesCarregades = ctrlPersistencia.carregarEnquestes();
+            for (Enquesta enquesta : enquestesCarregades) {
+                enquestes.put(enquesta.getCodiEnquesta(), enquesta);
+                
+                // Les preguntes ja tenen la referència a l'enquesta quan es carreguen
+                
+                // Carregar i restaurar respostes
+                List<RespostaAEnquesta> respostes = ctrlPersistencia.carregarRespostes(enquesta.getCodiEnquesta());
+                for (RespostaAEnquesta resposta : respostes) {
+                    // Restaurar referències
+                    Contestador contestador = ctrlUsuari.obtenirContestador(
+                        resposta.getContestador().getIdUsuari());
+                    if (contestador != null) {
+                        resposta = new RespostaAEnquesta(contestador, enquesta, resposta.getRespostes());
+                        enquesta.afegirResposta(resposta);
+                        contestador.afegirResposta(resposta);
+                    }
+                }
+            }
+            
+            // Carregar clusterings (es carreguen quan es necessiten, no al inici)
+            // Els clusterings es generen dinàmicament i es guarden després de crear-los
+            
+        } catch (Exception e) {
+            throw new RuntimeException("Error crític carregant dades de persistència: " + e.getMessage(), e);
+        }
+    }
+    
+    /**
+     * Guarda totes les dades a la persistència.
+     * La persistència és obligatòria, per tant sempre ha d'estar disponible.
+     *
+     * @throws RuntimeException si hi ha errors guardant les dades
+     */
+    private void guardarDades() {
+        try {
+            // Guardar categories
+            for (Categoria categoria : categories.values()) {
+                ctrlPersistencia.guardarCategoria(categoria);
+            }
+            
+            // Guardar usuaris
+            for (Administrador admin : ctrlUsuari.obtenirTotsAdministradors()) {
+                ctrlPersistencia.guardarUsuari(admin);
+            }
+            for (Contestador contestador : ctrlUsuari.obtenirTotsContestadors()) {
+                ctrlPersistencia.guardarUsuari(contestador);
+            }
+            
+            // Guardar enquestes
+            for (Enquesta enquesta : enquestes.values()) {
+                ctrlPersistencia.guardarEnquesta(enquesta);
+                
+                // Guardar respostes
+                for (RespostaAEnquesta resposta : enquesta.getRespostes()) {
+                    ctrlPersistencia.guardarResposta(resposta);
+                }
+            }
+            
+            // Guardar clusterings
+            for (Clustering clustering : ctrlClustering.getAllClusterings().values()) {
+                ctrlPersistencia.guardarClustering(clustering);
+            }
+            
+        } catch (Exception e) {
+            throw new RuntimeException("Error crític guardant dades a persistència: " + e.getMessage(), e);
+        }
     }
 
     // ==================== GESTIÓ D'ENQUESTES ====================
@@ -81,6 +212,9 @@ public class CtrlDomini {
         admin.afegirEnquesta(enquesta);
         admin.incrementarEnquestesCreades();
         admin.incrementarEnquestesActives();
+
+        // Guardar a persistència
+        guardarDades();
 
         return enquesta.getCodiEnquesta();
     }
@@ -186,6 +320,9 @@ public class CtrlDomini {
         if (admin != null) {
             admin.decrementarEnquestesActives();
         }
+
+        // Guardar a persistència
+        guardarDades();
     }
 
     /**
@@ -216,6 +353,9 @@ public class CtrlDomini {
         }
 
         enquesta.actualitzarMetadades(nouTitol, novaDescripcio, novaCategoria);
+        
+        // Guardar a persistència
+        guardarDades();
     }
 
     /**
@@ -296,6 +436,9 @@ public class CtrlDomini {
             admin.incrementarEnquestesActives();
         }
 
+        // Guardar a persistència
+        guardarDades();
+
         return copia.getCodiEnquesta();
     }
 
@@ -347,6 +490,9 @@ public class CtrlDomini {
         }
         Pregunta pregunta = new PreguntaNumerica(enunciat, enquesta, min, max);
         enquesta.afegirPregunta(pregunta);
+        
+        // Guardar a persistència
+        guardarDades();
     }
 
     /**
@@ -364,6 +510,9 @@ public class CtrlDomini {
         }
         Pregunta pregunta = new PreguntaUnicaOrdenada(enunciat, enquesta, opcions);
         enquesta.afegirPregunta(pregunta);
+        
+        // Guardar a persistència
+        guardarDades();
     }
 
     /**
@@ -381,6 +530,9 @@ public class CtrlDomini {
         }
         Pregunta pregunta = new PreguntaUnicaNoOrdenada(enunciat, enquesta, opcions);
         enquesta.afegirPregunta(pregunta);
+        
+        // Guardar a persistència
+        guardarDades();
     }
 
     /**
@@ -398,6 +550,9 @@ public class CtrlDomini {
         }
         Pregunta pregunta = new PreguntaConjuntsNoOrdenada(enunciat, enquesta, opcions);
         enquesta.afegirPregunta(pregunta);
+        
+        // Guardar a persistència
+        guardarDades();
     }
 
     /**
@@ -414,6 +569,9 @@ public class CtrlDomini {
         }
         Pregunta pregunta = new PreguntaLliure(enunciat, enquesta);
         enquesta.afegirPregunta(pregunta);
+        
+        // Guardar a persistència
+        guardarDades();
     }
 
     // ==================== GESTIÓ DE CATEGORIES ====================
@@ -441,6 +599,10 @@ public class CtrlDomini {
 
         Categoria categoria = new Categoria(nom, descripcio);
         categories.put(nom.toLowerCase(), categoria);
+        
+        // Guardar a persistència
+        guardarDades();
+        
         return categoria;
     }
 
@@ -511,6 +673,9 @@ public class CtrlDomini {
         if (novaDescripcio != null) {
             categoria.setDescripcio(novaDescripcio);
         }
+        
+        // Guardar a persistència
+        guardarDades();
     }
 
     /**
@@ -534,6 +699,9 @@ public class CtrlDomini {
             throw new IllegalArgumentException("La categoria '" + nom + "' no existeix");
         }
         categoria.setDescripcio(novaDescripcio);
+        
+        // Guardar a persistència
+        guardarDades();
     }
 
     /**
@@ -580,6 +748,9 @@ public class CtrlDomini {
         }
 
         categories.remove(nom.toLowerCase());
+        
+        // Guardar a persistència
+        guardarDades();
     }
 
     // ==================== GESTIÓ D'USUARIS ====================
@@ -597,7 +768,12 @@ public class CtrlDomini {
      */
     public Administrador crearAdministrador(String idUsuari, String nom, String email, String password,
             String codiAdmin) {
-        return ctrlUsuari.crearAdministrador(idUsuari, nom, email, password, codiAdmin);
+        Administrador admin = ctrlUsuari.crearAdministrador(idUsuari, nom, email, password, codiAdmin);
+        
+        // Guardar a persistència
+        guardarDades();
+        
+        return admin;
     }
 
     /**
@@ -621,7 +797,12 @@ public class CtrlDomini {
      * @throws IllegalArgumentException si ja existeix un usuari amb aquest email
      */
     public Contestador crearContestador(String idUsuari, String nom, String email, String password) {
-        return ctrlUsuari.crearContestador(idUsuari, nom, email, password);
+        Contestador contestador = ctrlUsuari.crearContestador(idUsuari, nom, email, password);
+        
+        // Guardar a persistència
+        guardarDades();
+        
+        return contestador;
     }
 
     /**
@@ -684,6 +865,9 @@ public class CtrlDomini {
             String nouPassword,
             Boolean nouActiu) {
         ctrlUsuari.modificarUsuari(requestorEmail, currentEmail, nouNom, nouEmail, nouPassword, nouActiu);
+        
+        // Guardar a persistència
+        guardarDades();
     }
 
     /**
@@ -696,6 +880,9 @@ public class CtrlDomini {
      */
     public void eliminarUsuari(String requestorEmail, String email) {
         ctrlUsuari.eliminarUsuari(requestorEmail, email);
+        
+        // Guardar a persistència
+        guardarDades();
     }
 
     /**
@@ -749,6 +936,9 @@ public class CtrlDomini {
         enquesta.afegirResposta(resposta);
         contestador.afegirResposta(resposta);
         contestador.incrementarEnquestesContestades();
+
+        // Guardar a persistència
+        guardarDades();
 
         return resposta;
     }
@@ -833,6 +1023,9 @@ public class CtrlDomini {
         enquesta.afegirResposta(resposta);
         contestador.afegirResposta(resposta);
         contestador.incrementarEnquestesContestades();
+        
+        // Guardar a persistència
+        guardarDades();
     }
 
     /**
@@ -1139,7 +1332,19 @@ public class CtrlDomini {
             throw new IllegalArgumentException("L'enquesta no té respostes. No es pot executar clustering.");
         }
 
-        return ctrlClustering.executarClustering(enquesta, k, nomAlgoritme, tipusDistancia);
+        String idClustering = ctrlClustering.executarClustering(enquesta, k, nomAlgoritme, tipusDistancia);
+        
+        // Guardar clustering a persistència
+        try {
+            Clustering clustering = ctrlClustering.getClustering(idClustering);
+            if (clustering != null) {
+                ctrlPersistencia.guardarClustering(clustering);
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("Error guardant clustering a persistència: " + e.getMessage(), e);
+        }
+        
+        return idClustering;
     }
 
     /**
