@@ -183,6 +183,8 @@ public class CsvUtils {
             char c = línia.charAt(i);
 
             if (dinsEscape) {
+                // Preservem el caràcter d'escapament i el caràcter següent
+                campActual.append('\\');
                 campActual.append(c);
                 dinsEscape = false;
             } else if (c == '\\') {

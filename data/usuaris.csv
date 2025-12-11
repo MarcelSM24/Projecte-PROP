@@ -1,0 +1,3 @@
+idUsuari;nom;email;password;actiu;tipus;codiAdmin
+1;Marcel;m@g.com;12345678;true;Administrador;1
+2;Antonio;a@g.com;12345678;false;Contestador;

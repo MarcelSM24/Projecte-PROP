@@ -82,31 +82,36 @@ public class CtrlDomini {
             
             // Carregar usuaris (utilitzem els mètodes de creació, però només si no existeixen)
             List<Usuari> usuarisCarregats = ctrlPersistencia.carregarUsuaris();
-            for (Usuari usuari : usuarisCarregats) {
-                if (!ctrlUsuari.existeixUsuari(usuari.getEmail())) {
-                    if (usuari instanceof Administrador) {
-                        Administrador admin = (Administrador) usuari;
-                        // Crear amb les dades existents
+            for (Usuari usuariCarregat : usuarisCarregats) {
+                // Crear o recuperar l'usuari dins de ctrlUsuari
+                if (!ctrlUsuari.existeixUsuari(usuariCarregat.getEmail())) {
+                    if (usuariCarregat instanceof Administrador) {
+                        Administrador adminCarregat = (Administrador) usuariCarregat;
                         try {
-                            ctrlUsuari.crearAdministrador(
-                                admin.getIdUsuari(), admin.getNom(), admin.getEmail(),
-                                admin.getPassword(), admin.getCodiAdmin());
-                            // Restaurar estat i estadístiques
-                            admin.setActiu(admin.isActiu());
+                            Administrador creat = ctrlUsuari.crearAdministrador(
+                                adminCarregat.getIdUsuari(), adminCarregat.getNom(), adminCarregat.getEmail(),
+                                adminCarregat.getPassword(), adminCarregat.getCodiAdmin());
+                            creat.setActiu(adminCarregat.isActiu());
                         } catch (IllegalArgumentException e) {
                             // Usuari ja existeix, ignorar
                         }
-                    } else if (usuari instanceof Contestador) {
-                        Contestador cont = (Contestador) usuari;
+                    } else if (usuariCarregat instanceof Contestador) {
+                        Contestador contCarregat = (Contestador) usuariCarregat;
                         try {
-                            ctrlUsuari.crearContestador(
-                                cont.getIdUsuari(), cont.getNom(), cont.getEmail(),
-                                cont.getPassword());
-                            // Restaurar estat i estadístiques
-                            cont.setActiu(cont.isActiu());
+                            Contestador creat = ctrlUsuari.crearContestador(
+                                contCarregat.getIdUsuari(), contCarregat.getNom(), contCarregat.getEmail(),
+                                contCarregat.getPassword());
+                            creat.setActiu(contCarregat.isActiu());
                         } catch (IllegalArgumentException e) {
                             // Usuari ja existeix, ignorar
                         }
+                    }
+                } else {
+                    // Ja existeix: recuperar i sincronitzar estat actiu
+                    Usuari existent = ctrlUsuari.obtenirAdministrador(usuariCarregat.getEmail());
+                    if (existent == null) existent = ctrlUsuari.obtenirContestador(usuariCarregat.getEmail());
+                    if (existent != null) {
+                        existent.setActiu(usuariCarregat.isActiu());
                     }
                 }
             }
@@ -1005,7 +1010,15 @@ public class CtrlDomini {
                 resposta = new RespostaUnicaNoOrdenada(index);
 
             } else if ("PreguntaConjuntsNoOrdenada".equals(tipus)) {
-                List<Integer> indices = (List<Integer>) dadesResposta.get("indices");
+                List<Integer> indices = new ArrayList<>();
+                Object idxObj = dadesResposta.get("indices");
+                if (idxObj instanceof List<?>) {
+                    for (Object o : (List<?>) idxObj) {
+                        if (o instanceof Number) {
+                            indices.add(((Number) o).intValue());
+                        }
+                    }
+                }
                 int numOpcions = (Integer) dadesResposta.get("numOpcions");
                 resposta = new RespostaConjuntsNoOrdenada(indices, numOpcions);
 

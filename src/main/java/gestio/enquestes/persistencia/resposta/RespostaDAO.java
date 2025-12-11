@@ -126,11 +126,16 @@ public class RespostaDAO {
         var capçalera = línies.get(0);
         CsvUtils.validarCapçalera(capçalera, CAPÇALERA.length);
 
-        // Carregar dades (sense referències per ara)
+        // Carregar dades (sense referències completes; es restauraran al domini)
         for (int i = 1; i < línies.size(); i++) {
             var camps = línies.get(i);
             if (camps.size() >= 4) {
                 String idResposta = camps.get(0);
+                String contestadorId = camps.get(1);
+                // enquestaCodiStr no es fa servir aquí; el domini restaurarà l'enquesta
+                /*String enquestaCodiStr = camps.get(2);*/ // mantenim columna per compatibilitat
+                String dataRespostaStr = camps.get(3);
+                String respostesStr = camps.size() > 4 ? camps.get(4) : "";
 
                 // Actualitzar nextId
                 if (idResposta.startsWith("R")) {
@@ -144,8 +149,25 @@ public class RespostaDAO {
                     }
                 }
 
-                // Les respostes es carregaran sense referències per ara
-                // S'han de restaurar després
+                // Crear resposta amb placeholders (les referències reals es restauraran al domini)
+                Contestador placeholderContestador = new Contestador(
+                        contestadorId != null ? contestadorId : "desconegut",
+                        contestadorId != null ? contestadorId : "desconegut",
+                        (contestadorId != null ? contestadorId : "desconegut") + "@placeholder",
+                        "placeholder1"); // contrasenya mínima 8 caràcters
+
+                List<RespostaAPregunta> respostes = deserialitzarRespostes(respostesStr);
+                RespostaAEnquesta resposta = new RespostaAEnquesta(placeholderContestador, null, respostes);
+
+                // Data de resposta
+                if (dataRespostaStr != null && !dataRespostaStr.isBlank()) {
+                    try {
+                        // No hi ha setter; es manté la data de creació per defecte
+                    } catch (Exception ignored) {
+                    }
+                }
+
+                cache.put(idResposta, resposta);
             }
         }
     }
@@ -238,6 +260,71 @@ public class RespostaDAO {
         }
 
         return String.join(":", camps);
+    }
+
+    /**
+     * Deserialitza una llista de respostes a preguntes des d'un string serialitzat.
+     */
+    private List<RespostaAPregunta> deserialitzarRespostes(String respostesStr) {
+        List<RespostaAPregunta> respostes = new ArrayList<>();
+        if (respostesStr == null || respostesStr.isEmpty()) {
+            return respostes;
+        }
+        List<String> parts = CsvUtils.deserialitzarLlista(respostesStr);
+        for (String part : parts) {
+            RespostaAPregunta r = deserialitzarResposta(part);
+            if (r != null) {
+                respostes.add(r);
+            }
+        }
+        return respostes;
+    }
+
+    /**
+     * Deserialitza una resposta individual a partir del format utilitzat a serialitzarResposta.
+     */
+    private RespostaAPregunta deserialitzarResposta(String respostaStr) {
+        if (respostaStr == null || respostaStr.isEmpty()) {
+            return null;
+        }
+        String[] camps = respostaStr.split(":", -1);
+        String tipus = camps[0];
+        try {
+            switch (tipus) {
+                case "RespostaNumerica": {
+                    int valor = Integer.parseInt(camps[1]);
+                    int max = Integer.parseInt(camps[2]);
+                    int min = Integer.parseInt(camps[3]);
+                    return new RespostaNumerica(valor, max, min);
+                }
+                case "RespostaUnicaOrdenada": {
+                    int index = Integer.parseInt(camps[1]);
+                    int numOpcions = Integer.parseInt(camps[2]);
+                    return new RespostaUnicaOrdenada(index, numOpcions);
+                }
+                case "RespostaUnicaNoOrdenada": {
+                    int index = Integer.parseInt(camps[1]);
+                    return new RespostaUnicaNoOrdenada(index);
+                }
+                case "RespostaConjuntsNoOrdenada": {
+                    List<String> idxStrings = CsvUtils.deserialitzarLlista(camps[1]);
+                    List<Integer> idxs = new ArrayList<>();
+                    for (String s : idxStrings) {
+                        if (!s.isBlank()) idxs.add(Integer.parseInt(s));
+                    }
+                    int numOpcions = Integer.parseInt(camps[2]);
+                    return new RespostaConjuntsNoOrdenada(idxs, numOpcions);
+                }
+                case "RespostaLliure": {
+                    String text = camps.length > 1 ? camps[1] : "";
+                    return new RespostaLliure(text);
+                }
+                default:
+                    return null;
+            }
+        } catch (Exception e) {
+            return null;
+        }
     }
 }
 

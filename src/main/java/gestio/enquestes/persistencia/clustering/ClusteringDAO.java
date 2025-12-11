@@ -1,10 +1,19 @@
 package gestio.enquestes.persistencia.clustering;
 
+import gestio.enquestes.domini.models.Categoria;
+import gestio.enquestes.domini.models.Contestador;
+import gestio.enquestes.domini.models.Enquesta;
+import gestio.enquestes.domini.models.PreguntaLliure;
+import gestio.enquestes.domini.models.RespostaAPregunta;
+import gestio.enquestes.domini.models.RespostaAEnquesta;
+import gestio.enquestes.domini.models.RespostaLliure;
 import gestio.enquestes.domini.models.clustering.Cluster;
 import gestio.enquestes.domini.models.clustering.Clustering;
 import gestio.enquestes.domini.models.clustering.Centroide;
 import gestio.enquestes.domini.models.clustering.Medoid;
 import gestio.enquestes.domini.models.clustering.IClusterRepresentant;
+import gestio.enquestes.domini.models.clustering.distancies.DistanciaHeterogenia;
+import gestio.enquestes.domini.models.clustering.distancies.TipusDistancia;
 import gestio.enquestes.persistencia.CsvUtils;
 import gestio.enquestes.persistencia.PathProvider;
 import gestio.enquestes.persistencia.PersistenciaException;
@@ -129,11 +138,16 @@ public class ClusteringDAO {
         var capçalera = línies.get(0);
         CsvUtils.validarCapçalera(capçalera, CAPÇALERA.length);
 
-        // Carregar dades (sense referència a enquesta per ara)
+        // Carregar dades (sense referències completes; es restauraran al domini)
         for (int i = 1; i < línies.size(); i++) {
             var camps = línies.get(i);
             if (camps.size() >= 4) {
                 String idClustering = camps.get(0);
+                String enquestaCodiStr = camps.get(1);
+                String kStr = camps.get(2);
+                String tipusDistanciaStr = camps.size() > 3 ? camps.get(3) : "";
+                String coeficientSilhouetteStr = camps.size() > 4 ? camps.get(4) : "";
+                String clustersStr = camps.size() > 5 ? camps.get(5) : "";
 
                 // Actualitzar nextId
                 if (idClustering.startsWith("CL")) {
@@ -147,9 +161,50 @@ public class ClusteringDAO {
                     }
                 }
 
-                // Els clusterings es carregaran sense referència a enquesta per ara
-                // S'ha de restaurar la referència després
+                // Desar un placeholder mínim a cache: el domini restaurarà les referències
+                Clustering clusteringPlaceholder = crearPlaceholderClustering(
+                        idClustering, enquestaCodiStr, kStr, tipusDistanciaStr, coeficientSilhouetteStr, clustersStr);
+                if (clusteringPlaceholder != null) {
+                    cache.put(idClustering, clusteringPlaceholder);
+                }
             }
+        }
+    }
+
+    /**
+     * Crea un clustering placeholder amb referències mínimes; el domini restaurarà l'enquesta i els clusters reals.
+     */
+    private Clustering crearPlaceholderClustering(String id, String enquestaCodiStr, String kStr,
+                                                  String tipusDistanciaStr, String coefSilStr, String clustersStr) {
+        try {
+            int k = Integer.parseInt(kStr);
+            // Crear enquesta i respostes mínimes per satisfer el constructor (necessita almenys 1 resposta)
+            Categoria cat = new Categoria("restaurada");
+            Enquesta enq = new Enquesta("restaurada", "", cat, "sistema");
+            // Afegir una pregunta lliure i una resposta buida per complir getNumRespostes()>0
+            PreguntaLliure p = new PreguntaLliure("placeholder", enq);
+            enq.afegirPregunta(p);
+            Contestador cont = new Contestador("restaurat", "restaurat", "restaurat@placeholder", "placeholder1");
+            List<RespostaAPregunta> resps = new ArrayList<>();
+            resps.add(new RespostaLliure(""));
+            enq.afegirResposta(new RespostaAEnquesta(cont, enq, resps));
+
+            TipusDistancia tipus = tipusDistanciaStr != null && !tipusDistanciaStr.isBlank()
+                    ? TipusDistancia.valueOf(tipusDistanciaStr)
+                    : TipusDistancia.MANHATTAN;
+            DistanciaHeterogenia dist = new DistanciaHeterogenia(tipus, enq);
+
+            Clustering clustering = new Clustering(k, enq, dist);
+            // No deserialitzem clusters detallats aquí; el domini els podrà regenerar si cal
+            if (coefSilStr != null && !coefSilStr.isBlank()) {
+                try {
+                    clustering.setCoeficientSilhouette(Double.parseDouble(coefSilStr));
+                } catch (Exception ignored) {
+                }
+            }
+            return clustering;
+        } catch (Exception e) {
+            return null;
         }
     }
 
