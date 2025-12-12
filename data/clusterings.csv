@@ -1,3 +1,4 @@
 idClustering;enquestaCodi;k;tipusDistancia;coeficientSilhouette;clusters
 kmeans-random_k2_1765561147017;1;2;EUCLIDIANA;0.0;0:Centroide::1\|1:Centroide::0
+kmeans-random_k2_1765578784822;1;2;EUCLIDIANA;0.0;0:Centroide::0\|1:Centroide::1
 kmeans-random_k2_1765578225891;1;2;EUCLIDIANA;0.0;0:Centroide::0\|1:Centroide::1

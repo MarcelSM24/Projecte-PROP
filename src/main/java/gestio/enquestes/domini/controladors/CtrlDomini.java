@@ -713,7 +713,9 @@ public class CtrlDomini {
      * @return ID del clustering creat
      */
     public String executarClustering(int codiEnquesta, int k, String nomAlgoritme) {
-        return ctrlClustering.executarClustering(codiEnquesta, k, nomAlgoritme);
+        String idClustering = ctrlClustering.executarClustering(codiEnquesta, k, nomAlgoritme);
+        guardarDades();
+        return idClustering;
     }
 
     /**
