@@ -234,7 +234,7 @@ public class CtrlCategoria {
         // Verificar que no hi hagi enquestes associades
         if (enquestes != null) {
             for (Enquesta enquesta : enquestes.values()) {
-                if (enquesta.getCategoria().equals(categoria)) {
+                if (enquesta.getCategoria() != null && enquesta.getCategoria().equals(categoria)) {
                     throw new IllegalArgumentException("No es pot eliminar la categoria '" + nom +
                             "' perquè té enquestes associades");
                 }

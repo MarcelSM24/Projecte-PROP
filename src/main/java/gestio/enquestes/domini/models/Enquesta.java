@@ -47,7 +47,7 @@ public class Enquesta {
     /** Categoria associada a l’enquesta. */
     private Categoria categoria;
 
-    /** Nom del creador de l’enquesta. */
+    /** Email del creador de l’enquesta. */
     private String creador;
 
     /** Estat actual de l’enquesta (activa o inactiva). */
@@ -69,7 +69,7 @@ public class Enquesta {
      * @param titol      Títol de l’enquesta.
      * @param descripcio Descripció de l’enquesta.
      * @param categoria  Categoria a la qual pertany.
-     * @param creador    Nom del creador de l’enquesta.
+     * @param creador    Email del creador de l’enquesta.
      */
     public Enquesta(String titol, String descripcio, Categoria categoria, String creador) {
         this(nextCodi++, titol, descripcio, categoria, creador, new Date());
@@ -77,6 +77,8 @@ public class Enquesta {
 
     /**
      * Constructora amb control complet (ús per restaurar enquestes des de persistència).
+     *
+     * @param creador Email del creador de l'enquesta.
      */
     public Enquesta(int codiEnquesta, String titol, String descripcio, Categoria categoria, String creador,
             Date dataCreacio) {
@@ -108,7 +110,7 @@ public class Enquesta {
     /** @return Categoria associada a l’enquesta. */
     public Categoria getCategoria() { return categoria; }
 
-    /** @return Nom del creador de l’enquesta. */
+    /** @return Email del creador de l’enquesta. */
     public String getCreador() { return creador; }
 
     /** @return Estat actual de l’enquesta. */

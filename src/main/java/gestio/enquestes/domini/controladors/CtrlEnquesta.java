@@ -43,7 +43,7 @@ public class CtrlEnquesta {
      * @param titol        Títol de l'enquesta
      * @param descripcio   Descripció de l'enquesta
      * @param nomCategoria Nom de la categoria
-     * @param creador      Nom del creador (ha de ser un administrador existent)
+     * @param creador      Email del creador (ha de ser un administrador existent)
      * @return El codi de l'enquesta creada
      * @throws IllegalArgumentException si la categoria no existeix o el creador no
      *                                  és un administrador
