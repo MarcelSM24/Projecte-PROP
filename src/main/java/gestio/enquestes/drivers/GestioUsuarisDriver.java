@@ -110,7 +110,7 @@ public class GestioUsuarisDriver {
 
         Usuari user = ctrl.autenticarUsuari(email, password);
         usuariActual = user;
-        System.out.println("Login correcte: " + user.getNom() + " (Actiu: " + user.isActiu() + ")");
+        System.out.println("Login correcte: " + user.getNom());
     }
 
     private static void tancarSessio() {
@@ -137,7 +137,7 @@ public class GestioUsuarisDriver {
         String nouEmail = llegirStringOpcional("Nou Email: ");
         String nouPassword = llegirStringOpcional("Nou Password: ");
 
-        ctrl.modificarUsuari(usuariActual.getEmail(), currentEmail, nouNom, nouEmail, nouPassword, null);
+        ctrl.modificarUsuari(usuariActual.getEmail(), currentEmail, nouNom, nouEmail, nouPassword);
         System.out.println("Usuari modificat correctament.");
     }
 
@@ -163,11 +163,11 @@ public class GestioUsuarisDriver {
         String rol = llegirStringOpcional("Rol (Administrador/Contestador): ");
         String nom = llegirStringOpcional("Nom (parcial): ");
 
-        List<Usuari> usuaris = ctrl.consultarUsuaris(usuariActual.getEmail(), rol, null, nom);
+        List<Usuari> usuaris = ctrl.consultarUsuaris(usuariActual.getEmail(), rol, nom);
         System.out.println("Resultats (" + usuaris.size() + "):");
         for (Usuari u : usuaris) {
             String tipus = (u instanceof Administrador) ? "Admin" : "Contestador";
-            System.out.println("- [" + tipus + "] " + u.getNom() + " (" + u.getEmail() + ") Actiu: " + u.isActiu());
+            System.out.println("- [" + tipus + "] " + u.getNom() + " (" + u.getEmail() + ")");
         }
     }
 
@@ -270,7 +270,7 @@ public class GestioUsuarisDriver {
         System.out.println("\n--- Test: Modificar Usuari ---");
         try {
             // Modificar Contestador (com a admin1)
-            ctrl.modificarUsuari("admin1@example.com", "user1@example.com", "User One Mod", null, "newpass123", null);
+            ctrl.modificarUsuari("admin1@example.com", "user1@example.com", "User One Mod", null, "newpass123");
             Contestador user = ctrl.obtenirContestador("user1@example.com");
             if (user.getNom().equals("User One Mod") && user.getPassword().equals("newpass123")) {
                 System.out.println("OK: Contestador modificat correctament.");
@@ -280,7 +280,7 @@ public class GestioUsuarisDriver {
 
             // Intentar modificar Administrador (ha de fallar)
             try {
-                ctrl.modificarUsuari("admin1@example.com", "admin1@example.com", "Admin Mod", null, null, null);
+                ctrl.modificarUsuari("admin1@example.com", "admin1@example.com", "Admin Mod", null, null);
                 System.out.println("ERROR: S'hauria d'haver llançat excepció per modificar admin.");
             } catch (IllegalArgumentException e) {
                 System.out.println("OK: Excepció per modificar admin capturada: " + e.getMessage());
@@ -296,7 +296,7 @@ public class GestioUsuarisDriver {
         try {
             // Login correcte
             Usuari u = ctrl.autenticarUsuari("user1@example.com", "newpass123");
-            if (u != null && u.isActiu()) {
+            if (u != null) {
                 System.out.println("OK: Login correcte.");
             } else {
                 System.out.println("ERROR: Login fallit.");
@@ -312,12 +312,7 @@ public class GestioUsuarisDriver {
 
             // Logout
             ctrl.tancarSessio("user1@example.com");
-            u = ctrl.obtenirContestador("user1@example.com"); // Recarregar estat
-            if (!u.isActiu()) {
-                System.out.println("OK: Logout correcte.");
-            } else {
-                System.out.println("ERROR: Logout fallit (usuari encara actiu).");
-            }
+            System.out.println("OK: Logout executat.");
 
             // Login incorrecte
             try {
@@ -336,7 +331,7 @@ public class GestioUsuarisDriver {
         System.out.println("\n--- Test: Consultar Usuaris ---");
         try {
             // Filtrar per nom (com a admin1)
-            List<Usuari> resultats = ctrl.consultarUsuaris("admin1@example.com", null, null, "Mod");
+            List<Usuari> resultats = ctrl.consultarUsuaris("admin1@example.com", null, "Mod");
             if (resultats.size() == 1 && resultats.get(0).getEmail().equals("user1@example.com")) {
                 System.out.println("OK: Filtrat per nom correcte.");
             } else {
@@ -344,7 +339,7 @@ public class GestioUsuarisDriver {
             }
 
             // Filtrar per rol
-            resultats = ctrl.consultarUsuaris("admin1@example.com", "Administrador", null, null);
+            resultats = ctrl.consultarUsuaris("admin1@example.com", "Administrador", null);
             if (resultats.size() >= 1) {
                 System.out.println("OK: Filtrat per rol correcte.");
             } else {

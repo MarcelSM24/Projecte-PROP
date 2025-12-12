@@ -2,13 +2,9 @@ package gestio.enquestes.persistencia;
 
 import gestio.enquestes.domini.models.*;
 import gestio.enquestes.domini.models.clustering.Clustering;
-import gestio.enquestes.persistencia.categoria.CategoriaDAO;
-import gestio.enquestes.persistencia.clustering.ClusteringDAO;
-import gestio.enquestes.persistencia.enquesta.EnquestaDAO;
-import gestio.enquestes.persistencia.resposta.RespostaDAO;
-import gestio.enquestes.persistencia.usuari.UsuariDAO;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Controlador principal de persistència que orquestra tots els DAOs
@@ -70,6 +66,16 @@ public class CtrlPersistencia {
      */
     public void guardarCategoria(Categoria categoria) throws PersistenciaException {
         categoriaDAO.guardar(categoria);
+    }
+
+    /**
+     * Guarda totes les categories de cop.
+     *
+     * @param categories Llista de totes les categories a guardar.
+     * @throws PersistenciaException si hi ha un error d'escriptura.
+     */
+    public void guardarTotesCategories(List<Categoria> categories) throws PersistenciaException {
+        categoriaDAO.guardarTotes(categories);
     }
 
     /**
@@ -196,11 +202,12 @@ public class CtrlPersistencia {
      * Guarda una resposta a una enquesta.
      *
      * @param resposta Resposta a guardar.
+     * @param codiEnquesta Codi de l'enquesta a la qual pertany la resposta.
      * @return ID assignat a la resposta.
      * @throws PersistenciaException si hi ha un error d'escriptura.
      */
-    public String guardarResposta(RespostaAEnquesta resposta) throws PersistenciaException {
-        return respostaDAO.guardar(resposta);
+    public String guardarResposta(RespostaAEnquesta resposta, int codiEnquesta) throws PersistenciaException {
+        return respostaDAO.guardar(resposta, codiEnquesta);
     }
 
     /**
@@ -238,6 +245,18 @@ public class CtrlPersistencia {
     }
 
     /**
+     * Guarda un clustering amb un ID específic.
+     *
+     * @param idClustering ID del clustering.
+     * @param clustering Clustering a guardar.
+     * @return ID assignat al clustering.
+     * @throws PersistenciaException si hi ha un error d'escriptura.
+     */
+    public String guardarClustering(String idClustering, Clustering clustering) throws PersistenciaException {
+        return clusteringDAO.guardar(idClustering, clustering);
+    }
+
+    /**
      * Elimina un clustering.
      *
      * @param idClustering ID del clustering a eliminar.
@@ -245,6 +264,70 @@ public class CtrlPersistencia {
      */
     public void eliminarClustering(String idClustering) throws PersistenciaException {
         clusteringDAO.eliminar(idClustering);
+    }
+
+    /**
+     * Carrega tots els clusterings guardats.
+     *
+     * @return Map amb tots els clusterings (id -> clustering).
+     * @throws PersistenciaException si hi ha un error de lectura.
+     */
+    public Map<String, Clustering> carregarTotsClusterings() throws PersistenciaException {
+        return clusteringDAO.carregarTots();
+    }
+
+    /**
+     * Carrega tots els clusterings guardats i restaura les referències a les enquestes reals.
+     *
+     * @param enquestes Map d'enquestes reals (codiEnquesta -> Enquesta).
+     * @return Map amb tots els clusterings amb referències restaurades (id -> clustering).
+     * @throws PersistenciaException si hi ha un error de lectura.
+     */
+    public Map<String, Clustering> carregarTotsClusteringsAmbReferencies(Map<Integer, Enquesta> enquestes) throws PersistenciaException {
+        return clusteringDAO.carregarTotsAmbReferencies(enquestes);
+    }
+
+    // ========== Serialització per a Importació/Exportació CSV ==========
+
+    /**
+     * Serialitza una llista de preguntes a un string utilitzant el format de persistència.
+     *
+     * @param preguntes Llista de preguntes a serialitzar.
+     * @return String serialitzat amb el format de persistència.
+     */
+    public String serialitzarPreguntes(List<Pregunta> preguntes) {
+        return enquestaDAO.serialitzarPreguntes(preguntes);
+    }
+
+    /**
+     * Deserialitza una llista de preguntes des d'un string utilitzant el format de persistència.
+     *
+     * @param preguntesStr String serialitzat amb el format de persistència.
+     * @param enquesta Enquesta a la qual pertanyen les preguntes.
+     * @return Llista de preguntes deserialitzades.
+     */
+    public List<Pregunta> deserialitzarPreguntes(String preguntesStr, Enquesta enquesta) {
+        return enquestaDAO.deserialitzarPreguntes(preguntesStr, enquesta);
+    }
+
+    /**
+     * Serialitza una llista de respostes a un string utilitzant el format de persistència.
+     *
+     * @param respostes Llista de respostes a serialitzar.
+     * @return String serialitzat amb el format de persistència.
+     */
+    public String serialitzarRespostes(List<RespostaAPregunta> respostes) {
+        return respostaDAO.serialitzarRespostes(respostes);
+    }
+
+    /**
+     * Deserialitza una llista de respostes des d'un string utilitzant el format de persistència.
+     *
+     * @param respostesStr String serialitzat amb el format de persistència.
+     * @return Llista de respostes deserialitzades.
+     */
+    public List<RespostaAPregunta> deserialitzarRespostes(String respostesStr) {
+        return respostaDAO.deserialitzarRespostes(respostesStr);
     }
 }
 

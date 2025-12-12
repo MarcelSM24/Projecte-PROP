@@ -117,15 +117,15 @@ public class VistaRegistre extends JFrame {
         JPanel panelBotons = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
         panelBotons.setBackground(Estils.COLOR_SECUNDARI);
 
+        JButton btnTornar = new JButton("Tornar");
+        Estils.aplicarEstilBoto(btnTornar, true);
+        btnTornar.addActionListener(e -> ctrlPresentacio.sincronitzacioVistaLogin());
+        panelBotons.add(btnTornar);
+
         JButton btnRegistrar = new JButton("Registrar-se");
         Estils.aplicarEstilBoto(btnRegistrar, false);
         btnRegistrar.addActionListener(e -> registrarUsuari());
         panelBotons.add(btnRegistrar);
-
-        JButton btnTornar = new JButton("Tornar al Login");
-        Estils.aplicarEstilBoto(btnTornar, true);
-        btnTornar.addActionListener(e -> ctrlPresentacio.sincronitzacioVistaLogin());
-        panelBotons.add(btnTornar);
 
         panelPrincipal.add(panelBotons, gbc);
 

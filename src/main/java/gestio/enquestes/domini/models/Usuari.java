@@ -26,9 +26,6 @@ public abstract class Usuari {
     /** Contrasenya de l'usuari */
     private String password;
 
-    /** Indica si l'usuari està actiu */
-    private boolean actiu;
-
     /**
      * Constructora de la classe Usuari. Crea un nou usuari amb els parametres
      * especificats.
@@ -47,7 +44,6 @@ public abstract class Usuari {
         this.nom = nom;
         this.email = email;
         this.password = password;
-        this.actiu = false; // Per defecte inactiu
     }
 
     // getters i setters de la classe Usuari
@@ -102,16 +98,6 @@ public abstract class Usuari {
     public void setPassword(String password) {
         validarPassword(password);
         this.password = password;
-    }
-
-    /** @return true si l'usuari està actiu, false altrament */
-    public boolean isActiu() {
-        return actiu;
-    }
-
-    /** @param actiu nou estat d'activitat */
-    public void setActiu(boolean actiu) {
-        this.actiu = actiu;
     }
 
     // Mètodes de validació

@@ -148,7 +148,7 @@ public class VistaMenuPrincipal extends JFrame {
 
                 // Utilitzem l'email actual com a requestor i com a target
                 ctrlPresentacio.modificarUsuari(emailActual, emailActual,
-                        txtNom.getText(), txtEmail.getText(), nouPassword, true);
+                        txtNom.getText(), txtEmail.getText(), nouPassword);
 
                 JOptionPane.showMessageDialog(this, "Perfil actualitzat correctament! Cal tornar a iniciar sessió.");
                 ctrlPresentacio.tancarSessioUsuari();

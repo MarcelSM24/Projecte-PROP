@@ -1,9 +1,6 @@
-package gestio.enquestes.persistencia.enquesta;
+package gestio.enquestes.persistencia;
 
 import gestio.enquestes.domini.models.*;
-import gestio.enquestes.persistencia.CsvUtils;
-import gestio.enquestes.persistencia.PathProvider;
-import gestio.enquestes.persistencia.PersistenciaException;
 
 import java.util.*;
 
@@ -16,8 +13,7 @@ public class EnquestaDAO {
     private static final String NOM_FITXER = "enquestes";
     private static final String[] CAPÇALERA = {
             "codiEnquesta", "titol", "descripcio", "categoriaNom",
-            "creador", "estat", "dataCreacio", "dataModificacio",
-            "preguntes"
+            "creador", "dataCreacio", "preguntes"
     };
 
     // Cache en memòria
@@ -114,17 +110,20 @@ public class EnquestaDAO {
                     String descripcio = camps.size() > 2 ? camps.get(2) : "";
                     String categoriaNom = camps.size() > 3 ? camps.get(3) : "";
                     String creador = camps.size() > 4 ? camps.get(4) : "";
-                    String estatStr = camps.size() > 5 ? camps.get(5) : "ACTIVA";
-                    String preguntesStr = camps.size() > 8 ? camps.get(8) : "";
+                    // Compatibilitat: llegir estat i dataModificacio si existeixen però ignorar-los
+                    int indexDataCreacio = camps.size() > 7 ? 6 : (camps.size() > 6 ? 5 : 4);
+                    String dataCreacioStr = camps.size() > indexDataCreacio ? camps.get(indexDataCreacio) : "";
+                    int indexPreguntes = camps.size() > 8 ? 8 : (camps.size() > 7 ? 7 : (camps.size() > 6 ? 6 : 5));
+                    String preguntesStr = camps.size() > indexPreguntes ? camps.get(indexPreguntes) : "";
 
                     // Crear categoria (temporal, s'ha de restaurar després)
                     Categoria categoria = new Categoria(categoriaNom != null ? categoriaNom : "");
-                    TipusEstat.valueOf(estatStr); // Validar estat
+
+                    Date dataCreacio = parsejarData(dataCreacioStr);
 
                     // Crear enquesta
-                    Enquesta enquesta = new Enquesta(titol, descripcio, categoria, creador);
-                    // Restaurar codi i estat (necessitem accés als camps privats o mètodes setter)
-                    // Per ara, assumim que el codi es manté igual
+                    Enquesta enquesta = new Enquesta(codiEnquesta, titol, descripcio, categoria, creador,
+                            dataCreacio);
 
                     // Carregar preguntes
                     if (preguntesStr != null && !preguntesStr.isEmpty()) {
@@ -156,10 +155,7 @@ public class EnquestaDAO {
             línia.add(enquesta.getDescripcio() != null ? enquesta.getDescripcio() : "");
             línia.add(enquesta.getCategoria() != null ? enquesta.getCategoria().getNom() : "");
             línia.add(enquesta.getCreador() != null ? enquesta.getCreador() : "");
-            línia.add(enquesta.getEstat() != null ? enquesta.getEstat().name() : "ACTIVA");
-            // Dates - per ara les guardem com a timestamps o strings
-            línia.add(""); // dataCreacio - es pot millorar després
-            línia.add(""); // dataModificacio - es pot millorar després
+            línia.add(formatData(enquesta.getDataCreacio()));
             línia.add(serialitzarPreguntes(enquesta.getPreguntes()));
             dades.add(línia);
         }
@@ -169,8 +165,9 @@ public class EnquestaDAO {
 
     /**
      * Serialitza una llista de preguntes a un string.
+     * Mètode públic per permetre reutilització en altres parts del sistema.
      */
-    private String serialitzarPreguntes(List<Pregunta> preguntes) {
+    public String serialitzarPreguntes(List<Pregunta> preguntes) {
         if (preguntes == null || preguntes.isEmpty()) {
             return "";
         }
@@ -183,8 +180,13 @@ public class EnquestaDAO {
 
     /**
      * Serialitza una pregunta a un string.
+     * Format optimitzat:
+     * - PreguntaNumerica: tipus:enunciat:valorMin:valorMax
+     * - PreguntaUnicaOrdenada/NoOrdenada/ConjuntsNoOrdenada: tipus:enunciat:opcions
+     * - PreguntaLliure: tipus:enunciat
+     * Mètode públic per permetre reutilització en altres parts del sistema.
      */
-    private String serialitzarPregunta(Pregunta pregunta) {
+    public String serialitzarPregunta(Pregunta pregunta) {
         List<String> camps = new ArrayList<>();
         camps.add(pregunta.getTipusPregunta());
         camps.add(pregunta.getEnunciatPregunta());
@@ -193,30 +195,17 @@ public class EnquestaDAO {
             PreguntaNumerica pn = (PreguntaNumerica) pregunta;
             camps.add(String.valueOf(pn.getValorMin()));
             camps.add(String.valueOf(pn.getValorMax()));
-            camps.add("");
         } else if (pregunta instanceof PreguntaUnicaOrdenada) {
             PreguntaUnicaOrdenada puo = (PreguntaUnicaOrdenada) pregunta;
-            camps.add("");
-            camps.add("");
             camps.add(CsvUtils.serialitzarLlista(puo.getOpcions()));
         } else if (pregunta instanceof PreguntaUnicaNoOrdenada) {
             PreguntaUnicaNoOrdenada puno = (PreguntaUnicaNoOrdenada) pregunta;
-            camps.add("");
-            camps.add("");
             camps.add(CsvUtils.serialitzarLlista(puno.getOpcions()));
         } else if (pregunta instanceof PreguntaConjuntsNoOrdenada) {
             PreguntaConjuntsNoOrdenada pcno = (PreguntaConjuntsNoOrdenada) pregunta;
-            camps.add("");
-            camps.add("");
             camps.add(CsvUtils.serialitzarLlista(pcno.getOpcions()));
         } else if (pregunta instanceof PreguntaLliure) {
-            camps.add("");
-            camps.add("");
-            camps.add("");
-        } else {
-            camps.add("");
-            camps.add("");
-            camps.add("");
+            // PreguntaLliure solo necesita tipus y enunciat
         }
 
         return String.join(":", camps);
@@ -224,8 +213,9 @@ public class EnquestaDAO {
 
     /**
      * Deserialitza una llista de preguntes des d'un string.
+     * Mètode públic per permetre reutilització en altres parts del sistema.
      */
-    private List<Pregunta> deserialitzarPreguntes(String preguntesStr, Enquesta enquesta) {
+    public List<Pregunta> deserialitzarPreguntes(String preguntesStr, Enquesta enquesta) {
         List<Pregunta> preguntes = new ArrayList<>();
         if (preguntesStr == null || preguntesStr.isEmpty()) {
             return preguntes;
@@ -243,13 +233,18 @@ public class EnquestaDAO {
 
     /**
      * Deserialitza una pregunta des d'un string.
+     * Format optimitzat:
+     * - PreguntaNumerica: tipus:enunciat:valorMin:valorMax
+     * - PreguntaUnicaOrdenada/NoOrdenada/ConjuntsNoOrdenada: tipus:enunciat:opcions
+     * - PreguntaLliure: tipus:enunciat
+     * Mètode públic per permetre reutilització en altres parts del sistema.
      */
-    private Pregunta deserialitzarPregunta(String preguntaStr, Enquesta enquesta) {
+    public Pregunta deserialitzarPregunta(String preguntaStr, Enquesta enquesta) {
         if (preguntaStr == null || preguntaStr.isEmpty()) {
             return null;
         }
 
-        String[] parts = preguntaStr.split(":", 5);
+        String[] parts = preguntaStr.split(":", -1);
         if (parts.length < 2) {
             return null;
         }
@@ -260,37 +255,66 @@ public class EnquestaDAO {
         try {
             switch (tipus) {
                 case "PreguntaNumerica":
-                    if (parts.length >= 4) {
+                    // Format: tipus:enunciat:valorMin:valorMax
+                    if (parts.length >= 4 && !parts[2].isEmpty() && !parts[3].isEmpty()) {
                         int valorMin = Integer.parseInt(parts[2]);
                         int valorMax = Integer.parseInt(parts[3]);
                         return new PreguntaNumerica(enunciat, enquesta, valorMin, valorMax);
                     }
                     break;
                 case "PreguntaUnicaOrdenada":
-                    if (parts.length >= 4) {
-                        List<String> opcions = CsvUtils.deserialitzarLlista(parts[3]);
+                    // Format: tipus:enunciat:opcions
+                    if (parts.length >= 3) {
+                        String opcionsStr = parts.length > 2 ? parts[2] : "";
+                        List<String> opcions = opcionsStr != null && !opcionsStr.isEmpty() 
+                            ? CsvUtils.deserialitzarLlista(opcionsStr) 
+                            : new ArrayList<>();
                         return new PreguntaUnicaOrdenada(enunciat, enquesta, opcions);
                     }
                     break;
                 case "PreguntaUnicaNoOrdenada":
-                    if (parts.length >= 4) {
-                        List<String> opcions = CsvUtils.deserialitzarLlista(parts[3]);
+                    // Format: tipus:enunciat:opcions
+                    if (parts.length >= 3) {
+                        String opcionsStr = parts.length > 2 ? parts[2] : "";
+                        List<String> opcions = opcionsStr != null && !opcionsStr.isEmpty() 
+                            ? CsvUtils.deserialitzarLlista(opcionsStr) 
+                            : new ArrayList<>();
                         return new PreguntaUnicaNoOrdenada(enunciat, enquesta, opcions);
                     }
                     break;
                 case "PreguntaConjuntsNoOrdenada":
-                    if (parts.length >= 4) {
-                        List<String> opcions = CsvUtils.deserialitzarLlista(parts[3]);
+                    // Format: tipus:enunciat:opcions
+                    if (parts.length >= 3) {
+                        String opcionsStr = parts.length > 2 ? parts[2] : "";
+                        List<String> opcions = opcionsStr != null && !opcionsStr.isEmpty() 
+                            ? CsvUtils.deserialitzarLlista(opcionsStr) 
+                            : new ArrayList<>();
                         return new PreguntaConjuntsNoOrdenada(enunciat, enquesta, opcions);
                     }
                     break;
                 case "PreguntaLliure":
+                    // Format: tipus:enunciat
                     return new PreguntaLliure(enunciat, enquesta);
             }
         } catch (Exception e) {
-            // Ignorar errors de parseig
+            // Log error pero continuar intentant carregar altres preguntes
+            System.err.println("Error deserialitzant pregunta: " + preguntaStr + " - " + e.getMessage());
         }
         return null;
+    }
+
+    private String formatData(Date data) {
+        return data != null ? String.valueOf(data.getTime()) : "";
+    }
+
+    private Date parsejarData(String value) {
+        try {
+            if (value == null || value.isBlank())
+                return null;
+            return new Date(Long.parseLong(value.trim()));
+        } catch (Exception e) {
+            return null;
+        }
     }
 }
 

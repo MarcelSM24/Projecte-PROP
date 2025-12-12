@@ -1,11 +1,8 @@
-package gestio.enquestes.persistencia.usuari;
+package gestio.enquestes.persistencia;
 
 import gestio.enquestes.domini.models.Administrador;
 import gestio.enquestes.domini.models.Contestador;
 import gestio.enquestes.domini.models.Usuari;
-import gestio.enquestes.persistencia.CsvUtils;
-import gestio.enquestes.persistencia.PathProvider;
-import gestio.enquestes.persistencia.PersistenciaException;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -19,7 +16,7 @@ import java.util.Map;
 public class UsuariDAO {
 
     private static final String NOM_FITXER = "usuaris";
-    private static final String[] CAPÇALERA = {"idUsuari", "nom", "email", "password", "actiu", "tipus"};
+    private static final String[] CAPÇALERA = {"idUsuari", "nom", "email", "password", "tipus"};
 
     // Cache en memòria
     private Map<String, Usuari> cache;
@@ -123,13 +120,12 @@ public class UsuariDAO {
         // Carregar dades
         for (int i = 1; i < línies.size(); i++) {
             var camps = línies.get(i);
-            if (camps.size() >= 6) {
+            if (camps.size() >= 5) {
                 String idUsuari = camps.get(0);
                 String nom = camps.get(1);
                 String email = camps.get(2);
                 String password = camps.get(3);
-                boolean actiu = Boolean.parseBoolean(camps.get(4));
-                String tipus = camps.size() > 5 ? camps.get(5) : "";
+                String tipus = camps.size() > 4 ? camps.get(4) : "";
 
                 if (idUsuari != null && !idUsuari.isEmpty()) {
                     Usuari usuari;
@@ -138,7 +134,6 @@ public class UsuariDAO {
                     } else {
                         usuari = new Contestador(idUsuari, nom, email, password);
                     }
-                    usuari.setActiu(actiu);
                     cache.put(idUsuari, usuari);
                 }
             }
@@ -158,7 +153,6 @@ public class UsuariDAO {
             línia.add(usuari.getNom());
             línia.add(usuari.getEmail());
             línia.add(usuari.getPassword());
-            línia.add(String.valueOf(usuari.isActiu()));
             línia.add(usuari instanceof Administrador ? "Administrador" : "Contestador");
             dades.add(línia);
         }

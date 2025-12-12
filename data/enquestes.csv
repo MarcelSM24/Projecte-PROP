@@ -1,2 +1,3 @@
-codiEnquesta;titol;descripcio;categoriaNom;creador;estat;dataCreacio;dataModificacio;preguntes
-1;Enquesta1;asdasd;Hola;m@g.com;ACTIVA;;;PreguntaNumerica:Hola:1:4:\|PreguntaUnicaNoOrdenada:hola:::asdasd\\\|sadasda\\\|asdasdasd\\\|\\\|sadasdas\|PreguntaConjuntsNoOrdenada:ei:::gol\\\|raqueta\\\|futbol\|PreguntaUnicaNoOrdenada:dfssdfs:::asda\\\|asdasd\\\|ada\\\|asd\|PreguntaLliure:sdfsfsdfsdfsdfsd:::
+codiEnquesta;titol;descripcio;categoriaNom;creador;dataCreacio;preguntes
+1;e1;jgjhfvjhfvjhv;Futbol;m@g.com;1765539310541;PreguntaNumerica:e1:1:10\|PreguntaLliure:e2\|PreguntaUnicaOrdenada:e3:r1\\\|r2\\\|r3\|PreguntaUnicaNoOrdenada:e4:r1\\\|r2\|PreguntaConjuntsNoOrdenada:e5:r1\\\|r2\\\|r3\\\|r4
+2;e1;jgjhfvjhfvjhv;Futbol;m@g.com;1765548412668;PreguntaNumerica:e1:1:10\|PreguntaLliure:e2\|PreguntaUnicaOrdenada:e3:r1\\\|r2\\\|r3\|PreguntaUnicaNoOrdenada:e4:r1\\\|r2\|PreguntaConjuntsNoOrdenada:e5:r1\\\|r2\\\|r3\\\|r4

@@ -174,7 +174,7 @@ public class CsvUtils {
      * @param línia Línia CSV a parsejar.
      * @return Llista de camps desescapats.
      */
-    private static List<String> parsejarLínia(String línia) {
+    public static List<String> parsejarLínia(String línia) {
         List<String> camps = new ArrayList<>();
         StringBuilder campActual = new StringBuilder();
         boolean dinsEscape = false;

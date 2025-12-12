@@ -1,9 +1,6 @@
-package gestio.enquestes.persistencia.resposta;
+package gestio.enquestes.persistencia;
 
 import gestio.enquestes.domini.models.*;
-import gestio.enquestes.persistencia.CsvUtils;
-import gestio.enquestes.persistencia.PathProvider;
-import gestio.enquestes.persistencia.PersistenciaException;
 
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -25,11 +22,13 @@ public class RespostaDAO {
 
     // Cache en memòria
     private Map<String, RespostaAEnquesta> cache;
+    private Map<String, Integer> cacheEnquestaCodi; // Mapa de idResposta -> codiEnquesta
     private boolean cacheCarregat;
     private int nextId;
 
     public RespostaDAO() {
         this.cache = new HashMap<>();
+        this.cacheEnquestaCodi = new HashMap<>();
         this.cacheCarregat = false;
         this.nextId = 1;
     }
@@ -44,10 +43,14 @@ public class RespostaDAO {
     public List<RespostaAEnquesta> carregarPerEnquesta(int codiEnquesta) throws PersistenciaException {
         carregarCacheSiCal();
         List<RespostaAEnquesta> resultat = new ArrayList<>();
-        for (RespostaAEnquesta resposta : cache.values()) {
-            // La referència a l'enquesta s'ha de restaurar després
-            // Per ara, assumim que totes les respostes són vàlides
-            resultat.add(resposta);
+        for (Map.Entry<String, RespostaAEnquesta> entry : cache.entrySet()) {
+            String idResposta = entry.getKey();
+            RespostaAEnquesta resposta = entry.getValue();
+            Integer codiEnquestaCache = cacheEnquestaCodi.get(idResposta);
+            // Només afegir respostes que pertanyen a aquesta enquesta específica
+            if (codiEnquestaCache != null && codiEnquestaCache.equals(codiEnquesta)) {
+                resultat.add(resposta);
+            }
         }
         return resultat;
     }
@@ -68,13 +71,37 @@ public class RespostaDAO {
      * Guarda una resposta al fitxer.
      *
      * @param resposta Resposta a guardar.
+     * @param codiEnquesta Codi de l'enquesta a la qual pertany la resposta.
      * @return ID assignat a la resposta.
      * @throws PersistenciaException si hi ha un error d'escriptura.
      */
-    public String guardar(RespostaAEnquesta resposta) throws PersistenciaException {
+    public String guardar(RespostaAEnquesta resposta, int codiEnquesta) throws PersistenciaException {
         carregarCacheSiCal();
+        
+        // Verificar si ja existeix una resposta idèntica per a aquesta enquesta específica
+        // Una resposta és idèntica si té el mateix contestador, la mateixa enquesta i les mateixes respostes
+        String emailContestador = resposta.getContestador() != null ? resposta.getContestador().getEmail() : null;
+        String respostesSerialitzades = serialitzarRespostes(resposta.getRespostes());
+        
+        // Buscar una resposta existent amb el mateix contestador, mateixa enquesta i mateixes respostes
+        for (Map.Entry<String, RespostaAEnquesta> entry : cache.entrySet()) {
+            String idExistent = entry.getKey();
+            RespostaAEnquesta r = entry.getValue();
+            Integer codiEnquestaCache = cacheEnquestaCodi.get(idExistent);
+            
+            // Verificar si és la mateixa resposta per a la mateixa enquesta
+            if (codiEnquestaCache != null && codiEnquestaCache.equals(codiEnquesta) &&
+                r.getContestador() != null && r.getContestador().getEmail().equals(emailContestador) &&
+                serialitzarRespostes(r.getRespostes()).equals(respostesSerialitzades)) {
+                // La resposta ja existeix per a aquesta enquesta, retornar el ID existent
+                return idExistent;
+            }
+        }
+        
+        // No existeix una resposta idèntica per a aquesta enquesta, crear una nova
         String id = generarId();
         cache.put(id, resposta);
+        cacheEnquestaCodi.put(id, codiEnquesta);
         guardarCache();
         return id;
     }
@@ -88,6 +115,7 @@ public class RespostaDAO {
     public void eliminar(String idResposta) throws PersistenciaException {
         carregarCacheSiCal();
         cache.remove(idResposta);
+        cacheEnquestaCodi.remove(idResposta);
         guardarCache();
     }
 
@@ -115,6 +143,7 @@ public class RespostaDAO {
      */
     private void carregarCache() throws PersistenciaException {
         cache.clear();
+        cacheEnquestaCodi.clear();
         var pathFitxer = PathProvider.getPathFitxer(NOM_FITXER);
         var línies = CsvUtils.llegirFitxer(pathFitxer);
 
@@ -132,10 +161,19 @@ public class RespostaDAO {
             if (camps.size() >= 4) {
                 String idResposta = camps.get(0);
                 String contestadorId = camps.get(1);
-                // enquestaCodiStr no es fa servir aquí; el domini restaurarà l'enquesta
-                /*String enquestaCodiStr = camps.get(2);*/ // mantenim columna per compatibilitat
-                String dataRespostaStr = camps.get(3);
+                String enquestaCodiStr = camps.size() > 2 ? camps.get(2) : "";
+                String dataRespostaStr = camps.size() > 3 ? camps.get(3) : "";
                 String respostesStr = camps.size() > 4 ? camps.get(4) : "";
+                
+                // Guardar codi de l'enquesta si existeix
+                if (enquestaCodiStr != null && !enquestaCodiStr.isEmpty()) {
+                    try {
+                        int codiEnquesta = Integer.parseInt(enquestaCodiStr);
+                        cacheEnquestaCodi.put(idResposta, codiEnquesta);
+                    } catch (NumberFormatException e) {
+                        // Ignorar si no es pot parsejar
+                    }
+                }
 
                 // Actualitzar nextId
                 if (idResposta.startsWith("R")) {
@@ -150,22 +188,30 @@ public class RespostaDAO {
                 }
 
                 // Crear resposta amb placeholders (les referències reals es restauraran al domini)
+                // contestadorId ara conté el email del contestador
+                String contestadorEmail = contestadorId != null && !contestadorId.isEmpty() 
+                    ? contestadorId 
+                    : "desconegut@placeholder";
                 Contestador placeholderContestador = new Contestador(
-                        contestadorId != null ? contestadorId : "desconegut",
-                        contestadorId != null ? contestadorId : "desconegut",
-                        (contestadorId != null ? contestadorId : "desconegut") + "@placeholder",
+                        "placeholder",
+                        "placeholder",
+                        contestadorEmail,
                         "placeholder1"); // contrasenya mínima 8 caràcters
 
                 List<RespostaAPregunta> respostes = deserialitzarRespostes(respostesStr);
-                RespostaAEnquesta resposta = new RespostaAEnquesta(placeholderContestador, null, respostes);
-
-                // Data de resposta
-                if (dataRespostaStr != null && !dataRespostaStr.isBlank()) {
-                    try {
-                        // No hi ha setter; es manté la data de creació per defecte
-                    } catch (Exception ignored) {
-                    }
+                
+                // Crear enquesta placeholder amb el nombre correcte de preguntes per poder crear RespostaAEnquesta
+                // Utilitzem codi -1 per evitar que afecti el generador d'IDs de les enquestes reals
+                Categoria catPlaceholder = new Categoria("placeholder");
+                Enquesta enquestaPlaceholder = new Enquesta(-1, "placeholder", "", catPlaceholder, "sistema", new java.util.Date());
+                // Afegir preguntes placeholder per igualar el nombre de respostes
+                for (int j = 0; j < respostes.size(); j++) {
+                    enquestaPlaceholder.afegirPregunta(new PreguntaLliure("placeholder", enquestaPlaceholder));
                 }
+                
+                RespostaAEnquesta resposta = new RespostaAEnquesta(placeholderContestador, enquestaPlaceholder, respostes);
+
+                // Data de resposta - es manté la data de creació per defecte (no hi ha setter)
 
                 cache.put(idResposta, resposta);
             }
@@ -186,8 +232,10 @@ public class RespostaDAO {
 
             línia.add(idResposta);
             línia.add(resposta.getContestador() != null ?
-                    resposta.getContestador().getIdUsuari() : "");
-            línia.add(""); // enquestaCodi - es pot millorar després
+                    resposta.getContestador().getEmail() : "");
+            // Guardar codi de l'enquesta
+            Integer codiEnquesta = cacheEnquestaCodi.get(idResposta);
+            línia.add(codiEnquesta != null ? String.valueOf(codiEnquesta) : "");
             línia.add(resposta.getDataResposta() != null ?
                     resposta.getDataResposta().format(DATE_FORMATTER) : "");
             línia.add(serialitzarRespostes(resposta.getRespostes()));
@@ -200,8 +248,9 @@ public class RespostaDAO {
 
     /**
      * Serialitza una llista de respostes a preguntes a un string.
+     * Mètode públic per permetre reutilització en altres parts del sistema.
      */
-    private String serialitzarRespostes(List<RespostaAPregunta> respostes) {
+    public String serialitzarRespostes(List<RespostaAPregunta> respostes) {
         if (respostes == null || respostes.isEmpty()) {
             return "";
         }
@@ -214,8 +263,15 @@ public class RespostaDAO {
 
     /**
      * Serialitza una resposta a pregunta a un string.
+     * Format optimitzat:
+     * - RespostaNumerica: tipus:valor:max:min
+     * - RespostaUnicaOrdenada: tipus:index:numOpcions
+     * - RespostaUnicaNoOrdenada: tipus:index
+     * - RespostaConjuntsNoOrdenada: tipus:indices:numOpcions
+     * - RespostaLliure: tipus:text
+     * Mètode públic per permetre reutilització en altres parts del sistema.
      */
-    private String serialitzarResposta(RespostaAPregunta resposta) {
+    public String serialitzarResposta(RespostaAPregunta resposta) {
         List<String> camps = new ArrayList<>();
 
         if (resposta instanceof RespostaNumerica) {
@@ -229,13 +285,10 @@ public class RespostaDAO {
             camps.add("RespostaUnicaOrdenada");
             camps.add(String.valueOf(ruo.getOpcioEscollida()));
             camps.add(String.valueOf(ruo.getNumOpcions()));
-            camps.add("");
         } else if (resposta instanceof RespostaUnicaNoOrdenada) {
             RespostaUnicaNoOrdenada runo = (RespostaUnicaNoOrdenada) resposta;
             camps.add("RespostaUnicaNoOrdenada");
             camps.add(String.valueOf(runo.getOpcioEscollida()));
-            camps.add("");
-            camps.add("");
         } else if (resposta instanceof RespostaConjuntsNoOrdenada) {
             RespostaConjuntsNoOrdenada rcno = (RespostaConjuntsNoOrdenada) resposta;
             camps.add("RespostaConjuntsNoOrdenada");
@@ -245,18 +298,10 @@ public class RespostaDAO {
             }
             camps.add(CsvUtils.serialitzarLlista(indicesStr));
             camps.add(String.valueOf(rcno.getNumOpcions()));
-            camps.add("");
         } else if (resposta instanceof RespostaLliure) {
             RespostaLliure rl = (RespostaLliure) resposta;
             camps.add("RespostaLliure");
             camps.add(rl.getContingut() != null ? rl.getContingut() : "");
-            camps.add("");
-            camps.add("");
-        } else {
-            camps.add("Desconegut");
-            camps.add("");
-            camps.add("");
-            camps.add("");
         }
 
         return String.join(":", camps);
@@ -264,8 +309,9 @@ public class RespostaDAO {
 
     /**
      * Deserialitza una llista de respostes a preguntes des d'un string serialitzat.
+     * Mètode públic per permetre reutilització en altres parts del sistema.
      */
-    private List<RespostaAPregunta> deserialitzarRespostes(String respostesStr) {
+    public List<RespostaAPregunta> deserialitzarRespostes(String respostesStr) {
         List<RespostaAPregunta> respostes = new ArrayList<>();
         if (respostesStr == null || respostesStr.isEmpty()) {
             return respostes;
@@ -282,8 +328,15 @@ public class RespostaDAO {
 
     /**
      * Deserialitza una resposta individual a partir del format utilitzat a serialitzarResposta.
+     * Format optimitzat:
+     * - RespostaNumerica: tipus:valor:max:min
+     * - RespostaUnicaOrdenada: tipus:index:numOpcions
+     * - RespostaUnicaNoOrdenada: tipus:index
+     * - RespostaConjuntsNoOrdenada: tipus:indices:numOpcions
+     * - RespostaLliure: tipus:text
+     * Mètode públic per permetre reutilització en altres parts del sistema.
      */
-    private RespostaAPregunta deserialitzarResposta(String respostaStr) {
+    public RespostaAPregunta deserialitzarResposta(String respostaStr) {
         if (respostaStr == null || respostaStr.isEmpty()) {
             return null;
         }
@@ -292,28 +345,40 @@ public class RespostaDAO {
         try {
             switch (tipus) {
                 case "RespostaNumerica": {
-                    int valor = Integer.parseInt(camps[1]);
-                    int max = Integer.parseInt(camps[2]);
-                    int min = Integer.parseInt(camps[3]);
-                    return new RespostaNumerica(valor, max, min);
+                    if (camps.length >= 4) {
+                        int valor = Integer.parseInt(camps[1]);
+                        int max = Integer.parseInt(camps[2]);
+                        int min = Integer.parseInt(camps[3]);
+                        return new RespostaNumerica(valor, max, min);
+                    }
+                    break;
                 }
                 case "RespostaUnicaOrdenada": {
-                    int index = Integer.parseInt(camps[1]);
-                    int numOpcions = Integer.parseInt(camps[2]);
-                    return new RespostaUnicaOrdenada(index, numOpcions);
+                    if (camps.length >= 3) {
+                        int index = Integer.parseInt(camps[1]);
+                        int numOpcions = Integer.parseInt(camps[2]);
+                        return new RespostaUnicaOrdenada(index, numOpcions);
+                    }
+                    break;
                 }
                 case "RespostaUnicaNoOrdenada": {
-                    int index = Integer.parseInt(camps[1]);
-                    return new RespostaUnicaNoOrdenada(index);
+                    if (camps.length >= 2) {
+                        int index = Integer.parseInt(camps[1]);
+                        return new RespostaUnicaNoOrdenada(index);
+                    }
+                    break;
                 }
                 case "RespostaConjuntsNoOrdenada": {
-                    List<String> idxStrings = CsvUtils.deserialitzarLlista(camps[1]);
-                    List<Integer> idxs = new ArrayList<>();
-                    for (String s : idxStrings) {
-                        if (!s.isBlank()) idxs.add(Integer.parseInt(s));
+                    if (camps.length >= 3) {
+                        List<String> idxStrings = CsvUtils.deserialitzarLlista(camps[1]);
+                        List<Integer> idxs = new ArrayList<>();
+                        for (String s : idxStrings) {
+                            if (!s.isBlank()) idxs.add(Integer.parseInt(s));
+                        }
+                        int numOpcions = Integer.parseInt(camps[2]);
+                        return new RespostaConjuntsNoOrdenada(idxs, numOpcions);
                     }
-                    int numOpcions = Integer.parseInt(camps[2]);
-                    return new RespostaConjuntsNoOrdenada(idxs, numOpcions);
+                    break;
                 }
                 case "RespostaLliure": {
                     String text = camps.length > 1 ? camps[1] : "";
@@ -325,6 +390,7 @@ public class RespostaDAO {
         } catch (Exception e) {
             return null;
         }
+        return null;
     }
 }
 

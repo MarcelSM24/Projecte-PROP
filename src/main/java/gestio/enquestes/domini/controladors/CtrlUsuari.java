@@ -45,6 +45,8 @@ public class CtrlUsuari {
 
         if (idUsuari == null || idUsuari.trim().isEmpty()) {
             idUsuari = String.valueOf(proximId++);
+        } else {
+            actualitzarProximId(idUsuari);
         }
 
         Administrador admin = new Administrador(idUsuari, nom, email, password);
@@ -79,6 +81,8 @@ public class CtrlUsuari {
 
         if (idUsuari == null || idUsuari.trim().isEmpty()) {
             idUsuari = String.valueOf(proximId++);
+        } else {
+            actualitzarProximId(idUsuari);
         }
 
         Contestador contestador = new Contestador(idUsuari, nom, email, password);
@@ -129,13 +133,11 @@ public class CtrlUsuari {
      *
      * @param rol   Rol de l'usuari ("Administrador", "Contestador" o null per a
      *              tots)
-     * @param estat Estat de l'usuari (true per actiu, false per inactiu, null per a
-     *              tots)
      * @param nom   Nom de l'usuari (coincidència parcial, case-insensitive, o null
      *              per a no filtrar)
      * @return Llista d'usuaris que compleixen els criteris
      */
-    public List<Usuari> consultarUsuaris(String requestorEmail, String rol, Boolean estat, String nom) {
+    public List<Usuari> consultarUsuaris(String requestorEmail, String rol, String nom) {
         if (!administradors.containsKey(requestorEmail)) {
             throw new IllegalArgumentException("Accés denegat: Només els administradors poden realitzar aquesta acció");
         }
@@ -144,7 +146,7 @@ public class CtrlUsuari {
         // Afegir administradors si el rol és null o "Administrador"
         if (rol == null || "Administrador".equalsIgnoreCase(rol)) {
             for (Administrador admin : administradors.values()) {
-                if (compleixFiltres(admin, estat, nom)) {
+                if (compleixFiltres(admin, nom)) {
                     resultats.add(admin);
                 }
             }
@@ -153,7 +155,7 @@ public class CtrlUsuari {
         // Afegir contestadors si el rol és null o "Contestador"
         if (rol == null || "Contestador".equalsIgnoreCase(rol)) {
             for (Contestador contestador : contestadors.values()) {
-                if (compleixFiltres(contestador, estat, nom)) {
+                if (compleixFiltres(contestador, nom)) {
                     resultats.add(contestador);
                 }
             }
@@ -165,12 +167,7 @@ public class CtrlUsuari {
     /**
      * Comprova si un usuari compleix els filtres d'estat i nom.
      */
-    private boolean compleixFiltres(Usuari usuari, Boolean estat, String nom) {
-        // Filtre per estat
-        if (estat != null && usuari.isActiu() != estat) {
-            return false;
-        }
-
+    private boolean compleixFiltres(Usuari usuari, String nom) {
         // Filtre per nom
         if (nom != null && !nom.isEmpty()) {
             if (!usuari.getNom().toLowerCase().contains(nom.toLowerCase())) {
@@ -188,15 +185,13 @@ public class CtrlUsuari {
      * @param nouNom       Nou nom (o null per no modificar)
      * @param nouEmail     Nou email (o null per no modificar)
      * @param nouPassword  Nova contrasenya (o null per no modificar)
-     * @param nouActiu     Nou estat (o null per no modificar)
      * @throws IllegalArgumentException si l'usuari no existeix, no és un
      *                                  contestador,
      *                                  el nou email ja està en ús o les dades són
      *                                  invàlides
      */
     public void modificarUsuari(String requestorEmail, String currentEmail, String nouNom, String nouEmail,
-            String nouPassword,
-            Boolean nouActiu) {
+            String nouPassword) {
         boolean esAdminRequestor = administradors.containsKey(requestorEmail);
         boolean esSelfModification = requestorEmail.equals(currentEmail);
         if (!esAdminRequestor && !esSelfModification) {
@@ -233,21 +228,6 @@ public class CtrlUsuari {
             usuari.setNom(nouNom);
         if (nouPassword != null)
             usuari.setPassword(nouPassword);
-        // Només permetem canviar l'estat si és admin i NO és ell mateix (o si és ell
-        // mateix però som flexibles...
-        // millor: un usuari no es pot bloquejar a si mateix excepte si és contestador i
-        // vol donar-se de baixa?
-        // Per simplificar: Si és self-modif, ignorem el canvi d'estat per evitar
-        // bloquejos accidentals,
-        // a menys que sigui un admin modificant un altre usuari.
-
-        if (nouActiu != null) {
-            if (esAdminRequestor && !esSelfModification) {
-                usuari.setActiu(nouActiu);
-            }
-            // Si és self-modification, generalment no deixem canviar l'estat per "modificar
-            // perfil".
-        }
 
         // Gestionar canvi d'email (re-keying)
         if (nouEmail != null && !nouEmail.equals(currentEmail)) {
@@ -259,6 +239,21 @@ public class CtrlUsuari {
                 contestadors.remove(currentEmail);
                 contestadors.put(nouEmail, (Contestador) usuari);
             }
+        }
+    }
+
+    /**
+     * Ajusta el proper ID numèric a partir d'un ID existent carregat.
+     * Evita reutilitzar IDs quan es creen nous usuaris després de carregar dades.
+     */
+    private void actualitzarProximId(String idUsuari) {
+        try {
+            int idNumeric = Integer.parseInt(idUsuari);
+            if (idNumeric >= proximId) {
+                proximId = idNumeric + 1;
+            }
+        } catch (NumberFormatException ignored) {
+            // Si l'ID no és numèric, no modifiquem el comptador.
         }
     }
 
@@ -309,14 +304,6 @@ public class CtrlUsuari {
             throw new IllegalArgumentException("Credencials incorrectes");
         }
 
-        // Validar si ja està connectat
-        if (usuari.isActiu()) {
-            throw new IllegalArgumentException("L'usuari ja està connectat");
-        }
-
-        // Marcar com a connectat
-        usuari.setActiu(true);
-
         return usuari;
     }
 
@@ -327,7 +314,7 @@ public class CtrlUsuari {
      * @throws IllegalArgumentException si l'usuari no existeix o no està connectat
      */
     public void tancarSessio(String email) {
-        Usuari usuari = null;
+        Usuari usuari  = null;
 
         // Buscar l'usuari
         if (administradors.containsKey(email)) {
@@ -337,13 +324,5 @@ public class CtrlUsuari {
         } else {
             throw new IllegalArgumentException("No existeix cap usuari amb l'email '" + email + "'");
         }
-
-        // Validar si està connectat
-        if (!usuari.isActiu()) {
-            throw new IllegalArgumentException("L'usuari no està connectat");
-        }
-
-        // Marcar com a desconnectat
-        usuari.setActiu(false);
     }
 }

@@ -1,3 +1,7 @@
-idUsuari;nom;email;password;actiu;tipus
-1;Marcel;m@g.com;12345678;true;Administrador
-2;Antonio;a@g.com;12345678;false;Contestador
+idUsuari;nom;email;password;tipus
+1;Marcel;m@g.com;12345678;Administrador
+2;Antonio;a@g.com;12345678;Contestador
+3;Bollo;b@g.com;12345678;Contestador
+4;Carmen;c@g.com;12345678;Contestador
+5;Empanada;e@g.com;12345678;Contestador
+6;Flor;f@g.com;12345678;Administrador

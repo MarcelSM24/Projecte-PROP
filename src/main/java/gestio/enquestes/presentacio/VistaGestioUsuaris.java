@@ -215,19 +215,10 @@ public class VistaGestioUsuaris extends JFrame {
         JPasswordField txtPassword = new JPasswordField();
         Estils.aplicarEstilTextField(txtPassword);
 
-        // Checkbox Actiu (desactivat si és el propi admin)
-        JCheckBox chkActiu = new JCheckBox("Actiu", true); // Assumim true per defecte, caldria carregar-ho
-        chkActiu.setFont(Estils.FONT_TEXT);
-        if (esAdmin) {
-            chkActiu.setEnabled(false);
-            chkActiu.setToolTipText("No pots desactivar el teu propi compte");
-        }
-
         Object[] message = {
                 "Nom:", txtNom,
                 "Email:", txtEmail,
-                "Nova Password (deixa en blanc per no canviar):", txtPassword,
-                chkActiu
+                "Nova Password (deixa en blanc per no canviar):", txtPassword
         };
 
         int option = JOptionPane.showConfirmDialog(this, message, "Modificar Usuari",
@@ -238,9 +229,8 @@ public class VistaGestioUsuaris extends JFrame {
                 String nouEmail = txtEmail.getText().trim().isEmpty() ? null : txtEmail.getText();
                 String nouPassword = txtPassword.getPassword().length == 0 ? null
                         : new String(txtPassword.getPassword());
-                Boolean nouActiu = esAdmin ? null : chkActiu.isSelected();
 
-                ctrlPresentacio.modificarUsuari(adminEmail, emailActual, nouNom, nouEmail, nouPassword, nouActiu);
+                ctrlPresentacio.modificarUsuari(adminEmail, emailActual, nouNom, nouEmail, nouPassword);
                 JOptionPane.showMessageDialog(this, "Usuari modificat correctament!");
                 actualitzarDades();
             } catch (Exception ex) {

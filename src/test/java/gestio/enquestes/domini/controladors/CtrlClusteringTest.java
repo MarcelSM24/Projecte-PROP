@@ -22,7 +22,7 @@ public class CtrlClusteringTest {
 
         // Executar amb k=null (automàtic)
         String id = null;
-        id = ctrl.executarClustering(enquesta, null, "kmeans-random");
+        id = ctrl.executarClustering(enquesta.getCodiEnquesta(), 0, "kmeans-random");
 
         assertNotNull(id);
         Clustering c = ctrl.getClustering(id);

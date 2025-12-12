@@ -21,6 +21,19 @@ public class Enquesta {
 
     /** Generador automàtic d'identificadors únics per a enquestes. */
     private static int nextCodi = 1;
+    
+    /**
+     * Inicialitza el generador d'IDs basant-se en el màxim ID existent.
+     * Aquest mètode s'ha de cridar després de carregar totes les enquestes des de persistència
+     * per assegurar que els nous IDs siguin consecutius.
+     * 
+     * @param maxCodiExistents Màxim codi d'enquesta existent
+     */
+    public static void inicialitzarNextCodi(int maxCodiExistents) {
+        if (maxCodiExistents >= nextCodi) {
+            nextCodi = maxCodiExistents + 1;
+        }
+    }
 
     /** Identificador únic de l’enquesta. */
     private final int codiEnquesta;
@@ -38,7 +51,6 @@ public class Enquesta {
     private String creador;
 
     /** Estat actual de l’enquesta (activa o inactiva). */
-    private TipusEstat estat;
 
     /** Llista de preguntes que formen l’enquesta. */
     private List<Pregunta> preguntes;
@@ -50,7 +62,6 @@ public class Enquesta {
     private final Date dataCreacio;
 
     /** Darrera data de modificació de l’enquesta. */
-    private Date dataModificacio;
 
     /**
      * Crea una nova enquesta amb el títol, descripció, categoria i creador especificats.
@@ -61,16 +72,26 @@ public class Enquesta {
      * @param creador    Nom del creador de l’enquesta.
      */
     public Enquesta(String titol, String descripcio, Categoria categoria, String creador) {
-        this.codiEnquesta = nextCodi++;
+        this(nextCodi++, titol, descripcio, categoria, creador, new Date());
+    }
+
+    /**
+     * Constructora amb control complet (ús per restaurar enquestes des de persistència).
+     */
+    public Enquesta(int codiEnquesta, String titol, String descripcio, Categoria categoria, String creador,
+            Date dataCreacio) {
+        this.codiEnquesta = codiEnquesta;
         this.titol = titol != null ? titol.trim() : null;
         this.descripcio = descripcio;
         this.categoria = categoria;
         this.creador = creador != null ? creador.trim() : null;
-        this.estat = TipusEstat.ACTIVA;
         this.preguntes = new ArrayList<>();
         this.respostesAEnquesta = new ArrayList<>();
-        this.dataCreacio = new Date();
-        this.dataModificacio = new Date();
+        this.dataCreacio = dataCreacio != null ? new Date(dataCreacio.getTime()) : new Date();
+        // Només actualitzar nextCodi si el codi és vàlid (positiu) per evitar que els placeholders afectin el contador
+        if (codiEnquesta > 0 && codiEnquesta >= nextCodi) {
+            nextCodi = codiEnquesta + 1;
+        }
     }
 
     // --- Getters ---
@@ -91,7 +112,10 @@ public class Enquesta {
     public String getCreador() { return creador; }
 
     /** @return Estat actual de l’enquesta. */
-    public TipusEstat getEstat() { return estat; }
+
+    /** @return Data de creació. */
+    public Date getDataCreacio() { return new Date(dataCreacio.getTime()); }
+
 
     /** @return Llista immutable de preguntes de l’enquesta. */
     public List<Pregunta> getPreguntes() { return Collections.unmodifiableList(preguntes); }
@@ -127,7 +151,6 @@ public class Enquesta {
     public void afegirPregunta(Pregunta p) {
         Objects.requireNonNull(p, "pregunta no pot ser null");
         preguntes.add(p);
-        dataModificacio = new Date();
     }
 
     /**
@@ -139,7 +162,6 @@ public class Enquesta {
     public void eliminarPregunta(int index) {
         if (index < 0 || index >= preguntes.size()) throw new IndexOutOfBoundsException("Índex pregunta invàlid");
         preguntes.remove(index);
-        dataModificacio = new Date();
     }
 
     /**
@@ -152,7 +174,6 @@ public class Enquesta {
     public void actualitzarPregunta(int index, Pregunta nova) {
         if (index < 0 || index >= preguntes.size()) throw new IndexOutOfBoundsException("Índex pregunta invàlid");
         preguntes.set(index, nova);
-        dataModificacio = new Date();
     }
 
     // --- Gestió de metadades ---
@@ -184,7 +205,20 @@ public class Enquesta {
             if (novaDescripcio != null) this.descripcio = novaDescripcio;
             if (novaCategoria != null) this.categoria = novaCategoria;
         }
-        this.dataModificacio = new Date();
+    }
+
+    /**
+     * Actualitza la referència de la categoria de l'enquesta.
+     * Aquest mètode s'utilitza quan es modifica una categoria existent
+     * per mantenir la consistència de les referències.
+     *
+     * @param novaCategoria Nova referència a la categoria (actualitzada).
+     */
+    public void actualitzarReferenciaCategoria(Categoria novaCategoria) {
+        if (novaCategoria != null && this.categoria != null &&
+            this.categoria.getNom().equalsIgnoreCase(novaCategoria.getNom())) {
+            this.categoria = novaCategoria;
+        }
     }
 
     // --- Gestió de respostes ---
@@ -203,7 +237,6 @@ public class Enquesta {
             throw new IllegalArgumentException("La resposta no té el mateix nombre de valors que preguntes (" + preguntes.size() + ").");
         }
         respostesAEnquesta.add(r);
-        this.dataModificacio = new Date();
     }
 
     /**
@@ -219,12 +252,6 @@ public class Enquesta {
     public boolean esEditable() { return respostesAEnquesta.isEmpty(); }
 
     /**
-     * Desactiva l’enquesta, canviant-ne l'estat a {@link TipusEstat#INACTIVA}.
-     */
-    public void desactivar() {
-        this.estat = TipusEstat.INACTIVA;
-        this.dataModificacio = new Date();
-    }
 
     /**
      * Valida si es pot eliminar l’enquesta. Només es permet esborrar si
@@ -250,7 +277,6 @@ public class Enquesta {
                 ", titol='" + titol + '\'' +
                 ", categoria='" + categoria + '\'' +
                 ", creador='" + creador + '\'' +
-                ", estat=" + estat +
                 ", preguntes=" + preguntes.size() +
                 ", respostes=" + respostesAEnquesta.size() +
                 '}';

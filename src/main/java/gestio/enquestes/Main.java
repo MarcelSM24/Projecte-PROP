@@ -1,13 +1,14 @@
-package gestio.enquestes.drivers;
+package gestio.enquestes;
 
 import gestio.enquestes.presentacio.CtrlPresentacio;
 
 import javax.swing.*;
 
 /**
- * Driver principal per executar la capa de presentació (Interfície Gràfica).
+ * Classe principal per executar l'aplicació de gestió d'enquestes.
+ * Inicia la interfície gràfica d'usuari (GUI).
  */
-public class PresentacioDriver {
+public class Main {
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {

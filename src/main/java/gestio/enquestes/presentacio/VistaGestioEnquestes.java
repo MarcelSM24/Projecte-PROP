@@ -43,11 +43,6 @@ public class VistaGestioEnquestes extends JFrame {
             btnVeure.addActionListener(e -> veureEnquestesCreades());
             add(btnVeure);
 
-            JButton btnVeureRespostes = new JButton("Veure Respostes Enquesta");
-            Estils.aplicarEstilBoto(btnVeureRespostes, false);
-            btnVeureRespostes.addActionListener(e -> veureRespostesEnquesta());
-            add(btnVeureRespostes);
-
             JButton btnImportar = new JButton("Importar Enquesta CSV");
             Estils.aplicarEstilBoto(btnImportar, false);
             btnImportar.addActionListener(e -> importarEnquestaCSV());
@@ -324,63 +319,6 @@ public class VistaGestioEnquestes extends JFrame {
                 }
             }
 
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "Error recuperant respostes: " + ex.getMessage(), "Error",
-                    JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    private void veureRespostesEnquesta() {
-        try {
-            java.util.List<java.util.Map<String, Object>> enquestes = ctrlPresentacio.obtenirTotesEnquestes();
-
-            if (enquestes.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "No hi ha cap enquesta creada.", "Informació",
-                        JOptionPane.INFORMATION_MESSAGE);
-                return;
-            }
-
-            VistaSeleccioEnquesta dialog = new VistaSeleccioEnquesta(this, "Veure Respostes", enquestes);
-            dialog.setVisible(true);
-            Integer idEnquesta = dialog.getIdSeleccionat();
-
-            if (idEnquesta != null) {
-                String titolEnquesta = "";
-                for (java.util.Map<String, Object> e : enquestes) {
-                    if (e.get("id").equals(idEnquesta)) {
-                        titolEnquesta = (String) e.get("titol");
-                        break;
-                    }
-                }
-
-                java.util.List<java.util.Map<String, Object>> respostes = ctrlPresentacio
-                        .obtenirInfoRespostes(idEnquesta);
-
-                if (respostes.isEmpty()) {
-                    JOptionPane.showMessageDialog(this, "Aquesta enquesta encara no té cap resposta.", "Informació",
-                            JOptionPane.INFORMATION_MESSAGE);
-                    return;
-                }
-
-                String[] opcionsRespostes = respostes.stream()
-                        .map(r -> r.get("emailContestador") + " (" + r.get("nomContestador") + ") - "
-                                + r.get("dataResposta"))
-                        .toArray(String[]::new);
-
-                String seleccioResposta = (String) JOptionPane.showInputDialog(
-                        this,
-                        "Selecciona una resposta per veure els detalls:",
-                        "Respostes de l'Enquesta",
-                        JOptionPane.QUESTION_MESSAGE,
-                        null,
-                        opcionsRespostes,
-                        opcionsRespostes[0]);
-
-                if (seleccioResposta != null) {
-                    String email = seleccioResposta.split(" \\(")[0];
-                    mostrarDetallRespostes(idEnquesta, email, titolEnquesta);
-                }
-            }
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, "Error recuperant respostes: " + ex.getMessage(), "Error",
                     JOptionPane.ERROR_MESSAGE);

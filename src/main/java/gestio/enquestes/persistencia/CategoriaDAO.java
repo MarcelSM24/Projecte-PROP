@@ -1,9 +1,6 @@
-package gestio.enquestes.persistencia.categoria;
+package gestio.enquestes.persistencia;
 
 import gestio.enquestes.domini.models.Categoria;
-import gestio.enquestes.persistencia.CsvUtils;
-import gestio.enquestes.persistencia.PathProvider;
-import gestio.enquestes.persistencia.PersistenciaException;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -59,6 +56,21 @@ public class CategoriaDAO {
     public void guardar(Categoria categoria) throws PersistenciaException {
         carregarCacheSiCal();
         cache.put(categoria.getNom(), categoria);
+        guardarCache();
+    }
+
+    /**
+     * Guarda totes les categories al fitxer de cop.
+     * Aquest mètode substitueix tot el contingut del fitxer amb les categories proporcionades.
+     *
+     * @param categories Llista de totes les categories a guardar.
+     * @throws PersistenciaException si hi ha un error d'escriptura.
+     */
+    public void guardarTotes(List<Categoria> categories) throws PersistenciaException {
+        cache.clear();
+        for (Categoria categoria : categories) {
+            cache.put(categoria.getNom(), categoria);
+        }
         guardarCache();
     }
 

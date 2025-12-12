@@ -62,8 +62,11 @@ public class VistaSeleccioEnquesta extends JDialog {
 
         add(panelFiltre, BorderLayout.NORTH);
 
-        // Taula
-        String[] columnes = { "ID", "Títol", "Categoria" };
+        // Taula - detectar si hi ha dataResposta per determinar les columnes
+        boolean teDataResposta = !totesEnquestes.isEmpty() && totesEnquestes.get(0).containsKey("dataResposta");
+        String[] columnes = teDataResposta 
+            ? new String[] { "ID", "Títol", "Categoria", "Data Resposta" }
+            : new String[] { "ID", "Títol", "Categoria", "Data Creació" };
         model = new DefaultTableModel(columnes, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -107,7 +110,20 @@ public class VistaSeleccioEnquesta extends JDialog {
     private void actualitzarTaula(List<Map<String, Object>> dades) {
         model.setRowCount(0);
         for (Map<String, Object> e : dades) {
-            model.addRow(new Object[] { e.get("id"), e.get("titol"), e.get("categoria") });
+            // Determinar quina data mostrar: dataResposta si existeix, sinó dataCreacio
+            String dataMostrar = "";
+            if (e.containsKey("dataResposta") && e.get("dataResposta") != null && !e.get("dataResposta").toString().isEmpty()) {
+                dataMostrar = e.get("dataResposta").toString();
+            } else if (e.containsKey("dataCreacio") && e.get("dataCreacio") != null) {
+                dataMostrar = e.get("dataCreacio").toString();
+            }
+            
+            model.addRow(new Object[] { 
+                e.get("id"), 
+                e.get("titol"), 
+                e.get("categoria"),
+                dataMostrar
+            });
         }
     }
 

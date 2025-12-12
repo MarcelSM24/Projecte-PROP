@@ -26,6 +26,7 @@ public class VistaEnquestaActual extends JFrame {
     private JButton btnClonar;
     private JButton btnEliminar;
     private JButton btnClustering;
+    private JButton btnVeureRespostes;
     private JButton btnTornar;
 
     public VistaEnquestaActual(CtrlPresentacio ctrlPresentacio) {
@@ -136,6 +137,11 @@ public class VistaEnquestaActual extends JFrame {
         btnClustering.addActionListener(e -> ctrlPresentacio.sincronitzacioVistaClustering());
         panelBotons.add(btnClustering);
 
+        btnVeureRespostes = new JButton("Veure Respostes");
+        Estils.aplicarEstilBoto(btnVeureRespostes, false);
+        btnVeureRespostes.addActionListener(e -> veureRespostesEnquestaActual());
+        panelBotons.add(btnVeureRespostes);
+
         // 4. Navegació
         btnTornar = new JButton("Tornar");
         Estils.aplicarEstilBoto(btnTornar, true);
@@ -170,6 +176,9 @@ public class VistaEnquestaActual extends JFrame {
         btnExportarEnquesta.setVisible(false);
         btnClustering.setVisible(false);
         btnExportarResultats.setVisible(false);
+        
+        // Veure Respostes sempre visible (per veure respostes de l'enquesta actual)
+        btnVeureRespostes.setVisible(true);
 
         // Sempre visibles
         btnTornar.setVisible(true);
@@ -529,6 +538,130 @@ public class VistaEnquestaActual extends JFrame {
 
     public void ferVisible() {
         setVisible(true);
+    }
+
+    private void veureRespostesEnquestaActual() {
+        try {
+            Integer idEnquesta = ctrlPresentacio.getIdEnquestaActual();
+            if (idEnquesta == null) {
+                JOptionPane.showMessageDialog(this, "No hi ha cap enquesta seleccionada.", "Avís",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            Map<String, Object> infoEnquesta = ctrlPresentacio.obtenirInfoEnquestaActual(idEnquesta);
+            String titolEnquesta = (String) infoEnquesta.get("titol");
+
+            java.util.List<java.util.Map<String, Object>> respostes = ctrlPresentacio
+                    .obtenirInfoRespostes(idEnquesta);
+
+            if (respostes.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Aquesta enquesta encara no té cap resposta.", "Informació",
+                        JOptionPane.INFORMATION_MESSAGE);
+                return;
+            }
+
+            String[] opcionsRespostes = respostes.stream()
+                    .map(r -> r.get("emailContestador") + " (" + r.get("nomContestador") + ") - "
+                            + r.get("dataResposta"))
+                    .toArray(String[]::new);
+
+            String seleccioResposta = (String) JOptionPane.showInputDialog(
+                    this,
+                    "Selecciona una resposta per veure els detalls:",
+                    "Respostes de l'Enquesta: " + titolEnquesta,
+                    JOptionPane.QUESTION_MESSAGE,
+                    null,
+                    opcionsRespostes,
+                    opcionsRespostes.length > 0 ? opcionsRespostes[0] : null);
+
+            if (seleccioResposta != null) {
+                String email = seleccioResposta.split(" \\(")[0];
+                mostrarDetallRespostes(idEnquesta, email, titolEnquesta);
+            }
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Error recuperant respostes: " + ex.getMessage(), "Error",
+                    JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void mostrarDetallRespostes(int idEnquesta, String email, String titolEnquesta) {
+        try {
+            java.util.List<java.util.Map<String, Object>> respostes = ctrlPresentacio.obtenirRespostaUsuari(idEnquesta,
+                    email);
+
+            StringBuilder sb = new StringBuilder();
+            sb.append("Respostes per a: ").append(titolEnquesta).append("\n");
+            sb.append("Contestador: ").append(email).append("\n\n");
+
+            int i = 1;
+            for (java.util.Map<String, Object> resp : respostes) {
+                sb.append("Pregunta ").append(i).append(": ");
+                // Intentem obtenir enunciat si existeix, si no mostrem index
+                if (resp.containsKey("enunciat")) {
+                    sb.append(resp.get("enunciat"));
+                } else if (resp.containsKey("pregunta")) {
+                    sb.append(resp.get("pregunta"));
+                } else {
+                    sb.append("(Sense enunciat)");
+                }
+                sb.append("\n");
+
+                sb.append("Resposta: ");
+                if (resp.containsKey("valor")) {
+                    sb.append(resp.get("valor"));
+                } else if (resp.containsKey("resposta")) {
+                    sb.append(resp.get("resposta"));
+                } else {
+                    // Fallback: mostrar tot el mapa
+                    sb.append(resp.toString());
+                }
+                sb.append("\n\n");
+                i++;
+            }
+
+            JTextArea textArea = new JTextArea(sb.toString());
+            textArea.setEditable(false);
+            textArea.setLineWrap(true);
+            textArea.setWrapStyleWord(true);
+            textArea.setFont(new Font("SansSerif", Font.PLAIN, 14));
+
+            JScrollPane scrollPane = new JScrollPane(textArea);
+            scrollPane.setPreferredSize(new Dimension(500, 400));
+
+            Object[] options = { "Tancar", "Exportar Respostes CSV" };
+            int choice = JOptionPane.showOptionDialog(this,
+                    scrollPane,
+                    "Detall de Respostes",
+                    JOptionPane.DEFAULT_OPTION,
+                    JOptionPane.INFORMATION_MESSAGE,
+                    null,
+                    options,
+                    options[0]);
+
+            if (choice == 1) { // Exportar Respostes CSV
+                JFileChooser fileChooser = new JFileChooser();
+                fileChooser.setDialogTitle("Exportar Respostes a CSV");
+                int result = fileChooser.showSaveDialog(this);
+                if (result == JFileChooser.APPROVE_OPTION) {
+                    try {
+                        String path = fileChooser.getSelectedFile().getAbsolutePath();
+                        if (!path.endsWith(".csv")) {
+                            path += ".csv";
+                        }
+                        ctrlPresentacio.exportarRespostaContestadorCSV(idEnquesta, email, path);
+                        JOptionPane.showMessageDialog(this, "Respostes exportades correctament!");
+                    } catch (Exception ex) {
+                        JOptionPane.showMessageDialog(this, "Error exportant respostes: " + ex.getMessage(), "Error",
+                                JOptionPane.ERROR_MESSAGE);
+                    }
+                }
+            }
+
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Error recuperant respostes: " + ex.getMessage(), "Error",
+                    JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     public void ferInvisible() {

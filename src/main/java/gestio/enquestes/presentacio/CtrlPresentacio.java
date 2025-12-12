@@ -250,6 +250,12 @@ public class CtrlPresentacio {
                     info.put("id", e.getCodiEnquesta());
                     info.put("titol", e.getTitol());
                     info.put("categoria", e.getCategoria().getNom());
+                    // Formatear data de creació
+                    java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm");
+                    String dataCreacioStr = e.getDataCreacio() != null 
+                        ? sdf.format(e.getDataCreacio()) 
+                        : "";
+                    info.put("dataCreacio", dataCreacioStr);
                     return info;
                 })
                 .collect(java.util.stream.Collectors.toList());
@@ -274,6 +280,26 @@ public class CtrlPresentacio {
                     info.put("id", e.getCodiEnquesta());
                     info.put("titol", e.getTitol());
                     info.put("categoria", e.getCategoria().getNom());
+                    
+                    // Buscar la fecha de resposta d'aquest contestador per a aquesta enquesta
+                    java.time.LocalDateTime dataResposta = null;
+                    for (gestio.enquestes.domini.models.RespostaAEnquesta resposta : e.getRespostes()) {
+                        if (resposta.getContestador().getEmail().equals(emailContestador)) {
+                            dataResposta = resposta.getDataResposta();
+                            break;
+                        }
+                    }
+                    
+                    // Formatear data de resposta
+                    if (dataResposta != null) {
+                        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm");
+                        java.util.Date dataRespostaDate = java.sql.Timestamp.valueOf(dataResposta);
+                        String dataRespostaStr = sdf.format(dataRespostaDate);
+                        info.put("dataResposta", dataRespostaStr);
+                    } else {
+                        info.put("dataResposta", "");
+                    }
+                    
                     return info;
                 })
                 .collect(java.util.stream.Collectors.toList());
@@ -361,8 +387,8 @@ public class CtrlPresentacio {
     }
 
     // Clustering
-    public String executarClustering(Integer idEnquesta, int k, String algoritme, String distancia) throws Exception {
-        return ctrlDomini.executarClustering(idEnquesta, k, algoritme, distancia);
+    public String executarClustering(Integer idEnquesta, Integer k, String algoritme, String distancia) throws Exception {
+        return ctrlDomini.executarClustering(idEnquesta.intValue(), k, algoritme, distancia);
     }
 
     public Map<String, Object> obtenirInfoClustering(String id) {
@@ -484,8 +510,8 @@ public class CtrlPresentacio {
     }
 
     public void modificarUsuari(String requestorEmail, String currentEmail, String nouNom, String nouEmail,
-            String nouPassword, Boolean nouActiu) throws Exception {
-        ctrlDomini.modificarUsuari(requestorEmail, currentEmail, nouNom, nouEmail, nouPassword, nouActiu);
+            String nouPassword) throws Exception {
+        ctrlDomini.modificarUsuari(requestorEmail, currentEmail, nouNom, nouEmail, nouPassword);
     }
 
     public void eliminarUsuari(String requestorEmail, String email) throws Exception {
@@ -501,7 +527,6 @@ public class CtrlPresentacio {
         info.put("id", admin.getIdUsuari());
         info.put("nom", admin.getNom());
         info.put("email", admin.getEmail());
-        info.put("actiu", admin.isActiu());
         info.put("enquestesCreades", admin.getEnquestesCreades());
         info.put("enquestesActives", admin.getEnquestesActives());
         return info;
@@ -516,19 +541,17 @@ public class CtrlPresentacio {
         info.put("id", contestador.getIdUsuari());
         info.put("nom", contestador.getNom());
         info.put("email", contestador.getEmail());
-        info.put("actiu", contestador.isActiu());
         info.put("enquestesContestades", contestador.getEnquestesContestades());
         return info;
     }
 
-    public List<Map<String, Object>> consultarUsuaris(String requestorEmail, String rol, Boolean estat, String nom) {
-        return ctrlDomini.consultarUsuaris(requestorEmail, rol, estat, nom).stream()
+    public List<Map<String, Object>> consultarUsuaris(String requestorEmail, String rol, String nom) {
+        return ctrlDomini.consultarUsuaris(requestorEmail, rol, nom).stream()
                 .map(u -> {
                     Map<String, Object> info = new java.util.HashMap<>();
                     info.put("id", u.getIdUsuari());
                     info.put("nom", u.getNom());
                     info.put("email", u.getEmail());
-                    info.put("actiu", u.isActiu());
                     if (u instanceof gestio.enquestes.domini.models.Administrador) {
                         info.put("rol", "Administrador");
                         gestio.enquestes.domini.models.Administrador admin = (gestio.enquestes.domini.models.Administrador) u;
@@ -554,7 +577,6 @@ public class CtrlPresentacio {
         info.put("id", usuari.getIdUsuari());
         info.put("nom", usuari.getNom());
         info.put("email", usuari.getEmail());
-        info.put("actiu", usuari.isActiu());
         if (usuari instanceof gestio.enquestes.domini.models.Administrador) {
             info.put("rol", "Administrador");
             gestio.enquestes.domini.models.Administrador admin = (gestio.enquestes.domini.models.Administrador) usuari;

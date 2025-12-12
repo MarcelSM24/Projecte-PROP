@@ -46,10 +46,7 @@ public class EnquestaTest {
         assertEquals("admin", enq.getCreador());
     }
 
-    @Test
-    public void testGetEstat() {
-        assertEquals(TipusEstat.ACTIVA, enq.getEstat());
-    }
+    
 
     @Test
     public void testGetPreguntes() {
@@ -151,12 +148,6 @@ public class EnquestaTest {
         enq.afegirResposta(new RespostaAEnquesta(new Contestador("u", "", "", ""), enq, res));
 
         assertFalse(enq.esEditable());
-    }
-
-    @Test
-    public void testDesactivar() {
-        enq.desactivar();
-        assertEquals(TipusEstat.INACTIVA, enq.getEstat());
     }
 
     @Test
