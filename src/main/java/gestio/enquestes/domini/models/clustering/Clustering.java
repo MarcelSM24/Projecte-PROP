@@ -34,6 +34,10 @@ public class Clustering {
 
     /** Coeficient de silhouette */
 
+    private String id;
+
+    /** Identificador de persistència */
+
     /**
      * Constructor que crea un clustering amb els paràmetres especificats.
      *
@@ -66,6 +70,14 @@ public class Clustering {
         this.funcioDistancia = funcioDistancia;
         this.clusters = new ArrayList<>();
         this.coeficientSilhouette = null;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
     }
 
     // Getters i setters

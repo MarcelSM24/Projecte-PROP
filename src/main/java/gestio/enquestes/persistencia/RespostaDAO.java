@@ -4,15 +4,14 @@ import gestio.enquestes.domini.models.*;
 
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * DAO per gestionar la persistència de respostes a enquestes en fitxers CSV.
- * Les respostes a preguntes es guarden dins de RespostaAEnquesta com a dades serialitzades.
+ * Les respostes a preguntes es guarden dins de RespostaAEnquesta com a dades
+ * serialitzades.
  */
-public class RespostaDAO {
+public class RespostaDAO extends AbstractDAO<RespostaAEnquesta, String> {
 
     private static final String NOM_FITXER = "respostes_enquesta";
     private static final String[] CAPÇALERA = {
@@ -20,35 +19,114 @@ public class RespostaDAO {
     };
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    // Cache en memòria
-    private Map<String, RespostaAEnquesta> cache;
-    private Map<String, Integer> cacheEnquestaCodi; // Mapa de idResposta -> codiEnquesta
-    private boolean cacheCarregat;
     private int nextId;
 
     public RespostaDAO() {
-        this.cache = new HashMap<>();
-        this.cacheEnquestaCodi = new HashMap<>();
-        this.cacheCarregat = false;
+        super();
         this.nextId = 1;
+    }
+
+    @Override
+    protected String getNomFitxer() {
+        return NOM_FITXER;
+    }
+
+    @Override
+    protected String[] getCapçalera() {
+        return CAPÇALERA;
+    }
+
+    @Override
+    protected String obtenirId(RespostaAEnquesta resposta) {
+        return resposta.getId();
+    }
+
+    @Override
+    protected RespostaAEnquesta parsejarLínia(List<String> camps) {
+        if (camps.size() >= 4) {
+            String idResposta = camps.get(0);
+            String contestadorId = camps.get(1);
+            String enquestaCodiStr = camps.size() > 2 ? camps.get(2) : "";
+            // String dataRespostaStr = camps.size() > 3 ? camps.get(3) : "";
+            // TODO: parsejar dataResposta si es necessita al futur
+            String respostesStr = camps.size() > 4 ? camps.get(4) : "";
+
+            // Actualitzar nextId
+            actualitzarNextId(idResposta);
+
+            // Crear resposta amb placeholders
+            // contestadorId ara conté el email del contestador
+            String contestadorEmail = contestadorId != null && !contestadorId.isEmpty()
+                    ? contestadorId
+                    : "desconegut@placeholder";
+            Contestador placeholderContestador = new Contestador(
+                    "placeholder",
+                    "placeholder",
+                    contestadorEmail,
+                    "placeholder1");
+
+            List<RespostaAPregunta> respostes = deserialitzarRespostes(respostesStr);
+
+            // Parsejar codi enquesta
+            int codiEnquesta = -1;
+            try {
+                if (enquestaCodiStr != null && !enquestaCodiStr.isEmpty()) {
+                    codiEnquesta = Integer.parseInt(enquestaCodiStr);
+                }
+            } catch (NumberFormatException e) {
+                // Ignorar
+            }
+
+            // Crear enquesta placeholder
+            Categoria catPlaceholder = new Categoria("placeholder");
+            Enquesta enquestaPlaceholder = new Enquesta(codiEnquesta, "placeholder", "", catPlaceholder, "sistema",
+                    new java.util.Date());
+            // Afegir preguntes placeholder
+            for (int j = 0; j < respostes.size(); j++) {
+                enquestaPlaceholder.afegirPregunta(new PreguntaLliure("placeholder", enquestaPlaceholder));
+            }
+
+            RespostaAEnquesta resposta = new RespostaAEnquesta(placeholderContestador, enquestaPlaceholder, respostes);
+            resposta.setId(idResposta);
+
+            return resposta;
+        }
+        return null;
+    }
+
+    @Override
+    protected List<String> serialitzarEntitat(RespostaAEnquesta resposta) {
+        List<String> línia = new ArrayList<>();
+        línia.add(resposta.getId());
+        línia.add(resposta.getContestador() != null ? resposta.getContestador().getEmail() : "");
+        // Utilitzar el codi de l'enquesta associada
+        línia.add(resposta.getEnquesta() != null ? String.valueOf(resposta.getEnquesta().getCodiEnquesta()) : "");
+        línia.add(resposta.getDataResposta() != null ? resposta.getDataResposta().format(DATE_FORMATTER) : "");
+        línia.add(serialitzarRespostes(resposta.getRespostes()));
+        return línia;
+    }
+
+    private void actualitzarNextId(String idResposta) {
+        if (idResposta != null && idResposta.startsWith("R")) {
+            try {
+                int numId = Integer.parseInt(idResposta.substring(1));
+                if (numId >= nextId) {
+                    nextId = numId + 1;
+                }
+            } catch (NumberFormatException e) {
+                // Ignorar
+            }
+        }
     }
 
     /**
      * Carrega totes les respostes d'una enquesta.
-     *
-     * @param codiEnquesta Codi de l'enquesta.
-     * @return Llista de respostes a l'enquesta.
-     * @throws PersistenciaException si hi ha un error de lectura.
      */
     public List<RespostaAEnquesta> carregarPerEnquesta(int codiEnquesta) throws PersistenciaException {
         carregarCacheSiCal();
         List<RespostaAEnquesta> resultat = new ArrayList<>();
-        for (Map.Entry<String, RespostaAEnquesta> entry : cache.entrySet()) {
-            String idResposta = entry.getKey();
-            RespostaAEnquesta resposta = entry.getValue();
-            Integer codiEnquestaCache = cacheEnquestaCodi.get(idResposta);
-            // Només afegir respostes que pertanyen a aquesta enquesta específica
-            if (codiEnquestaCache != null && codiEnquestaCache.equals(codiEnquesta)) {
+        for (RespostaAEnquesta resposta : cache.values()) {
+            if (resposta.getEnquesta() != null && resposta.getEnquesta().getCodiEnquesta() == codiEnquesta) {
                 resultat.add(resposta);
             }
         }
@@ -56,200 +134,42 @@ public class RespostaDAO {
     }
 
     /**
-     * Carrega una resposta pel seu ID.
-     *
-     * @param idResposta ID de la resposta.
-     * @return Resposta trobada o null si no existeix.
-     * @throws PersistenciaException si hi ha un error de lectura.
-     */
-    public RespostaAEnquesta carregarPerId(String idResposta) throws PersistenciaException {
-        carregarCacheSiCal();
-        return cache.get(idResposta);
-    }
-
-    /**
-     * Guarda una resposta al fitxer.
-     *
-     * @param resposta Resposta a guardar.
-     * @param codiEnquesta Codi de l'enquesta a la qual pertany la resposta.
-     * @return ID assignat a la resposta.
-     * @throws PersistenciaException si hi ha un error d'escriptura.
+     * Guarda una resposta a una enquesta.
      */
     public String guardar(RespostaAEnquesta resposta, int codiEnquesta) throws PersistenciaException {
         carregarCacheSiCal();
-        
-        // Verificar si ja existeix una resposta idèntica per a aquesta enquesta específica
-        // Una resposta és idèntica si té el mateix contestador, la mateixa enquesta i les mateixes respostes
+
+        // Verificar si ja existeix
         String emailContestador = resposta.getContestador() != null ? resposta.getContestador().getEmail() : null;
         String respostesSerialitzades = serialitzarRespostes(resposta.getRespostes());
-        
-        // Buscar una resposta existent amb el mateix contestador, mateixa enquesta i mateixes respostes
-        for (Map.Entry<String, RespostaAEnquesta> entry : cache.entrySet()) {
-            String idExistent = entry.getKey();
-            RespostaAEnquesta r = entry.getValue();
-            Integer codiEnquestaCache = cacheEnquestaCodi.get(idExistent);
-            
-            // Verificar si és la mateixa resposta per a la mateixa enquesta
-            if (codiEnquestaCache != null && codiEnquestaCache.equals(codiEnquesta) &&
-                r.getContestador() != null && r.getContestador().getEmail().equals(emailContestador) &&
-                serialitzarRespostes(r.getRespostes()).equals(respostesSerialitzades)) {
-                // La resposta ja existeix per a aquesta enquesta, retornar el ID existent
-                return idExistent;
+
+        for (RespostaAEnquesta r : cache.values()) {
+            if (r.getEnquesta().getCodiEnquesta() == codiEnquesta &&
+                    r.getContestador() != null && r.getContestador().getEmail().equals(emailContestador) &&
+                    serialitzarRespostes(r.getRespostes()).equals(respostesSerialitzades)) {
+                return r.getId();
             }
         }
-        
-        // No existeix una resposta idèntica per a aquesta enquesta, crear una nova
+
+        // Generar ID i guardar
         String id = generarId();
-        cache.put(id, resposta);
-        cacheEnquestaCodi.put(id, codiEnquesta);
-        guardarCache();
+        resposta.setId(id);
+
+        // Si cal, assegurar que l'enquesta de la resposta té el codi correcte (tot i
+        // que ja hauria de tenir-lo)
+        // Nota: no modifiquem l'enquesta de la resposta, confiem que el domini ho ha
+        // fet bé
+
+        super.guardar(resposta);
         return id;
     }
 
-    /**
-     * Elimina una resposta del fitxer.
-     *
-     * @param idResposta ID de la resposta a eliminar.
-     * @throws PersistenciaException si hi ha un error d'escriptura.
-     */
-    public void eliminar(String idResposta) throws PersistenciaException {
-        carregarCacheSiCal();
-        cache.remove(idResposta);
-        cacheEnquestaCodi.remove(idResposta);
-        guardarCache();
-    }
-
-    /**
-     * Genera un nou ID únic per a una resposta.
-     */
     private String generarId() {
         return "R" + (nextId++);
     }
 
-    /**
-     * Carrega el cache des del fitxer si encara no s'ha carregat.
-     */
-    private void carregarCacheSiCal() throws PersistenciaException {
-        if (!cacheCarregat) {
-            carregarCache();
-            cacheCarregat = true;
-        }
-    }
+    // Mètodes de serialització (es mantenen igual)
 
-    /**
-     * Carrega totes les respostes des del fitxer al cache.
-     * NOTA: Les respostes es carreguen sense les referències a contestador i enquesta,
-     * que s'han de restaurar després.
-     */
-    private void carregarCache() throws PersistenciaException {
-        cache.clear();
-        cacheEnquestaCodi.clear();
-        var pathFitxer = PathProvider.getPathFitxer(NOM_FITXER);
-        var línies = CsvUtils.llegirFitxer(pathFitxer);
-
-        if (línies.isEmpty()) {
-            return; // Fitxer buit o no existeix
-        }
-
-        // Validar capçalera
-        var capçalera = línies.get(0);
-        CsvUtils.validarCapçalera(capçalera, CAPÇALERA.length);
-
-        // Carregar dades (sense referències completes; es restauraran al domini)
-        for (int i = 1; i < línies.size(); i++) {
-            var camps = línies.get(i);
-            if (camps.size() >= 4) {
-                String idResposta = camps.get(0);
-                String contestadorId = camps.get(1);
-                String enquestaCodiStr = camps.size() > 2 ? camps.get(2) : "";
-                String dataRespostaStr = camps.size() > 3 ? camps.get(3) : "";
-                String respostesStr = camps.size() > 4 ? camps.get(4) : "";
-                
-                // Guardar codi de l'enquesta si existeix
-                if (enquestaCodiStr != null && !enquestaCodiStr.isEmpty()) {
-                    try {
-                        int codiEnquesta = Integer.parseInt(enquestaCodiStr);
-                        cacheEnquestaCodi.put(idResposta, codiEnquesta);
-                    } catch (NumberFormatException e) {
-                        // Ignorar si no es pot parsejar
-                    }
-                }
-
-                // Actualitzar nextId
-                if (idResposta.startsWith("R")) {
-                    try {
-                        int numId = Integer.parseInt(idResposta.substring(1));
-                        if (numId >= nextId) {
-                            nextId = numId + 1;
-                        }
-                    } catch (NumberFormatException e) {
-                        // Ignorar
-                    }
-                }
-
-                // Crear resposta amb placeholders (les referències reals es restauraran al domini)
-                // contestadorId ara conté el email del contestador
-                String contestadorEmail = contestadorId != null && !contestadorId.isEmpty() 
-                    ? contestadorId 
-                    : "desconegut@placeholder";
-                Contestador placeholderContestador = new Contestador(
-                        "placeholder",
-                        "placeholder",
-                        contestadorEmail,
-                        "placeholder1"); // contrasenya mínima 8 caràcters
-
-                List<RespostaAPregunta> respostes = deserialitzarRespostes(respostesStr);
-                
-                // Crear enquesta placeholder amb el nombre correcte de preguntes per poder crear RespostaAEnquesta
-                // Utilitzem codi -1 per evitar que afecti el generador d'IDs de les enquestes reals
-                Categoria catPlaceholder = new Categoria("placeholder");
-                Enquesta enquestaPlaceholder = new Enquesta(-1, "placeholder", "", catPlaceholder, "sistema", new java.util.Date());
-                // Afegir preguntes placeholder per igualar el nombre de respostes
-                for (int j = 0; j < respostes.size(); j++) {
-                    enquestaPlaceholder.afegirPregunta(new PreguntaLliure("placeholder", enquestaPlaceholder));
-                }
-                
-                RespostaAEnquesta resposta = new RespostaAEnquesta(placeholderContestador, enquestaPlaceholder, respostes);
-
-                // Data de resposta - es manté la data de creació per defecte (no hi ha setter)
-
-                cache.put(idResposta, resposta);
-            }
-        }
-    }
-
-    /**
-     * Guarda el cache al fitxer.
-     */
-    private void guardarCache() throws PersistenciaException {
-        var pathFitxer = PathProvider.getPathFitxer(NOM_FITXER);
-        List<List<String>> dades = new ArrayList<>();
-
-        for (Map.Entry<String, RespostaAEnquesta> entry : cache.entrySet()) {
-            String idResposta = entry.getKey();
-            RespostaAEnquesta resposta = entry.getValue();
-            List<String> línia = new ArrayList<>();
-
-            línia.add(idResposta);
-            línia.add(resposta.getContestador() != null ?
-                    resposta.getContestador().getEmail() : "");
-            // Guardar codi de l'enquesta
-            Integer codiEnquesta = cacheEnquestaCodi.get(idResposta);
-            línia.add(codiEnquesta != null ? String.valueOf(codiEnquesta) : "");
-            línia.add(resposta.getDataResposta() != null ?
-                    resposta.getDataResposta().format(DATE_FORMATTER) : "");
-            línia.add(serialitzarRespostes(resposta.getRespostes()));
-
-            dades.add(línia);
-        }
-
-        CsvUtils.escriureFitxer(pathFitxer, List.of(CAPÇALERA), dades);
-    }
-
-    /**
-     * Serialitza una llista de respostes a preguntes a un string.
-     * Mètode públic per permetre reutilització en altres parts del sistema.
-     */
     public String serialitzarRespostes(List<RespostaAPregunta> respostes) {
         if (respostes == null || respostes.isEmpty()) {
             return "";
@@ -261,16 +181,6 @@ public class RespostaDAO {
         return CsvUtils.serialitzarLlista(respostesSerialitzades);
     }
 
-    /**
-     * Serialitza una resposta a pregunta a un string.
-     * Format optimitzat:
-     * - RespostaNumerica: tipus:valor:max:min
-     * - RespostaUnicaOrdenada: tipus:index:numOpcions
-     * - RespostaUnicaNoOrdenada: tipus:index
-     * - RespostaConjuntsNoOrdenada: tipus:indices:numOpcions
-     * - RespostaLliure: tipus:text
-     * Mètode públic per permetre reutilització en altres parts del sistema.
-     */
     public String serialitzarResposta(RespostaAPregunta resposta) {
         List<String> camps = new ArrayList<>();
 
@@ -307,10 +217,6 @@ public class RespostaDAO {
         return String.join(":", camps);
     }
 
-    /**
-     * Deserialitza una llista de respostes a preguntes des d'un string serialitzat.
-     * Mètode públic per permetre reutilització en altres parts del sistema.
-     */
     public List<RespostaAPregunta> deserialitzarRespostes(String respostesStr) {
         List<RespostaAPregunta> respostes = new ArrayList<>();
         if (respostesStr == null || respostesStr.isEmpty()) {
@@ -326,16 +232,6 @@ public class RespostaDAO {
         return respostes;
     }
 
-    /**
-     * Deserialitza una resposta individual a partir del format utilitzat a serialitzarResposta.
-     * Format optimitzat:
-     * - RespostaNumerica: tipus:valor:max:min
-     * - RespostaUnicaOrdenada: tipus:index:numOpcions
-     * - RespostaUnicaNoOrdenada: tipus:index
-     * - RespostaConjuntsNoOrdenada: tipus:indices:numOpcions
-     * - RespostaLliure: tipus:text
-     * Mètode públic per permetre reutilització en altres parts del sistema.
-     */
     public RespostaAPregunta deserialitzarResposta(String respostaStr) {
         if (respostaStr == null || respostaStr.isEmpty()) {
             return null;
@@ -373,7 +269,8 @@ public class RespostaDAO {
                         List<String> idxStrings = CsvUtils.deserialitzarLlista(camps[1]);
                         List<Integer> idxs = new ArrayList<>();
                         for (String s : idxStrings) {
-                            if (!s.isBlank()) idxs.add(Integer.parseInt(s));
+                            if (!s.isBlank())
+                                idxs.add(Integer.parseInt(s));
                         }
                         int numOpcions = Integer.parseInt(camps[2]);
                         return new RespostaConjuntsNoOrdenada(idxs, numOpcions);
@@ -393,4 +290,3 @@ public class RespostaDAO {
         return null;
     }
 }
-

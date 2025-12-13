@@ -1,7 +1,11 @@
 idUsuari;nom;email;password;tipus
 1;Marcel;m@g.com;12345678;Administrador
 2;Antonio;a@g.com;12345678;Contestador
+h@g.com;h@g.com;h@g.com;imported123;Contestador
 3;Bollo;b@g.com;12345678;Contestador
 4;Carmen;c@g.com;12345678;Contestador
 5;Empanada;e@g.com;12345678;Contestador
+i@g.com;i@g.com;i@g.com;imported123;Contestador
 6;Flor;f@g.com;12345678;Administrador
+g@g.com;g@g.com;g@g.com;imported123;Contestador
+d@g.com;d@g.com;d@g.com;imported123;Contestador

@@ -1,3 +1,5 @@
 codiEnquesta;titol;descripcio;categoriaNom;creador;dataCreacio;preguntes
 1;e1;jgjhfvjhfvjhv;Futbol;m@g.com;1765539310541;PreguntaNumerica:e1:1:10\|PreguntaLliure:e2\|PreguntaUnicaOrdenada:e3:r1\\\|r2\\\|r3\|PreguntaUnicaNoOrdenada:e4:r1\\\|r2\|PreguntaConjuntsNoOrdenada:e5:r1\\\|r2\\\|r3\\\|r4
 2;e1;jgjhfvjhfvjhv;Futbol;m@g.com;1765548412668;PreguntaNumerica:e1:1:10\|PreguntaLliure:e2\|PreguntaUnicaOrdenada:e3:r1\\\|r2\\\|r3\|PreguntaUnicaNoOrdenada:e4:r1\\\|r2\|PreguntaConjuntsNoOrdenada:e5:r1\\\|r2\\\|r3\\\|r4
+3;Enquesta1;AIXO ES UNA ENQUESTA;Basquet;m@g.com;1765627265752;
+4;new;exemple;Hola;m@g.com;1765639086838;PreguntaNumerica:wsdfsdfds:234:12423535\|PreguntaLliure:sfdsdfsdf\|PreguntaUnicaOrdenada:sdfsdfsfs:a\\\|b\\\|c\\\|d\\\|e\\\|f\|PreguntaUnicaNoOrdenada:sdfsdfsdf:5\\\|1\\\|4\\\|3\\\|6\|PreguntaConjuntsNoOrdenada:asadasd:3\\\|6\\\|78\\\|85\\\|345\\\|21

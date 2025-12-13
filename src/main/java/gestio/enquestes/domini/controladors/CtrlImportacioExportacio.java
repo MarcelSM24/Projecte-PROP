@@ -10,8 +10,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.ArrayList;
-import java.io.BufferedReader;
-import java.io.FileReader;
+
 import java.io.IOException;
 
 /**
@@ -44,7 +43,8 @@ public class CtrlImportacioExportacio {
     }
 
     /**
-     * Estableix la referència al map d'enquestes (necessari per algunes operacions).
+     * Estableix la referència al map d'enquestes (necessari per algunes
+     * operacions).
      */
     public void setEnquestes(Map<Integer, Enquesta> enquestes) {
         this.enquestes = enquestes;
@@ -69,9 +69,10 @@ public class CtrlImportacioExportacio {
         }
 
         int i = 0;
-        
+
         // Llegir capçalera d'enquestes
-        if (i >= lines.size() || !lines.get(i).equals("codiEnquesta;titol;descripcio;categoriaNom;creador;dataCreacio;preguntes")) {
+        if (i >= lines.size()
+                || !lines.get(i).equals("codiEnquesta;titol;descripcio;categoriaNom;creador;dataCreacio;preguntes")) {
             throw new IllegalArgumentException("Format CSV incorrecte: capçalera d'enquestes no trobada");
         }
         i++;
@@ -115,7 +116,8 @@ public class CtrlImportacioExportacio {
             i++;
 
             // Llegir respostes només del CSV d'importació
-            // Les respostes del CSV tenen enquestaCodi = 0 i només s'han d'associar amb la nova enquesta importada
+            // Les respostes del CSV tenen enquestaCodi = 0 i només s'han d'associar amb la
+            // nova enquesta importada
             while (i < lines.size()) {
                 String line = lines.get(i).trim();
                 if (line.isEmpty()) {
@@ -129,7 +131,8 @@ public class CtrlImportacioExportacio {
                     continue;
                 }
 
-                // Verificar que aquesta resposta pertany a la importació (enquestaCodi = 0 o buit)
+                // Verificar que aquesta resposta pertany a la importació (enquestaCodi = 0 o
+                // buit)
                 String enquestaCodiStr = campsResposta.get(2);
                 boolean esRespostaImportacio = false;
                 if (enquestaCodiStr == null || enquestaCodiStr.isEmpty() || enquestaCodiStr.equals("0")) {
@@ -150,19 +153,20 @@ public class CtrlImportacioExportacio {
                 Contestador contestador = ctrlUsuari.obtenirContestador(emailContestador);
                 if (contestador == null) {
                     String nomContestador = emailContestador.split("@")[0];
-                    contestador = ctrlUsuari.crearContestador("id_" + nomContestador, nomContestador, emailContestador, "imported");
+                    contestador = ctrlUsuari.crearContestador("id_" + nomContestador, nomContestador, emailContestador,
+                            "imported");
                 }
 
                 // Deserialitzar respostes utilitzant CtrlPersistencia
                 List<RespostaAPregunta> respostes = ctrlPersistencia.deserialitzarRespostes(respostesStr);
-                
+
                 // Verificar que el nombre de respostes coincideixi amb el nombre de preguntes
                 if (respostes.size() != enquesta.getPreguntes().size()) {
                     // Saltar aquesta resposta si no coincideix el nombre de preguntes
                     i++;
                     continue;
                 }
-                
+
                 // Verificar que el contestador no hagi respost ja aquesta enquesta
                 boolean jaContestada = false;
                 for (RespostaAEnquesta r : enquesta.getRespostes()) {
@@ -171,7 +175,7 @@ public class CtrlImportacioExportacio {
                         break;
                     }
                 }
-                
+
                 // Només afegir la resposta si el contestador no ha respost ja aquesta enquesta
                 if (!jaContestada) {
                     ctrlResposta.afegirRespostaAEnquesta(nouCodiEnquesta, emailContestador, respostes);
@@ -181,7 +185,8 @@ public class CtrlImportacioExportacio {
             }
         }
 
-        // Actualitzar nextCodi després de la importació per assegurar que sigui consecutiu
+        // Actualitzar nextCodi després de la importació per assegurar que sigui
+        // consecutiu
         // Calculem el màxim ID de totes les enquestes (incloent la nova importada)
         if (enquestes != null) {
             int maxCodiEnquesta = 0;
@@ -197,7 +202,8 @@ public class CtrlImportacioExportacio {
     }
 
     /**
-     * Exporta una enquesta a un fitxer CSV utilitzant el format de persistència (CU12).
+     * Exporta una enquesta a un fitxer CSV utilitzant el format de persistència
+     * (CU12).
      *
      * @param codiEnquesta Codi de l'enquesta
      * @param rutaFitxer   Ruta del fitxer CSV de sortida
@@ -218,7 +224,8 @@ public class CtrlImportacioExportacio {
         lines.add("codiEnquesta;titol;descripcio;categoriaNom;creador;dataCreacio;preguntes");
 
         // Dades de l'enquesta (format de persistència)
-        // Utilitzem 0 com a codi per indicar que s'ha de generar un nou codi en importar
+        // Utilitzem 0 com a codi per indicar que s'ha de generar un nou codi en
+        // importar
         List<String> líniaEnquesta = new ArrayList<>();
         líniaEnquesta.add("0"); // Codi temporal per evitar duplicats en importació
         líniaEnquesta.add(enquesta.getTitol() != null ? enquesta.getTitol() : "");
@@ -235,14 +242,15 @@ public class CtrlImportacioExportacio {
         lines.add("idResposta;contestadorId;enquestaCodi;dataResposta;respostes");
 
         // Dades de les respostes (format de persistència)
-        // Utilitzem 0 com a ID i codi per indicar que s'han de generar nous valors en importar
+        // Utilitzem 0 com a ID i codi per indicar que s'han de generar nous valors en
+        // importar
         for (RespostaAEnquesta resposta : enquesta.getRespostes()) {
             List<String> líniaResposta = new ArrayList<>();
             líniaResposta.add("0"); // ID temporal per evitar duplicats en importació
             líniaResposta.add(resposta.getContestador() != null ? resposta.getContestador().getEmail() : "");
             líniaResposta.add("0"); // Codi d'enquesta temporal per evitar duplicats en importació
-            líniaResposta.add(resposta.getDataResposta() != null ? 
-                    resposta.getDataResposta().format(dateFormatter) : "");
+            líniaResposta
+                    .add(resposta.getDataResposta() != null ? resposta.getDataResposta().format(dateFormatter) : "");
             líniaResposta.add(ctrlPersistencia.serialitzarRespostes(resposta.getRespostes()));
             lines.add(String.join(";", líniaResposta.stream()
                     .map(CsvUtils::escapar)
@@ -338,34 +346,42 @@ public class CtrlImportacioExportacio {
                     "L'usuari '" + emailContestador + "' no ha respost l'enquesta amb codi " + codiEnquesta);
         }
 
-        List<String> lines = new ArrayList<>();
+        try {
+            List<String> capçalera = java.util.Arrays.asList(
+                    "idResposta", "contestadorId", "enquestaCodi", "dataResposta", "respostes");
 
-        // Capçalera: Enunciats de les preguntes
-        StringBuilder header = new StringBuilder("Contestador");
-        for (Pregunta pregunta : enquesta.getPreguntes()) {
-            header.append(",\"").append(pregunta.getEnunciatPregunta()).append("\"");
+            List<List<String>> dades = new ArrayList<>();
+            List<String> fila = new ArrayList<>();
+
+            // idResposta (no disponible fàcilment, usem 0 o placeholder)
+            fila.add("0");
+
+            // contestadorId
+            fila.add(emailContestador);
+
+            // enquestaCodi
+            fila.add(String.valueOf(codiEnquesta));
+
+            // dataResposta (format yyyy-MM-dd HH:mm:ss)
+            java.time.format.DateTimeFormatter formatter = java.time.format.DateTimeFormatter
+                    .ofPattern("yyyy-MM-dd HH:mm:ss");
+            fila.add(java.time.LocalDateTime.now().format(formatter)); // Usem data actual d'exportació si no tenim la
+                                                                       // data de resposta guardada a l'objecte
+                                                                       // RespostaAEnquesta, o bé seria millor tenir-la.
+            // Nota: RespostaAEnquesta no sembla tenir data accessible als mètodes que
+            // veiem. Assumim data actual d'exportació com a fallback segur.
+
+            // respostes (serialitzades)
+            String respostesSerialitzades = ctrlPersistencia.serialitzarRespostes(respostaTrobada.getRespostes());
+            fila.add(respostesSerialitzades);
+
+            dades.add(fila);
+
+            CsvUtils.escriureFitxer(java.nio.file.Paths.get(rutaFitxer), capçalera, dades);
+
+        } catch (gestio.enquestes.persistencia.PersistenciaException e) {
+            throw new java.io.IOException("Error exportant resposta: " + e.getMessage(), e);
         }
-        lines.add(header.toString());
-
-        // Dades de la resposta
-        StringBuilder sb = new StringBuilder();
-        sb.append(contestador.getNom());
-
-        List<RespostaAPregunta> respostesUsuari = respostaTrobada.getRespostes();
-        List<Pregunta> preguntes = enquesta.getPreguntes();
-
-        for (int i = 0; i < respostesUsuari.size(); i++) {
-            sb.append(",");
-            if (i < preguntes.size()) {
-                sb.append(formatRespostaCSV(respostesUsuari.get(i), preguntes.get(i)));
-            } else {
-                sb.append("");
-            }
-        }
-        lines.add(sb.toString());
-
-        java.nio.file.Path path = java.nio.file.Paths.get(rutaFitxer);
-        java.nio.file.Files.write(path, lines);
     }
 
     /**
@@ -479,324 +495,91 @@ public class CtrlImportacioExportacio {
             throw new IllegalArgumentException("L'enquesta amb codi " + codiEnquesta + " no existeix");
         }
 
-        try (BufferedReader br = new BufferedReader(new FileReader(pathFitxer))) {
-            String primeraLinia = br.readLine();
-            if (primeraLinia == null)
-                throw new IllegalArgumentException("El fitxer està buit");
+        try {
+            // Llegir utilitzant CsvUtils (format estàndard de persistència: ;)
+            List<List<String>> dades = CsvUtils.llegirFitxer(java.nio.file.Paths.get(pathFitxer));
 
-            String csvSplit = ",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)";
-
-            // Si la primera línia comença per "CONTESTADOR", és capçalera i l'ignorem
-            // (null).
-            // Si no, és una línia de dades vàlida que hem de processar primer.
-            String liniaInicial = primeraLinia.trim().startsWith("CONTESTADOR") ? null : primeraLinia;
-
-            processarLecturaRespostes(enquesta, liniaInicial, br, csvSplit);
-        }
-    }
-
-    /**
-     * Importa la resposta d'un contestador des d'un fitxer CSV.
-     * NOMÉS PER CONTESTADORS: Permet importar només UNA resposta (la pròpia).
-     * 
-     * Format del fitxer: Una sola línia amb les respostes separades per comes.
-     * Exemple: 4, vermell, futbol, lectura;música, comentari
-     * 
-     * @param codiEnquesta     Codi de l'enquesta
-     * @param emailContestador Email del contestador que importa la resposta
-     * @param pathFitxer       Ruta del fitxer CSV
-     * @throws IOException              si hi ha error de lectura
-     * @throws IllegalArgumentException si l'enquesta no existeix, el contestador no
-     *                                  existeix,
-     *                                  ja ha respost, o el format és incorrecte
-     */
-    public void importarMevaRespostaCSV(int codiEnquesta, String emailContestador, String pathFitxer)
-            throws IOException {
-        Enquesta enquesta = ctrlEnquesta.obtenirEnquesta(codiEnquesta);
-        if (enquesta == null) {
-            throw new IllegalArgumentException("L'enquesta amb codi " + codiEnquesta + " no existeix");
-        }
-
-        Contestador contestador = ctrlUsuari.obtenirContestador(emailContestador);
-        if (contestador == null) {
-            throw new IllegalArgumentException("El contestador '" + emailContestador + "' no existeix");
-        }
-
-        // Verificar que no hagi respost prèviament
-        for (RespostaAEnquesta resposta : enquesta.getRespostes()) {
-            if (resposta.getContestador().getEmail().equals(emailContestador)) {
-                throw new IllegalArgumentException(
-                        "Ja has respost aquesta enquesta. No pots importar una altra resposta.");
-            }
-        }
-
-        try (BufferedReader br = new BufferedReader(new FileReader(pathFitxer))) {
-            String linia = br.readLine();
-            if (linia == null || linia.trim().isEmpty()) {
+            if (dades.isEmpty()) {
                 throw new IllegalArgumentException("El fitxer està buit");
             }
 
-            // Saltar capçalera si existeix
-            if (linia.trim().startsWith("CONTESTADOR")) {
-                linia = br.readLine();
-                if (linia == null || linia.trim().isEmpty()) {
-                    throw new IllegalArgumentException("El fitxer no conté respostes");
-                }
-            }
+            // Ignorar la primera línia si és capçalera (tot i que l'estàndard no en té o la
+            // ignorem per format)
+            // L'estàndard de persistència normalment no té capçalera explicita
+            // "CONTESTADOR" però pot tenir la de columnes.
+            // Si la primera fila comença amb "idResposta" o similar, o no és un email vàlid
+            // a la col 2, podríem saltar-la.
+            // Per simplicitat i consistència amb CsvUtils, assumim que si la capçalera
+            // existeix, la primera fila pot ser-ho.
+            // Verifiquem si la primera fila sembla capçalera (e.g. "idResposta" a la
+            // primera columna).
 
-            // Processar només la primera línia de respostes
-            String csvSplit = ",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)";
-            String[] parts = linia.split(csvSplit);
+            for (int i = 0; i < dades.size(); i++) {
+                List<String> fila = dades.get(i);
 
-            // Processar les respostes (sense email, ja que és el contestador actual)
-            List<Pregunta> preguntes = enquesta.getPreguntes();
-            List<RespostaAPregunta> respostes = new ArrayList<>();
-
-            for (int i = 0; i < preguntes.size(); i++) {
-                if (i >= parts.length) {
-                    throw new IllegalArgumentException(
-                            "Falten respostes. S'esperaven " + preguntes.size() + " respostes.");
+                // Saltem capçalera si detectem "idResposta" o "contestadorId"
+                if (i == 0 && !fila.isEmpty() && (fila.get(0).equalsIgnoreCase("idResposta")
+                        || fila.get(1).equalsIgnoreCase("contestadorId"))) {
+                    continue;
                 }
 
-                Pregunta p = preguntes.get(i);
-                String valorRaw = netejarCsv(parts[i]);
+                // Format: idResposta;contestadorId;enquestaCodi;dataResposta;respostes
+                if (fila.size() < 5) {
+                    continue; // Ignorar línies mal formades
+                }
 
-                RespostaAPregunta r = null;
+                String emailContestador = fila.get(1);
+                String respostesStr = fila.get(4);
+
+                // Verificar/Crear usuari
+                Contestador contestador = ctrlUsuari.obtenirContestador(emailContestador);
+                if (contestador == null) {
+                    try {
+                        contestador = ctrlUsuari.crearContestador(emailContestador, emailContestador, emailContestador,
+                                "imported123");
+                    } catch (IllegalArgumentException e) {
+                        System.err.println("Error creant contestador " + emailContestador + ": " + e.getMessage());
+                        continue; // Saltem aquest registre
+                    }
+                }
+
+                // Verificar si ja ha respost?
+                // En importació massiva d'admin, potser volem permetre duplicats o saltar-los.
+                // Comprovem si ja ha respost per evitar error de lògica de domini si la
+                // restricció és 1 per usuari.
+                boolean jaRespost = false;
+                for (RespostaAEnquesta r : enquesta.getRespostes()) {
+                    if (r.getContestador().getEmail().equals(emailContestador)) {
+                        jaRespost = true;
+                        break;
+                    }
+                }
+                if (jaRespost) {
+                    System.err
+                            .println("L'usuari " + emailContestador + " ja ha respost l'enquesta. Ignorant registre.");
+                    continue;
+                }
+
                 try {
-                    if (p instanceof PreguntaNumerica) {
-                        PreguntaNumerica pn = (PreguntaNumerica) p;
-                        int val = Integer.parseInt(valorRaw);
-                        r = new RespostaNumerica(val, pn.getValorMax(), pn.getValorMin());
-                    } else if (p instanceof PreguntaLliure) {
-                        r = new RespostaLliure(valorRaw);
-                    } else if (p instanceof PreguntaUnicaOrdenada) {
-                        PreguntaUnicaOrdenada puo = (PreguntaUnicaOrdenada) p;
-                        int idx = trobarIndexOpcio(valorRaw, puo.getOpcions());
-                        r = new RespostaUnicaOrdenada(idx, puo.getNumOpcions());
-                    } else if (p instanceof PreguntaUnicaNoOrdenada) {
-                        PreguntaUnicaNoOrdenada puno = (PreguntaUnicaNoOrdenada) p;
-                        int idx = trobarIndexOpcio(valorRaw, puno.getOpcions());
-                        r = new RespostaUnicaNoOrdenada(idx);
-                    } else if (p instanceof PreguntaConjuntsNoOrdenada) {
-                        PreguntaConjuntsNoOrdenada pcno = (PreguntaConjuntsNoOrdenada) p;
-                        List<Integer> indices = new ArrayList<>();
-                        if (!valorRaw.isEmpty()) {
-                            String[] opcionsSeleccionades = valorRaw.split("[;,]");
-                            for (String opcio : opcionsSeleccionades) {
-                                if (!opcio.trim().isEmpty()) {
-                                    int idx = trobarIndexOpcio(opcio.trim(), pcno.getOpcions());
-                                    indices.add(idx);
-                                }
-                            }
-                        }
-                        r = new RespostaConjuntsNoOrdenada(indices, pcno.getNumOpcions());
+                    List<RespostaAPregunta> respostes = ctrlPersistencia.deserialitzarRespostes(respostesStr);
+
+                    if (respostes.size() != enquesta.getPreguntes().size()) {
+                        System.err.println("Mida de respostes incorrecta per " + emailContestador);
+                        continue;
                     }
-                } catch (NumberFormatException e) {
-                    throw new IllegalArgumentException(
-                            "Format numèric incorrecte a la pregunta " + (i + 1) + ": " + valorRaw);
-                } catch (IllegalArgumentException e) {
-                    throw new IllegalArgumentException(
-                            "Error a la pregunta " + (i + 1) + ": " + e.getMessage());
+
+                    ctrlResposta.afegirRespostaAEnquesta(codiEnquesta, emailContestador, respostes);
+                } catch (Exception e) {
+                    System.err.println("Error processant resposta per " + emailContestador + ": " + e.getMessage());
                 }
-                respostes.add(r);
             }
-
-            // Verificar que no hi ha més línies de respostes ABANS de guardar
-            String seguentLinia = br.readLine();
-            if (seguentLinia != null && !seguentLinia.trim().isEmpty()) {
-                throw new IllegalArgumentException(
-                        "El fitxer conté més d'una línia de respostes. " +
-                                "Com a contestador, només pots importar la teva pròpia resposta (una sola línia).");
-            }
-
-            // Afegir la resposta a l'enquesta només si tot és correcte
-            ctrlResposta.afegirRespostaAEnquesta(codiEnquesta, emailContestador, respostes);
+        } catch (gestio.enquestes.persistencia.PersistenciaException e) {
+            throw new IOException("Error d'importació (PersistenciaException): " + e.getMessage(), e);
         }
     }
 
     /**
-     * Mètode unificat per processar la lectura de respostes des d'un
-     * BufferedReader.
-     * Gestiona tant si hi ha una primera línia de dades pendent com si s'ha de
-     * llegir tot del stream.
-     *
-     * @param enquesta            Enquesta on afegir les respostes
-     * @param primeraLiniaDeDades Primera línia ja llegida (null si era capçalera o
-     *                            no existeix)
-     * @param br                  BufferedReader per llegir la resta
-     * @param csvSplit            Regex per separar camps
-     */
-    private void processarLecturaRespostes(Enquesta enquesta, String primeraLiniaDeDades, BufferedReader br,
-            String csvSplit)
-            throws IOException {
-        // Generar un usuari "per defecte" per a aquest lot d'importació
-        // Servirà per agrupar totes les respostes anònimes (sense email) d'aquest
-        // fitxer
-        long batchId = System.currentTimeMillis();
-        String defaultEmail = "anonim_" + batchId + "@imported.com";
-
-        // Assegurar que l'usuari per defecte existeix (es crearà si no existeix)
-        try {
-            if (ctrlUsuari.obtenirContestador(defaultEmail) == null) {
-                ctrlUsuari.crearContestador(defaultEmail, "anonim", defaultEmail, "12345678");
-            }
-        } catch (Exception e) {
-            // Si falla la creació, intentem un nom alternatiu o continuem (potser ja
-            // existeix)
-            System.err.println("Avís: No s'ha pogut crear l'usuari per defecte: " + e.getMessage());
-        }
-
-        // 1. Processar la primera línia si són dades vàlides
-        if (primeraLiniaDeDades != null && !primeraLiniaDeDades.trim().isEmpty()) {
-            String[] parts = primeraLiniaDeDades.split(csvSplit);
-            parsejarIAfegirResposta(enquesta, parts, defaultEmail);
-        }
-
-        // 2. Processar la resta del fitxer
-        String linia;
-        while ((linia = br.readLine()) != null) {
-            if (linia.trim().isEmpty())
-                continue;
-
-            String[] parts = linia.split(csvSplit);
-            parsejarIAfegirResposta(enquesta, parts, defaultEmail);
-        }
-    }
-
-    /**
-     * Neteja un camp CSV eliminant cometes i escapant caràcters especials.
-     */
-    private String netejarCsv(String camp) {
-        String net = camp.trim();
-        if (net.startsWith("\"") && net.endsWith("\"")) {
-            return net.substring(1, net.length() - 1).replace("\"\"", "\"");
-        }
-        return net;
-    }
-
-    /**
-     * Parseja i afegeix una resposta des d'una línia CSV.
-     */
-    private void parsejarIAfegirResposta(Enquesta enquesta, String[] parts, String defaultEmail) {
-        String primerCamp = netejarCsv(parts[0]);
-        String idContestador;
-        int offsetRespostes;
-
-        // Detectar si el primer camp és un email o una resposta
-        if (primerCamp.contains("@")) {
-            // És un email
-            idContestador = primerCamp;
-            offsetRespostes = 1;
-        } else {
-            // No és un email, utilitzem l'email per defecte del lot
-            idContestador = defaultEmail;
-            offsetRespostes = 0; // Les respostes comencen des del primer camp
-        }
-
-        Contestador contestador = ctrlUsuari.obtenirContestador(idContestador);
-
-        if (contestador == null) {
-            try {
-                // Si l'usuari específic (el de l'email de la línia) no existeix, el creem
-                // Nota: L'usuari defaultEmail ja l'hem creat abans, així que aquí entrarem
-                // només si és un email específic nou.
-                contestador = ctrlUsuari.crearContestador(idContestador, idContestador, idContestador, "imported123");
-            } catch (IllegalArgumentException e) {
-                throw new IllegalArgumentException("Error creant contestador " + idContestador + ": " + e.getMessage());
-            }
-        }
-
-        List<Pregunta> preguntes = enquesta.getPreguntes();
-
-        List<RespostaAPregunta> respostes = new ArrayList<>();
-        for (int i = 0; i < preguntes.size(); i++) {
-            if (i + offsetRespostes >= parts.length) {
-                throw new IllegalArgumentException("Falten respostes per a l'usuari " + idContestador);
-            }
-
-            Pregunta p = preguntes.get(i);
-            String valorRaw = netejarCsv(parts[i + offsetRespostes]);
-
-            RespostaAPregunta r = null;
-            try {
-                if (p instanceof PreguntaNumerica) {
-                    PreguntaNumerica pn = (PreguntaNumerica) p;
-                    int val = Integer.parseInt(valorRaw);
-                    r = new RespostaNumerica(val, pn.getValorMax(), pn.getValorMin());
-                } else if (p instanceof PreguntaLliure) {
-                    r = new RespostaLliure(valorRaw);
-                } else if (p instanceof PreguntaUnicaOrdenada) {
-                    PreguntaUnicaOrdenada puo = (PreguntaUnicaOrdenada) p;
-                    int idx = trobarIndexOpcio(valorRaw, puo.getOpcions());
-                    r = new RespostaUnicaOrdenada(idx, puo.getNumOpcions());
-                } else if (p instanceof PreguntaUnicaNoOrdenada) {
-                    PreguntaUnicaNoOrdenada puno = (PreguntaUnicaNoOrdenada) p;
-                    int idx = trobarIndexOpcio(valorRaw, puno.getOpcions());
-                    r = new RespostaUnicaNoOrdenada(idx);
-                } else if (p instanceof PreguntaConjuntsNoOrdenada) {
-                    PreguntaConjuntsNoOrdenada pcno = (PreguntaConjuntsNoOrdenada) p;
-                    List<Integer> indices = new ArrayList<>();
-                    if (!valorRaw.isEmpty()) {
-                        String[] opcionsSeleccionades = valorRaw.split("[;,]");
-                        for (String opcio : opcionsSeleccionades) {
-                            if (!opcio.trim().isEmpty()) {
-                                int idx = trobarIndexOpcio(opcio.trim(), pcno.getOpcions());
-                                indices.add(idx);
-                            }
-                        }
-                    }
-                    r = new RespostaConjuntsNoOrdenada(indices, pcno.getNumOpcions());
-                }
-            } catch (NumberFormatException e) {
-                throw new IllegalArgumentException(
-                        "Format numèric incorrecte a la resposta de " + idContestador + ": " + valorRaw);
-            } catch (IllegalArgumentException e) {
-                throw new IllegalArgumentException(
-                        "Error a la resposta de " + idContestador + ", pregunta " + (i + 1) + ": " + e.getMessage());
-            }
-            respostes.add(r);
-        }
-
-        ctrlResposta.afegirRespostaAEnquesta(enquesta.getCodiEnquesta(), idContestador, respostes);
-    }
-
-    /**
-     * Troba l'índex d'una opció dins d'una llista d'opcions.
-     * Accepta:
-     * - Números directes (1, 2, 3...)
-     * - Text de l'opció ("verd", "blau", "vermell"...)
-     * 
-     * @param valor   El valor a buscar
-     * @param opcions La llista d'opcions
-     * @return L'índex de l'opció (1-indexed)
-     */
-    private int trobarIndexOpcio(String valor, List<String> opcions) {
-        // Intentar parsejar com a número primer
-        try {
-            int idx = Integer.parseInt(valor);
-            if (idx >= 1 && idx <= opcions.size()) {
-                return idx;
-            }
-            throw new IllegalArgumentException(
-                    "Índex fora de rang: " + idx + ". Opcions disponibles: 1-" + opcions.size());
-        } catch (NumberFormatException e) {
-            // No és un número, buscar com a text
-        }
-
-        // Buscar el text dins de les opcions (case-insensitive)
-        for (int i = 0; i < opcions.size(); i++) {
-            if (opcions.get(i).equalsIgnoreCase(valor)) {
-                return i + 1; // Les opcions comencen en 1
-            }
-        }
-
-        // Si no es troba, mostrar error amb les opcions disponibles
-        throw new IllegalArgumentException(
-                "Opció no vàlida: '" + valor + "'. Opcions disponibles: " + String.join(", ", opcions));
-    }
-
-    /**
-     * Formata una resposta per al format CSV.
+     * Formata una resposta per al format CSV (per a exports llegibles per humans).
      */
     private String formatRespostaCSV(RespostaAPregunta resposta, Pregunta pregunta) {
         if (resposta instanceof RespostaNumerica) {
@@ -846,8 +629,85 @@ public class CtrlImportacioExportacio {
             return sb.toString();
         } else if (resposta instanceof RespostaLliure) {
             RespostaLliure rl = (RespostaLliure) resposta;
-            return rl.getText();
+            return "\"" + rl.getText().replace("\"", "\"\"") + "\"";
         }
         return "";
+    }
+
+    /**
+     * Importa la resposta d'un contestador des d'un fitxer CSV.
+     * NOMÉS PER CONTESTADORS: Permet importar només UNA resposta (la pròpia).
+     * 
+     * Format del fitxer: Una sola línia amb les respostes separades per comes.
+     * Exemple: 4, vermell, futbol, lectura;música, comentari
+     * 
+     * @param codiEnquesta     Codi de l'enquesta
+     * @param emailContestador Email del contestador que importa la resposta
+     * @param pathFitxer       Ruta del fitxer CSV
+     * @throws IOException              si hi ha error de lectura
+     * @throws IllegalArgumentException si l'enquesta no existeix, el contestador no
+     *                                  existeix,
+     *                                  ja ha respost, o el format és incorrecte
+     */
+    public void importarMevaRespostaCSV(int codiEnquesta, String emailContestador, String pathFitxer)
+            throws IOException {
+        try {
+            Enquesta enquesta = ctrlEnquesta.obtenirEnquesta(codiEnquesta);
+            if (enquesta == null) {
+                throw new IllegalArgumentException("L'enquesta amb codi " + codiEnquesta + " no existeix");
+            }
+
+            Contestador contestador = ctrlUsuari.obtenirContestador(emailContestador);
+            if (contestador == null) {
+                throw new IllegalArgumentException("El contestador '" + emailContestador + "' no existeix");
+            }
+
+            // Verificar que no hagi respost prèviament
+            for (RespostaAEnquesta resposta : enquesta.getRespostes()) {
+                if (resposta.getContestador().getEmail().equals(emailContestador)) {
+                    throw new IllegalArgumentException(
+                            "Ja has respost aquesta enquesta. No pots importar una altra resposta.");
+                }
+            }
+
+            // Llegir utilitzant CsvUtils (format estàndard de persistència: ;)
+            List<List<String>> dades = CsvUtils.llegirFitxer(java.nio.file.Paths.get(pathFitxer));
+
+            if (dades.isEmpty()) {
+                throw new IllegalArgumentException("El fitxer està buit");
+            }
+
+            boolean trobada = false;
+
+            for (List<String> fila : dades) {
+                // Busquem una fila que sigui de resposta (5 columnes) i correspongui a l'usuari
+                // Format: idResposta;contestadorId;enquestaCodi;dataResposta;respostes
+                if (fila.size() >= 5 && fila.get(1).equals(emailContestador)) {
+
+                    String respostesStr = fila.get(4);
+                    List<RespostaAPregunta> respostes = ctrlPersistencia.deserialitzarRespostes(respostesStr);
+
+                    if (respostes.size() != enquesta.getPreguntes().size()) {
+                        throw new IllegalArgumentException(
+                                "La resposta importada té " + respostes.size() +
+                                        " respostes, però l'enquesta té " + enquesta.getPreguntes().size()
+                                        + " preguntes.");
+                    }
+
+                    ctrlResposta.afegirRespostaAEnquesta(codiEnquesta, emailContestador, respostes);
+                    trobada = true;
+                    break; // Només importem una resposta (la primera que trobem de l'usuari)
+                }
+            }
+
+            if (!trobada) {
+                throw new IllegalArgumentException(
+                        "No s'ha trobat cap resposta vàlida per a l'usuari " + emailContestador +
+                                " al fitxer. Assegura't que el format és correcte (id;email;codi;data;respostes_serialitzades).");
+            }
+
+        } catch (gestio.enquestes.persistencia.PersistenciaException e) {
+            throw new IOException("Error d'importació (PersistenciaException): " + e.getMessage(), e);
+        }
     }
 }

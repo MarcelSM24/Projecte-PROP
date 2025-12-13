@@ -23,7 +23,7 @@ public class MetodeDelColze {
      * 
      * @param enquesta        Enquesta amb les dades
      * @param kMin            k mínima a avaluar (ha de ser >= 1)
-     * @param kMax            k màxima a avaluar (ha de ser <= nombre d'individus)
+     * @param kMax            k màxima a avaluar (ha de ser mes gran que nombre d'individus)
      * @param funcioDistancia Funció de distància a utilitzar
      * @param algorisme       Algorisme de clustering a utilitzar
      * @return El nombre òptim de clústers (k)
