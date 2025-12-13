@@ -2,6 +2,7 @@ package gestio.enquestes.domini.controladors;
 
 import gestio.enquestes.domini.models.*;
 import gestio.enquestes.domini.models.clustering.Clustering;
+import gestio.enquestes.persistencia.PersistenciaException;
 import gestio.enquestes.domini.models.clustering.distancies.TipusDistancia;
 import gestio.enquestes.persistencia.CtrlPersistencia;
 
@@ -579,6 +580,51 @@ public class CtrlDomini {
         RespostaAEnquesta resposta = ctrlResposta.afegirRespostaAEnquesta(codiEnquesta, emailContestador, respostes);
         guardarDades();
         return resposta;
+    }
+
+    /**
+     * Importa una enquesta des d'un fitxer CSV.
+     *
+     * @param rutaFitxer     Ruta del fitxer CSV
+     * @param requestorEmail Email de l'usuari que fa la petició
+     * @return Codi de l'enquesta importada
+     * @throws IOException si hi ha errors de lectura
+     */
+    public int importarEnquestaCSV(String rutaFitxer, String requestorEmail) throws IOException {
+        Enquesta imported = ctrlPersistencia.importarEnquestaCSV(rutaFitxer);
+        return importarEnquesta(imported, requestorEmail);
+    }
+
+    /**
+     * Importa una enquesta des d'un objecte Enquesta (DTO).
+     * S'encarrega de crear la categoria si no existeix, crear l'enquesta i afegir
+     * les preguntes.
+     * 
+     * @param imported       L'objecte Enquesta amb les dades a importar
+     * @param requestorEmail Email de l'usuari que fa la petició
+     * @return El codi de la nova enquesta
+     */
+    public int importarEnquesta(Enquesta imported, String requestorEmail) {
+        try {
+            // Delegar la lògica de creació i persistència a CtrlPersistencia
+            Enquesta novaEnquesta = ctrlPersistencia.guardarEnquestaImportada(imported, requestorEmail);
+
+            // Sincronitzar estat en memòria (caches)
+            ctrlEnquesta.getEnquestes().put(novaEnquesta.getCodiEnquesta(), novaEnquesta);
+            ctrlCategoria.afegirCategoriaCache(novaEnquesta.getCategoria());
+
+            // Sincronitzar usuaris nous (contestadors creats durant importació)
+            for (RespostaAEnquesta resp : novaEnquesta.getRespostes()) {
+                ctrlUsuari.afegirUsuariCache(resp.getContestador());
+            }
+
+            return novaEnquesta.getCodiEnquesta();
+        } catch (PersistenciaException e) {
+            System.err.println("Error important enquesta: " + e.getMessage());
+            // Retornem -1 o llancem excepció runtime si cal, però mantenim signatura per
+            // ara
+            throw new RuntimeException("Error en la importació: " + e.getMessage(), e);
+        }
     }
 
     /**

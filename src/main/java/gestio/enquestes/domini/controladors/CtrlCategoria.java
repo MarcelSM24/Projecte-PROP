@@ -31,7 +31,8 @@ public class CtrlCategoria {
     }
 
     /**
-     * Estableix la referència a les enquestes (necessari per actualitzar referències).
+     * Estableix la referència a les enquestes (necessari per actualitzar
+     * referències).
      */
     public void setEnquestes(Map<Integer, Enquesta> enquestes) {
         this.enquestes = enquestes;
@@ -67,7 +68,7 @@ public class CtrlCategoria {
 
         Categoria categoria = new Categoria(nom, descripcio);
         categories.put(nom.toLowerCase(), categoria);
-        
+
         return categoria;
     }
 
@@ -128,18 +129,20 @@ public class CtrlCategoria {
             if (categories.containsKey(nouNom.toLowerCase())) {
                 throw new IllegalArgumentException("Ja existeix una categoria amb el nom '" + nouNom + "'");
             }
-            
-            // Actualitzar totes les encuestas que tenen aquesta categoria abans de canviar el nom
+
+            // Actualitzar totes les encuestas que tenen aquesta categoria abans de canviar
+            // el nom
             if (enquestes != null) {
                 for (Enquesta enquesta : enquestes.values()) {
-                    if (enquesta.getCategoria() != null && 
-                        enquesta.getCategoria().getNom().equalsIgnoreCase(nomActual)) {
-                        // Actualitzar la referència al objecte Categoria del mapa (que és el que es modificarà)
+                    if (enquesta.getCategoria() != null &&
+                            enquesta.getCategoria().getNom().equalsIgnoreCase(nomActual)) {
+                        // Actualitzar la referència al objecte Categoria del mapa (que és el que es
+                        // modificarà)
                         enquesta.actualitzarReferenciaCategoria(categoria);
                     }
                 }
             }
-            
+
             // Eliminar amb la clau antiga i afegir amb la nova
             categories.remove(nomActual.toLowerCase());
             categoria.setNom(nouNom);
@@ -150,13 +153,15 @@ public class CtrlCategoria {
         if (novaDescripcio != null) {
             categoria.setDescripcio(novaDescripcio);
         }
-        
-        // Actualitzar totes les encuestas associades per mantenir la consistència de referències
-        // (necessari per assegurar que totes les encuestas apunten al mateix objecte actualitzat)
+
+        // Actualitzar totes les encuestas associades per mantenir la consistència de
+        // referències
+        // (necessari per assegurar que totes les encuestas apunten al mateix objecte
+        // actualitzat)
         if (enquestes != null) {
             for (Enquesta enquesta : enquestes.values()) {
-                if (enquesta.getCategoria() != null && 
-                    enquesta.getCategoria().getNom().equalsIgnoreCase(categoria.getNom())) {
+                if (enquesta.getCategoria() != null &&
+                        enquesta.getCategoria().getNom().equalsIgnoreCase(categoria.getNom())) {
                     enquesta.actualitzarReferenciaCategoria(categoria);
                 }
             }
@@ -184,12 +189,13 @@ public class CtrlCategoria {
             throw new IllegalArgumentException("La categoria '" + nom + "' no existeix");
         }
         categoria.setDescripcio(novaDescripcio);
-        
-        // Actualitzar totes les encuestas associades per mantenir la consistència de referències
+
+        // Actualitzar totes les encuestas associades per mantenir la consistència de
+        // referències
         if (enquestes != null) {
             for (Enquesta enquesta : enquestes.values()) {
-                if (enquesta.getCategoria() != null && 
-                    enquesta.getCategoria().getNom().equalsIgnoreCase(categoria.getNom())) {
+                if (enquesta.getCategoria() != null &&
+                        enquesta.getCategoria().getNom().equalsIgnoreCase(categoria.getNom())) {
                     enquesta.actualitzarReferenciaCategoria(categoria);
                 }
             }
@@ -242,5 +248,15 @@ public class CtrlCategoria {
         }
 
         categories.remove(nom.toLowerCase());
+    }
+
+    /**
+     * Afegeix una categoria a la cache interna sense validacions de negoci.
+     * Útil per sincronitzar estat després d'operacions de persistència directa.
+     */
+    public void afegirCategoriaCache(Categoria categoria) {
+        if (categoria != null) {
+            categories.put(categoria.getNom().toLowerCase(), categoria);
+        }
     }
 }

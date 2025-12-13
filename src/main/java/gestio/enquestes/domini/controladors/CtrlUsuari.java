@@ -31,10 +31,10 @@ public class CtrlUsuari {
     /**
      * Crea un nou administrador.
      *
-     * @param idUsuari  ID de l'usuari
-     * @param nom       Nom de l'usuari
-     * @param email     Email de l'usuari
-     * @param password  Contrasenya de l'usuari
+     * @param idUsuari ID de l'usuari
+     * @param nom      Nom de l'usuari
+     * @param email    Email de l'usuari
+     * @param password Contrasenya de l'usuari
      * @return L'administrador creat
      * @throws IllegalArgumentException si ja existeix un usuari amb aquest email
      */
@@ -131,10 +131,10 @@ public class CtrlUsuari {
     /**
      * Consulta usuaris aplicant filtres opcionals.
      *
-     * @param rol   Rol de l'usuari ("Administrador", "Contestador" o null per a
-     *              tots)
-     * @param nom   Nom de l'usuari (coincidència parcial, case-insensitive, o null
-     *              per a no filtrar)
+     * @param rol Rol de l'usuari ("Administrador", "Contestador" o null per a
+     *            tots)
+     * @param nom Nom de l'usuari (coincidència parcial, case-insensitive, o null
+     *            per a no filtrar)
      * @return Llista d'usuaris que compleixen els criteris
      */
     public List<Usuari> consultarUsuaris(String requestorEmail, String rol, String nom) {
@@ -314,7 +314,7 @@ public class CtrlUsuari {
      * @throws IllegalArgumentException si l'usuari no existeix o no està connectat
      */
     public void tancarSessio(String email) {
-        Usuari usuari  = null;
+        Usuari usuari = null;
 
         // Buscar l'usuari
         if (administradors.containsKey(email)) {
@@ -323,6 +323,18 @@ public class CtrlUsuari {
             usuari = contestadors.get(email);
         } else {
             throw new IllegalArgumentException("No existeix cap usuari amb l'email '" + email + "'");
+        }
+    }
+
+    /**
+     * Afegeix un usuari a la cache interna sense validacions de negoci.
+     * Útil per sincronitzar estat després d'operacions de persistència directa.
+     */
+    public void afegirUsuariCache(Usuari usuari) {
+        if (usuari instanceof Administrador) {
+            administradors.put(usuari.getEmail(), (Administrador) usuari);
+        } else if (usuari instanceof Contestador) {
+            contestadors.put(usuari.getEmail(), (Contestador) usuari);
         }
     }
 }

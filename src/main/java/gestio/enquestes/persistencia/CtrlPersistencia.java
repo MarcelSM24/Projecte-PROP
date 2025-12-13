@@ -10,6 +10,7 @@ import gestio.enquestes.domini.models.RespostaAPregunta;
 import gestio.enquestes.domini.models.Usuari;
 import gestio.enquestes.domini.models.Pregunta;
 import gestio.enquestes.domini.models.PreguntaConjuntsNoOrdenada;
+
 import gestio.enquestes.domini.models.PreguntaUnicaNoOrdenada;
 import gestio.enquestes.domini.models.PreguntaUnicaOrdenada;
 import gestio.enquestes.domini.models.RespostaConjuntsNoOrdenada;
@@ -564,67 +565,68 @@ public class CtrlPersistencia {
         if (lines.isEmpty())
             throw new IOException("El fitxer CSV està buit");
 
+        Enquesta enquesta = null;
         int i = 0;
-        // Llegir capçalera d'enquestes
-        if (i >= lines.size() || !lines.get(i).contains("codiEnquesta;titol")) {
-            throw new IOException("Format CSV incorrecte: capçalera d'enquestes no trobada");
-        }
-        i++;
 
-        // Llegir dades de l'enquesta
-        if (i >= lines.size())
-            throw new IOException("Format CSV incorrecte: dades d'enquesta no trobades");
-        List<String> campsEnquesta = CsvUtils.parsejarLínia(lines.get(i));
-        if (campsEnquesta.size() < 7)
-            throw new IOException("Format CSV incorrecte: dades d'enquesta incompletes");
-
-        String titol = campsEnquesta.get(1);
-        String descripcio = campsEnquesta.get(2);
-        String nomCategoria = campsEnquesta.get(3);
-        String emailCreador = campsEnquesta.get(4);
-        String preguntesStr = campsEnquesta.get(6);
-
-        // Creem enquesta provisional
-        Categoria cat = new Categoria(nomCategoria);
-        Enquesta enquesta = new Enquesta(0, titol, descripcio, cat, emailCreador, new java.util.Date());
-
-        List<Pregunta> preguntes = deserialitzarPreguntes(preguntesStr, enquesta);
-        for (Pregunta p : preguntes)
-            enquesta.afegirPregunta(p);
-
-        i++; // Saltar linia enquesta
-
-        // Llegir capçalera respostes
-        if (i < lines.size() && lines.get(i).contains("idResposta")) {
-            i++;
-            // Llegir respostes
-            while (i < lines.size()) {
-                String line = lines.get(i).trim();
-                if (line.isEmpty()) {
-                    i++;
-                    continue;
+        // 1. Cercar i processar la línia de l'enquesta
+        // Busquem la capçalera de l'enquesta
+        while (i < lines.size()) {
+            String line = lines.get(i).trim();
+            if (line.startsWith("codiEnquesta;titol")) { // Capçalera detectada
+                i++; // Saltem capçalera
+                if (i < lines.size()) {
+                    List<String> campsEnquesta = CsvUtils.parsejarLínia(lines.get(i));
+                    enquesta = enquestaDAO.parsejarLínia(campsEnquesta);
+                    i++; // Saltem línia de lades
                 }
+                break;
+            }
+            i++;
+        }
 
-                List<String> campsResposta = CsvUtils.parsejarLínia(line);
-                if (campsResposta.size() >= 5) {
-                    String enquestaCodiStr = campsResposta.get(2);
-                    // Només processar respostes que pertanyen a aquesta importació (codi 0)
-                    if (enquestaCodiStr == null || enquestaCodiStr.isEmpty() || enquestaCodiStr.equals("0")) {
-                        String emailCont = campsResposta.get(1);
-                        String respStr = campsResposta.get(4);
+        if (enquesta == null) {
+            throw new IOException("No s'ha trobat cap definició d'enquesta vàlida al fitxer CSV.");
+        }
 
-                        Contestador cont = new Contestador("placeholder", emailCont.split("@")[0], emailCont, "pass");
-                        List<RespostaAPregunta> llistaResp = deserialitzarRespostes(respStr);
+        // 2. Cercar i processar les respostes
+        while (i < lines.size()) {
+            String line = lines.get(i).trim();
+            if (line.isEmpty()) {
+                i++;
+                continue;
+            }
 
-                        if (llistaResp.size() == enquesta.getPreguntes().size()) {
-                            RespostaAEnquesta rae = new RespostaAEnquesta(cont, enquesta, llistaResp);
-                            enquesta.afegirResposta(rae);
+            // Si trobem capçalera de respostes, seguim
+            if (line.startsWith("idResposta;contestadorId")) {
+                i++;
+                continue;
+            }
+
+            // Intentem parsejar com a resposta
+            List<String> campsResposta = CsvUtils.parsejarLínia(line);
+            // Validació bàsica per assegurar que és una línia de resposta
+            if (campsResposta.size() >= 5) {
+                try {
+                    RespostaAEnquesta resposta = respostaDAO.parsejarLínia(campsResposta);
+                    if (resposta != null) {
+                        // Vinculem la resposta a l'enquesta importada
+                        Contestador contestador = resposta.getContestador();
+                        List<RespostaAPregunta> respostesDetall = resposta.getRespostes();
+
+                        if (respostesDetall.size() == enquesta.getPreguntes().size()) {
+                            RespostaAEnquesta novaResposta = new RespostaAEnquesta(contestador, enquesta,
+                                    respostesDetall);
+                            novaResposta.setId(resposta.getId());
+                            enquesta.afegirResposta(novaResposta);
                         }
                     }
+                } catch (Exception e) {
+                    // Ignorem línies mal formades
                 }
-                i++;
             }
+            i++;
         }
+
         return enquesta;
     }
 
@@ -637,28 +639,153 @@ public class CtrlPersistencia {
      */
     public List<Map.Entry<String, List<RespostaAPregunta>>> importarRespostesCSV(String rutaFitxer) throws IOException {
         List<Map.Entry<String, List<RespostaAPregunta>>> resultat = new ArrayList<>();
-        List<List<String>> dades;
-        try {
-            dades = CsvUtils.llegirFitxer(Paths.get(rutaFitxer));
-        } catch (PersistenciaException e) {
-            throw new IOException(e);
-        }
+        List<String> lines = Files.readAllLines(Paths.get(rutaFitxer), StandardCharsets.UTF_8);
 
-        for (int i = 0; i < dades.size(); i++) {
-            List<String> fila = dades.get(i);
-            // Saltem capçalera si detectem "idResposta" o "contestadorId"
-            if (i == 0 && !fila.isEmpty() && (fila.get(0).equalsIgnoreCase("idResposta")
-                    || fila.get(1).equalsIgnoreCase("contestadorId"))) {
+        for (String line : lines) {
+            line = line.trim();
+            if (line.isEmpty() || line.startsWith("idResposta;contestadorId")
+                    || line.startsWith("codiEnquesta;titol")) {
                 continue;
             }
-            if (fila.size() >= 5) {
-                String email = fila.get(1);
-                String respostesStr = fila.get(4);
-                List<RespostaAPregunta> respostes = deserialitzarRespostes(respostesStr);
-                resultat.add(Map.entry(email, respostes));
+
+            List<String> camps = CsvUtils.parsejarLínia(line);
+            try {
+                // El DAO espera cert format, aprofitem-lo
+                RespostaAEnquesta resposta = respostaDAO.parsejarLínia(camps);
+
+                if (resposta != null && resposta.getContestador() != null) {
+                    resultat.add(Map.entry(resposta.getContestador().getEmail(), resposta.getRespostes()));
+                }
+            } catch (Exception e) {
+                // Ignore malformed lines
             }
         }
         return resultat;
+    }
+
+    /**
+     * Guarda una enquesta importada completa (amb preguntes i respostes).
+     * Gestiona la creació de categories i usuaris si cal.
+     * 
+     * @param imported       Enquesta amb dades temporals (codi 0, preguntes,
+     *                       respostes)
+     * @param requestorEmail Email de l'usuari que fa la importació (per defecte com
+     *                       a creador si cal)
+     * @return La nova Enquesta persistida amb ID real i dades actualitzades
+     * @throws PersistenciaException si hi ha errors d'escriptura
+     */
+    public Enquesta guardarEnquestaImportada(Enquesta imported, String requestorEmail) throws PersistenciaException {
+        // 1. Gestionar Categoria
+        String nomCat = imported.getCategoria().getNom();
+        Categoria categoria = categoriaDAO.carregarPerNom(nomCat);
+        if (categoria == null) {
+            categoria = new Categoria(nomCat);
+            categoriaDAO.guardar(categoria);
+        }
+
+        // 2. Gestionar Creador
+        String emailCreador = imported.getCreador();
+        Usuari creador = usuariDAO.carregarPerEmail(emailCreador);
+        // Si el creador no existeix o no és admin, assignem el requestor
+        if (creador == null || !(creador instanceof gestio.enquestes.domini.models.Administrador)) {
+            // Intentem carregar el requestor
+            creador = usuariDAO.carregarPerEmail(requestorEmail);
+            if (creador == null) {
+                // Fallback d'emergència (no hauria de passar si el requestor està autenticat)
+                throw new PersistenciaException("No s'ha pogut determinar un creador vàlid per l'enquesta");
+            }
+            emailCreador = requestorEmail;
+        }
+
+        // 3. Creem la nova enquesta
+        // Utilitzem un mètode simplificat: creem l'enquesta bàsica
+        Enquesta novaEnquesta = new Enquesta(imported.getTitol(), imported.getDescripcio(), categoria, emailCreador);
+
+        // Assegurar que el codi no trepitja cap existent (paranoia check)
+        while (enquestaDAO.carregarPerCodi(novaEnquesta.getCodiEnquesta()) != null) {
+            // Això forçarà incrementar l'estàtic intern d'Enquesta
+            novaEnquesta = new Enquesta(imported.getTitol(), imported.getDescripcio(), categoria, emailCreador);
+        }
+
+        // 4. Afegir preguntes (CLONACIÓ PER SERIALITZACIÓ)
+        // Aquest mètode és molt més robust i senzill que fer instanceof per cada tipus
+        String preguntesSerialitzades = serialitzarPreguntes(imported.getPreguntes());
+        List<Pregunta> preguntesClonades = deserialitzarPreguntes(preguntesSerialitzades, novaEnquesta);
+
+        for (Pregunta p : preguntesClonades) {
+            novaEnquesta.afegirPregunta(p);
+        }
+
+        // 5. Guardar Enquesta (Header + Preguntes)
+        enquestaDAO.guardar(novaEnquesta);
+
+        // 6. Importar i Guardar Respostes
+        // Reutilitzem la lògica existent però passant la nova enquesta
+        guardarRespostesImportades(imported.getRespostes(), novaEnquesta.getCodiEnquesta(), novaEnquesta);
+
+        return novaEnquesta;
+    }
+
+    /**
+     * Guarda les respostes d'una enquesta importada, assegurant que els usuaris
+     * existeixin.
+     * 
+     * @param respostes    Llista de respostes a importar
+     * @param codiEnquesta Codi de la nova enquesta creada
+     */
+    public void guardarRespostesImportades(List<RespostaAEnquesta> respostes, int codiEnquesta, Enquesta enquesta) {
+        for (RespostaAEnquesta resp : respostes) {
+            String emailCont = resp.getContestador().getEmail();
+
+            try {
+                // 1. Assegurar que el contestador existeix
+                Usuari usuari = usuariDAO.carregarPerEmail(emailCont);
+                Contestador contestador;
+
+                if (usuari == null) {
+                    // Crear usuari placeholder
+                    contestador = new Contestador("id_" + emailCont.split("@")[0], emailCont.split("@")[0], emailCont,
+                            "importedPassword123");
+                    usuariDAO.guardar(contestador);
+                } else if (usuari instanceof Contestador) {
+                    contestador = (Contestador) usuari;
+                } else {
+                    // Si és admin, no pot ser contestador (segons lògica actual, encara que no és
+                    // estricte en model)
+                    continue;
+                }
+
+                // 2. Comprovar si ja ha respost (per evitar duplicats d'execució)
+                // A nivell de persistència és més costós comprovar totes les respostes,
+                // però podem comprovar si ja existeix una resposta d'aquest usuari per aquesta
+                // enquesta exactament.
+                // En aquest cas assumim que si estem important, volem guardar.
+                // Per seguretat, podríem carregar les respostes actuals de l'enquesta:
+                List<RespostaAEnquesta> existents = respostaDAO.carregarPerEnquesta(codiEnquesta);
+                boolean jaHaRespost = existents.stream().anyMatch(r -> r.getContestador().getEmail().equals(emailCont));
+
+                if (!jaHaRespost) {
+                    // Important: La resposta que ve de l'objecte importat té referències antigues o
+                    // nulles
+                    // Hem de crear una nova resposta amb les referències correctes
+                    RespostaAEnquesta novaResposta = new RespostaAEnquesta(contestador, enquesta, resp.getRespostes());
+
+                    // Actualitzar referències en memòria
+                    enquesta.afegirResposta(novaResposta);
+                    contestador.afegirResposta(novaResposta);
+                    contestador.incrementarEnquestesContestades();
+
+                    // Guardar resposta
+                    respostaDAO.guardar(novaResposta, codiEnquesta);
+
+                    // També és recomanable guardar l'estat actualitzat de l'usuari (per
+                    // contestades++)
+                    usuariDAO.guardar(contestador);
+                }
+            } catch (Exception e) {
+                System.err.println("Error guardant resposta importada de " + emailCont + ": " + e.getMessage());
+            }
+        }
     }
 
     // Auxiliar per formatar (privat)

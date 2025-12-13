@@ -1,0 +1,4 @@
+codiEnquesta;titol;descripcio;categoriaNom;creador;dataCreacio;preguntes
+0;SimpleSurvey;Description;Category;admin;1765643341600;PreguntaLliure:Question1
+idResposta;contestadorId;enquestaCodi;dataResposta;respostes
+0;testuser@example.com;0;2025-01-01 12:00:00;RespostaLliure:Answer1

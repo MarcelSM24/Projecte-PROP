@@ -252,9 +252,9 @@ public class CtrlPresentacio {
                     info.put("categoria", e.getCategoria().getNom());
                     // Formatear data de creació
                     java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm");
-                    String dataCreacioStr = e.getDataCreacio() != null 
-                        ? sdf.format(e.getDataCreacio()) 
-                        : "";
+                    String dataCreacioStr = e.getDataCreacio() != null
+                            ? sdf.format(e.getDataCreacio())
+                            : "";
                     info.put("dataCreacio", dataCreacioStr);
                     return info;
                 })
@@ -280,7 +280,7 @@ public class CtrlPresentacio {
                     info.put("id", e.getCodiEnquesta());
                     info.put("titol", e.getTitol());
                     info.put("categoria", e.getCategoria().getNom());
-                    
+
                     // Buscar la fecha de resposta d'aquest contestador per a aquesta enquesta
                     java.time.LocalDateTime dataResposta = null;
                     for (gestio.enquestes.domini.models.RespostaAEnquesta resposta : e.getRespostes()) {
@@ -289,7 +289,7 @@ public class CtrlPresentacio {
                             break;
                         }
                     }
-                    
+
                     // Formatear data de resposta
                     if (dataResposta != null) {
                         java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm");
@@ -299,7 +299,7 @@ public class CtrlPresentacio {
                     } else {
                         info.put("dataResposta", "");
                     }
-                    
+
                     return info;
                 })
                 .collect(java.util.stream.Collectors.toList());
@@ -387,7 +387,8 @@ public class CtrlPresentacio {
     }
 
     // Clustering
-    public String executarClustering(Integer idEnquesta, Integer k, String algoritme, String distancia) throws Exception {
+    public String executarClustering(Integer idEnquesta, Integer k, String algoritme, String distancia)
+            throws Exception {
         return ctrlDomini.executarClustering(idEnquesta.intValue(), k, algoritme, distancia);
     }
 
@@ -421,7 +422,8 @@ public class CtrlPresentacio {
     }
 
     public void importarEnquestaCSV(String pathFitxer) throws IOException {
-        ctrlDomini.importarEnquestaCSV(pathFitxer);
+        String emailUsuari = getEmailUsuariAutenticat();
+        ctrlDomini.importarEnquestaCSV(pathFitxer, emailUsuari);
     }
 
     public void importarRespostesCSV(int codiEnquesta, String pathFitxer) throws IOException {
