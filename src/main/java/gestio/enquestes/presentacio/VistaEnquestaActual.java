@@ -40,6 +40,8 @@ public class VistaEnquestaActual extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
+        Estils.aplicarIconaFinestra(this);
+
 
         // Panel Superior: Info Enquesta
         JPanel panelInfo = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 20));

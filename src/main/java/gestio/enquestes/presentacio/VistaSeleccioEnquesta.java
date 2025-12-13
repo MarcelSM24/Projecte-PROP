@@ -28,6 +28,8 @@ public class VistaSeleccioEnquesta extends JDialog {
         setSize(700, 500);
         setLocationRelativeTo(getParent());
         setLayout(new BorderLayout());
+        Estils.aplicarIconaFinestra(this);
+
 
         // Panel de Filtre
         JPanel panelFiltre = new JPanel(new FlowLayout(FlowLayout.LEFT));
