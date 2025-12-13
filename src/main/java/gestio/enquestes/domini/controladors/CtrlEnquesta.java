@@ -553,4 +553,42 @@ public class CtrlEnquesta {
         info.put("numRespostes", enquesta.getNumRespostes());
         return info;
     }
+
+    /**
+     * Importa una enquesta des d'un objecte Enquesta (DTO).
+     * S'encarrega de crear la categoria si no existeix, crear l'enquesta i afegir
+     * les preguntes.
+     * 
+     * @param imported L'objecte Enquesta amb les dades a importar
+     * @return El codi de la nova enquesta
+     */
+    public int importarEnquesta(Enquesta imported) {
+        // 1. Crear categoria si falta
+        if (ctrlCategoria.obtenirCategoria(imported.getCategoria().getNom()) == null) {
+            ctrlCategoria.crearCategoria(imported.getCreador(), imported.getCategoria().getNom(), "");
+        }
+
+        // 2. Crear Enquesta
+        int nouCodi = crearEnquesta(imported.getTitol(), imported.getDescripcio(),
+                imported.getCategoria().getNom(), imported.getCreador());
+
+        // 3. Recrear preguntes (utilitzant mètodes públics per assegurar integritat)
+        for (Pregunta p : imported.getPreguntes()) {
+            if (p instanceof PreguntaNumerica) {
+                afegirPreguntaNumerica(nouCodi, p.getEnunciatPregunta(), ((PreguntaNumerica) p).getValorMin(),
+                        ((PreguntaNumerica) p).getValorMax());
+            } else if (p instanceof PreguntaUnicaOrdenada) {
+                afegirPreguntaUnicaOrdenada(nouCodi, p.getEnunciatPregunta(), ((PreguntaUnicaOrdenada) p).getOpcions());
+            } else if (p instanceof PreguntaUnicaNoOrdenada) {
+                afegirPreguntaUnicaNoOrdenada(nouCodi, p.getEnunciatPregunta(),
+                        ((PreguntaUnicaNoOrdenada) p).getOpcions());
+            } else if (p instanceof PreguntaConjuntsNoOrdenada) {
+                afegirPreguntaConjuntsNoOrdenada(nouCodi, p.getEnunciatPregunta(),
+                        ((PreguntaConjuntsNoOrdenada) p).getOpcions());
+            } else if (p instanceof PreguntaLliure) {
+                afegirPreguntaLliure(nouCodi, p.getEnunciatPregunta());
+            }
+        }
+        return nouCodi;
+    }
 }

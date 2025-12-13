@@ -322,4 +322,68 @@ public class CtrlResposta {
 
         return resultat;
     }
+
+    /**
+     * Importa respostes a una enquesta des d'una llista de dades en brut
+     * (Map.Entry).
+     * Gestiona la creació d'usuaris placeholder i evita duplicats.
+     * 
+     * @param codiEnquesta Codi de l'enquesta
+     * @param dades        Llista de parells (email, respostes)
+     */
+    public void importarRespostesRaw(int codiEnquesta, List<Map.Entry<String, List<RespostaAPregunta>>> dades) {
+        Enquesta enquesta = ctrlEnquesta.obtenirEnquesta(codiEnquesta);
+        if (enquesta == null)
+            throw new IllegalArgumentException("Enquesta " + codiEnquesta + " no existeix");
+
+        for (Map.Entry<String, List<RespostaAPregunta>> entry : dades) {
+            String email = entry.getKey();
+            List<RespostaAPregunta> resps = entry.getValue();
+
+            // 1. Check/Create Contestador
+            Contestador cont = ctrlUsuari.obtenirContestador(email);
+            if (cont == null) {
+                try {
+                    // Create placeholder user
+                    cont = ctrlUsuari.crearContestador("id_" + email.split("@")[0], email.split("@")[0], email,
+                            "imported123");
+                } catch (Exception e) {
+                    // If user creation fails (e.g. invalid email format), skip this response
+                    System.err.println("Error creant usuari importat " + email + ": " + e.getMessage());
+                    continue;
+                }
+            }
+
+            // 2. Check Duplicates
+            boolean exists = false;
+            for (RespostaAEnquesta r : enquesta.getRespostes()) {
+                if (r.getContestador().getEmail().equals(email)) {
+                    exists = true;
+                    break;
+                }
+            }
+            if (exists) {
+                // Skip duplicate
+                System.err.println("Usuari " + email + " ja ha respost l'enquesta " + codiEnquesta);
+                continue;
+            }
+
+            // 3. Validate Size
+            if (resps.size() != enquesta.getPreguntes().size()) {
+                System.err.println("Mida respostes incorrecta per " + email + ". Esperat: "
+                        + enquesta.getPreguntes().size() + ", Rebut: " + resps.size());
+                continue;
+            }
+
+            // 4. Add Response
+            try {
+                // We use internal method or direct constructor to avoid overhead if public
+                // method does extra validation
+                // But public method is safer.
+                afegirRespostaAEnquesta(codiEnquesta, email, resps);
+            } catch (Exception e) {
+                System.err.println("Error afegint resposta de " + email + ": " + e.getMessage());
+            }
+        }
+    }
 }

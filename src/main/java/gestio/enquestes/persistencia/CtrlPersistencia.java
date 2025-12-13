@@ -1,7 +1,30 @@
 package gestio.enquestes.persistencia;
 
-import gestio.enquestes.domini.models.*;
+import gestio.enquestes.domini.models.Categoria;
+import gestio.enquestes.domini.models.Contestador;
+import gestio.enquestes.domini.models.Enquesta;
+import gestio.enquestes.domini.models.RespostaAEnquesta;
+import gestio.enquestes.domini.models.clustering.Cluster;
 import gestio.enquestes.domini.models.clustering.Clustering;
+import gestio.enquestes.domini.models.RespostaAPregunta;
+import gestio.enquestes.domini.models.Usuari;
+import gestio.enquestes.domini.models.Pregunta;
+import gestio.enquestes.domini.models.PreguntaConjuntsNoOrdenada;
+import gestio.enquestes.domini.models.PreguntaUnicaNoOrdenada;
+import gestio.enquestes.domini.models.PreguntaUnicaOrdenada;
+import gestio.enquestes.domini.models.RespostaConjuntsNoOrdenada;
+import gestio.enquestes.domini.models.RespostaLliure;
+import gestio.enquestes.domini.models.RespostaNumerica;
+import gestio.enquestes.domini.models.RespostaUnicaNoOrdenada;
+import gestio.enquestes.domini.models.RespostaUnicaOrdenada;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.time.format.DateTimeFormatter;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -341,5 +364,344 @@ public class CtrlPersistencia {
      */
     public List<RespostaAPregunta> deserialitzarRespostes(String respostesStr) {
         return respostaDAO.deserialitzarRespostes(respostesStr);
+    }
+
+    /**
+     * Exporta una enquesta a un fitxer CSV utilitzant el format de persistència.
+     *
+     * @param enquesta   Enquesta a exportar
+     * @param rutaFitxer Ruta del fitxer CSV de sortida
+     * @throws IOException si hi ha error escrivint el fitxer
+     */
+    public void exportarEnquestaCSV(Enquesta enquesta, String rutaFitxer) throws IOException {
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        List<String> lines = new ArrayList<>();
+
+        // Capçalera d'enquestes
+        lines.add("codiEnquesta;titol;descripcio;categoriaNom;creador;dataCreacio;preguntes");
+
+        // Dades de l'enquesta
+        List<String> líniaEnquesta = new ArrayList<>();
+        líniaEnquesta.add("0"); // Codi temporal
+        líniaEnquesta.add(enquesta.getTitol() != null ? enquesta.getTitol() : "");
+        líniaEnquesta.add(enquesta.getDescripcio() != null ? enquesta.getDescripcio() : "");
+        líniaEnquesta.add(enquesta.getCategoria() != null ? enquesta.getCategoria().getNom() : "");
+        líniaEnquesta.add(enquesta.getCreador() != null ? enquesta.getCreador() : "");
+        líniaEnquesta.add(enquesta.getDataCreacio() != null ? String.valueOf(enquesta.getDataCreacio().getTime()) : "");
+        líniaEnquesta.add(serialitzarPreguntes(enquesta.getPreguntes()));
+        lines.add(String.join(";", líniaEnquesta.stream()
+                .map(CsvUtils::escapar)
+                .collect(java.util.stream.Collectors.toList())));
+
+        // Capçalera de respostes
+        lines.add("idResposta;contestadorId;enquestaCodi;dataResposta;respostes");
+
+        // Dades de les respostes
+        for (RespostaAEnquesta resposta : enquesta.getRespostes()) {
+            List<String> líniaResposta = new ArrayList<>();
+            líniaResposta.add("0"); // ID temporal
+            líniaResposta.add(resposta.getContestador() != null ? resposta.getContestador().getEmail() : "");
+            líniaResposta.add("0"); // Codi d'enquesta temporal
+            líniaResposta
+                    .add(resposta.getDataResposta() != null ? resposta.getDataResposta().format(dateFormatter) : "");
+            líniaResposta.add(serialitzarRespostes(resposta.getRespostes()));
+            lines.add(String.join(";", líniaResposta.stream()
+                    .map(CsvUtils::escapar)
+                    .collect(java.util.stream.Collectors.toList())));
+        }
+
+        Files.write(Paths.get(rutaFitxer), lines, StandardCharsets.UTF_8);
+    }
+
+    /**
+     * Exporta els resultats d'una enquesta a CSV en format llegible.
+     *
+     * @param enquesta   Enquesta a exportar
+     * @param rutaFitxer Ruta del fitxer CSV de sortida
+     * @throws IOException si hi ha error escrivint el fitxer
+     */
+    public void exportarResultats(Enquesta enquesta, String rutaFitxer) throws IOException {
+        List<String> lines = new ArrayList<>();
+
+        // Capçalera: Contestador + preguntes
+        StringBuilder header = new StringBuilder("Contestador");
+        for (int i = 0; i < enquesta.getPreguntes().size(); i++) {
+            header.append(",Pregunta ").append(i + 1);
+        }
+        lines.add(header.toString());
+
+        // Dades de respostes
+        for (RespostaAEnquesta resposta : enquesta.getRespostes()) {
+            StringBuilder sb = new StringBuilder();
+            sb.append(resposta.getContestador().getNom());
+
+            List<RespostaAPregunta> respostesUsuari = resposta.getRespostes();
+            List<Pregunta> preguntes = enquesta.getPreguntes();
+
+            for (int i = 0; i < respostesUsuari.size(); i++) {
+                sb.append(",");
+                if (i < preguntes.size()) {
+                    sb.append(formatRespostaCSV(respostesUsuari.get(i), preguntes.get(i)));
+                } else {
+                    sb.append("");
+                }
+            }
+            lines.add(sb.toString());
+        }
+
+        Files.write(Paths.get(rutaFitxer), lines);
+    }
+
+    /**
+     * Exporta la resposta d'un contestador a una enquesta a CSV.
+     *
+     * @param resposta   Resposta a exportar
+     * @param rutaFitxer Ruta del fitxer CSV de sortida
+     * @throws IOException si hi ha error escrivint el fitxer
+     */
+    public void exportarRespostaContestadorCSV(RespostaAEnquesta resposta, String rutaFitxer) throws IOException {
+        List<String> capçalera = List.of("idResposta", "contestadorId", "enquestaCodi", "dataResposta", "respostes");
+        List<List<String>> dades = new ArrayList<>();
+        List<String> fila = new ArrayList<>();
+
+        fila.add("0"); // ID placeholder
+        fila.add(resposta.getContestador().getEmail());
+        fila.add(String.valueOf(resposta.getEnquesta().getCodiEnquesta()));
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        fila.add(java.time.LocalDateTime.now().format(formatter));
+
+        fila.add(serialitzarRespostes(resposta.getRespostes()));
+        dades.add(fila);
+
+        try {
+            CsvUtils.escriureFitxer(Paths.get(rutaFitxer), capçalera, dades);
+        } catch (PersistenciaException e) {
+            throw new IOException(e);
+        }
+    }
+
+    /**
+     * Exporta un clustering a un fitxer CSV.
+     *
+     * @param clustering Clustering a exportar
+     * @param rutaFitxer Ruta del fitxer CSV de sortida
+     * @throws IOException si hi ha error escrivint el fitxer
+     */
+    public void exportarClusteringCSV(Clustering clustering, String rutaFitxer) throws IOException {
+        List<String> lines = new ArrayList<>();
+        Enquesta enquesta = clustering.getEnquesta();
+
+        lines.add("ID," + clustering.getId());
+        lines.add("Nombre de clusters (k)," + clustering.getK());
+        lines.add("Tipus de distància," + clustering.getTipusDistancia().toString());
+        lines.add("Nombre d'individus," + clustering.getNumIndividus());
+
+        Double silhouette = clustering.getCoeficientSilhouette();
+        lines.add(
+                "Coeficient de Silhouette," + (silhouette != null ? String.format("%.4f", silhouette) : "No calculat"));
+        lines.add("");
+
+        // Capçalera amb els enunciats de les preguntes
+        StringBuilder headerCentroides = new StringBuilder("Cluster ID");
+        for (Pregunta pregunta : enquesta.getPreguntes()) {
+            headerCentroides.append(",\"").append(pregunta.getEnunciatPregunta()).append("\"");
+        }
+        lines.add(headerCentroides.toString());
+
+        // Dades dels centroides
+        for (Cluster cluster : clustering.getClusters()) {
+            StringBuilder sb = new StringBuilder();
+            sb.append(cluster.getId());
+            List<RespostaAPregunta> centroide = clustering.calcularCentroideHeterogeni(cluster);
+            List<Pregunta> preguntes = enquesta.getPreguntes();
+
+            for (int i = 0; i < centroide.size(); i++) {
+                sb.append(",");
+                if (i < preguntes.size()) {
+                    sb.append(formatRespostaCSV(centroide.get(i), preguntes.get(i)));
+                }
+            }
+            lines.add(sb.toString());
+        }
+
+        lines.add("");
+        lines.add("Cluster ID,Mida,Índex Individu,Nom Contestador");
+
+        List<RespostaAEnquesta> respostes = enquesta.getRespostes();
+        for (Cluster cluster : clustering.getClusters()) {
+            for (Integer indexIndividu : cluster.getIndexsIndividus()) {
+                StringBuilder sb = new StringBuilder();
+                sb.append(cluster.getId()).append(",");
+                sb.append(cluster.getMida()).append(",");
+                sb.append(indexIndividu).append(",");
+
+                if (indexIndividu < respostes.size()) {
+                    String nomContestador = respostes.get(indexIndividu).getContestador().getNom();
+                    sb.append("\"").append(nomContestador).append("\"");
+                } else {
+                    sb.append("Desconegut");
+                }
+                lines.add(sb.toString());
+            }
+        }
+
+        Files.write(Paths.get(rutaFitxer), lines);
+    }
+
+    /**
+     * Importa les dades d'una enquesta des d'un CSV.
+     * Retorna enquestes amb dades bàsiques, preguntes i respostes (amb usuaris
+     * placeholder).
+     *
+     * @param rutaFitxer Ruta del fitxer CSV
+     * @return Enquesta importada (amb IDs i referències que caldrà reconciliar al
+     *         domini)
+     * @throws IOException si hi ha error de lectura o format incorrecte
+     */
+    public Enquesta importarEnquestaCSV(String rutaFitxer) throws IOException {
+        List<String> lines = Files.readAllLines(Paths.get(rutaFitxer), StandardCharsets.UTF_8);
+        if (lines.isEmpty())
+            throw new IOException("El fitxer CSV està buit");
+
+        int i = 0;
+        // Llegir capçalera d'enquestes
+        if (i >= lines.size() || !lines.get(i).contains("codiEnquesta;titol")) {
+            throw new IOException("Format CSV incorrecte: capçalera d'enquestes no trobada");
+        }
+        i++;
+
+        // Llegir dades de l'enquesta
+        if (i >= lines.size())
+            throw new IOException("Format CSV incorrecte: dades d'enquesta no trobades");
+        List<String> campsEnquesta = CsvUtils.parsejarLínia(lines.get(i));
+        if (campsEnquesta.size() < 7)
+            throw new IOException("Format CSV incorrecte: dades d'enquesta incompletes");
+
+        String titol = campsEnquesta.get(1);
+        String descripcio = campsEnquesta.get(2);
+        String nomCategoria = campsEnquesta.get(3);
+        String emailCreador = campsEnquesta.get(4);
+        String preguntesStr = campsEnquesta.get(6);
+
+        // Creem enquesta provisional
+        Categoria cat = new Categoria(nomCategoria);
+        Enquesta enquesta = new Enquesta(0, titol, descripcio, cat, emailCreador, new java.util.Date());
+
+        List<Pregunta> preguntes = deserialitzarPreguntes(preguntesStr, enquesta);
+        for (Pregunta p : preguntes)
+            enquesta.afegirPregunta(p);
+
+        i++; // Saltar linia enquesta
+
+        // Llegir capçalera respostes
+        if (i < lines.size() && lines.get(i).contains("idResposta")) {
+            i++;
+            // Llegir respostes
+            while (i < lines.size()) {
+                String line = lines.get(i).trim();
+                if (line.isEmpty()) {
+                    i++;
+                    continue;
+                }
+
+                List<String> campsResposta = CsvUtils.parsejarLínia(line);
+                if (campsResposta.size() >= 5) {
+                    String enquestaCodiStr = campsResposta.get(2);
+                    // Només processar respostes que pertanyen a aquesta importació (codi 0)
+                    if (enquestaCodiStr == null || enquestaCodiStr.isEmpty() || enquestaCodiStr.equals("0")) {
+                        String emailCont = campsResposta.get(1);
+                        String respStr = campsResposta.get(4);
+
+                        Contestador cont = new Contestador("placeholder", emailCont.split("@")[0], emailCont, "pass");
+                        List<RespostaAPregunta> llistaResp = deserialitzarRespostes(respStr);
+
+                        if (llistaResp.size() == enquesta.getPreguntes().size()) {
+                            RespostaAEnquesta rae = new RespostaAEnquesta(cont, enquesta, llistaResp);
+                            enquesta.afegirResposta(rae);
+                        }
+                    }
+                }
+                i++;
+            }
+        }
+        return enquesta;
+    }
+
+    /**
+     * Importa respostes des d'un CSV.
+     *
+     * @param rutaFitxer Ruta del fitxer
+     * @return Llista de parells <Email, List<RespostaAPregunta>>
+     * @throws IOException si error
+     */
+    public List<Map.Entry<String, List<RespostaAPregunta>>> importarRespostesCSV(String rutaFitxer) throws IOException {
+        List<Map.Entry<String, List<RespostaAPregunta>>> resultat = new ArrayList<>();
+        List<List<String>> dades;
+        try {
+            dades = CsvUtils.llegirFitxer(Paths.get(rutaFitxer));
+        } catch (PersistenciaException e) {
+            throw new IOException(e);
+        }
+
+        for (int i = 0; i < dades.size(); i++) {
+            List<String> fila = dades.get(i);
+            // Saltem capçalera si detectem "idResposta" o "contestadorId"
+            if (i == 0 && !fila.isEmpty() && (fila.get(0).equalsIgnoreCase("idResposta")
+                    || fila.get(1).equalsIgnoreCase("contestadorId"))) {
+                continue;
+            }
+            if (fila.size() >= 5) {
+                String email = fila.get(1);
+                String respostesStr = fila.get(4);
+                List<RespostaAPregunta> respostes = deserialitzarRespostes(respostesStr);
+                resultat.add(Map.entry(email, respostes));
+            }
+        }
+        return resultat;
+    }
+
+    // Auxiliar per formatar (privat)
+    private String formatRespostaCSV(RespostaAPregunta resposta, Pregunta pregunta) {
+        if (resposta instanceof RespostaNumerica) {
+            return String.valueOf(((RespostaNumerica) resposta).getValor());
+        } else if (resposta instanceof RespostaUnicaOrdenada) {
+            int idx = ((RespostaUnicaOrdenada) resposta).getIndex();
+            if (pregunta instanceof PreguntaUnicaOrdenada) {
+                List<String> opc = ((PreguntaUnicaOrdenada) pregunta).getOpcions();
+                if (idx >= 1 && idx <= opc.size())
+                    return opc.get(idx - 1);
+            }
+            return String.valueOf(idx);
+        } else if (resposta instanceof RespostaUnicaNoOrdenada) {
+            int idx = ((RespostaUnicaNoOrdenada) resposta).getIndex();
+            if (pregunta instanceof PreguntaUnicaNoOrdenada) {
+                List<String> opc = ((PreguntaUnicaNoOrdenada) pregunta).getOpcions();
+                if (idx >= 1 && idx <= opc.size())
+                    return opc.get(idx - 1);
+            }
+            return String.valueOf(idx);
+        } else if (resposta instanceof RespostaConjuntsNoOrdenada) {
+            List<Integer> indices = ((RespostaConjuntsNoOrdenada) resposta).getIndices();
+            List<String> opc = (pregunta instanceof PreguntaConjuntsNoOrdenada)
+                    ? ((PreguntaConjuntsNoOrdenada) pregunta).getOpcions()
+                    : null;
+
+            StringBuilder sb = new StringBuilder("\"");
+            for (int k = 0; k < indices.size(); k++) {
+                if (k > 0)
+                    sb.append(", ");
+                int val = indices.get(k);
+                if (opc != null && val >= 1 && val <= opc.size())
+                    sb.append(opc.get(val - 1));
+                else
+                    sb.append(val);
+            }
+            sb.append("\"");
+            return sb.toString();
+        } else if (resposta instanceof RespostaLliure) {
+            return "\"" + ((RespostaLliure) resposta).getText().replace("\"", "\"\"") + "\"";
+        }
+        return "";
     }
 }

@@ -12,10 +12,13 @@ import java.util.ArrayList;
 import java.io.IOException;
 
 /**
- * Controlador principal del domini que coordina tots els controladors específics.
+ * Controlador principal del domini que coordina tots els controladors
+ * específics.
  * 
- * Aquest controlador actua com a coordinador i punt d'entrada central per a totes les
- * operacions del sistema, delegant les responsabilitats als controladors específics:
+ * Aquest controlador actua com a coordinador i punt d'entrada central per a
+ * totes les
+ * operacions del sistema, delegant les responsabilitats als controladors
+ * específics:
  * - CtrlEnquesta: gestió d'enquestes i preguntes
  * - CtrlCategoria: gestió de categories
  * - CtrlResposta: gestió de respostes
@@ -41,8 +44,6 @@ public class CtrlDomini {
     /** Controlador de categories */
     private CtrlResposta ctrlResposta;
     /** Controlador de respostes */
-    private CtrlImportacioExportacio ctrlImportacioExportacio;
-    /** Controlador d'importació/exportació CSV */
     private CtrlPersistencia ctrlPersistencia;
     /** Controlador de persistència */
 
@@ -50,10 +51,12 @@ public class CtrlDomini {
     private Map<Integer, Enquesta> enquestes;
     /** Map d'enquestes */
     private Map<String, Categoria> categories;
+
     /** Map de categories */
 
     /**
-     * Constructor que inicialitza el controlador de domini i carrega les dades persistides.
+     * Constructor que inicialitza el controlador de domini i carrega les dades
+     * persistides.
      * La persistència és obligatòria: si hi ha errors, es llança una excepció.
      *
      * @throws RuntimeException si no es pot inicialitzar la persistència
@@ -66,7 +69,7 @@ public class CtrlDomini {
             throw new RuntimeException("Error crític: No s'ha pogut inicialitzar la persistència. " +
                     "L'aplicació no pot funcionar sense persistència de dades.", e);
         }
-        
+
         this.ctrlClustering = new CtrlClustering();
         this.ctrlUsuari = new CtrlUsuari();
         this.ctrlCategoria = new CtrlCategoria(ctrlUsuari);
@@ -74,20 +77,18 @@ public class CtrlDomini {
         this.categories = new HashMap<>();
         this.ctrlEnquesta = new CtrlEnquesta(ctrlUsuari, ctrlCategoria);
         this.ctrlResposta = new CtrlResposta(ctrlEnquesta, ctrlUsuari);
-        this.ctrlImportacioExportacio = new CtrlImportacioExportacio(ctrlEnquesta, ctrlCategoria, ctrlResposta,
-                ctrlUsuari, ctrlClustering, ctrlPersistencia);
-        
+
         // Inicialitzar referències entre controladors
         ctrlEnquesta.setEnquestes(enquestes);
         ctrlCategoria.setCategories(categories);
         ctrlCategoria.setEnquestes(enquestes);
         ctrlClustering.setEnquestes(enquestes);
-        ctrlImportacioExportacio.setEnquestes(enquestes);
-        
+        ctrlClustering.setEnquestes(enquestes);
+
         // Carregar dades persistides
         carregarDades();
     }
-    
+
     /**
      * Carrega totes les dades des de la persistència.
      * La persistència és obligatòria, per tant sempre ha d'estar disponible.
@@ -101,8 +102,9 @@ public class CtrlDomini {
             for (Categoria categoria : categoriesCarregades) {
                 categories.put(categoria.getNom().toLowerCase(), categoria);
             }
-            
-            // Carregar usuaris (utilitzem els mètodes de creació, però només si no existeixen)
+
+            // Carregar usuaris (utilitzem els mètodes de creació, però només si no
+            // existeixen)
             List<Usuari> usuarisCarregats = ctrlPersistencia.carregarUsuaris();
             for (Usuari usuariCarregat : usuarisCarregats) {
                 // Crear o recuperar l'usuari dins de ctrlUsuari
@@ -111,8 +113,8 @@ public class CtrlDomini {
                         Administrador adminCarregat = (Administrador) usuariCarregat;
                         try {
                             ctrlUsuari.crearAdministrador(
-                                adminCarregat.getIdUsuari(), adminCarregat.getNom(), adminCarregat.getEmail(),
-                                adminCarregat.getPassword());
+                                    adminCarregat.getIdUsuari(), adminCarregat.getNom(), adminCarregat.getEmail(),
+                                    adminCarregat.getPassword());
                         } catch (IllegalArgumentException e) {
                             // Usuari ja existeix, ignorar
                         }
@@ -120,8 +122,8 @@ public class CtrlDomini {
                         Contestador contCarregat = (Contestador) usuariCarregat;
                         try {
                             ctrlUsuari.crearContestador(
-                                contCarregat.getIdUsuari(), contCarregat.getNom(), contCarregat.getEmail(),
-                                contCarregat.getPassword());
+                                    contCarregat.getIdUsuari(), contCarregat.getNom(), contCarregat.getEmail(),
+                                    contCarregat.getPassword());
                         } catch (IllegalArgumentException e) {
                             // Usuari ja existeix, ignorar
                         }
@@ -132,12 +134,13 @@ public class CtrlDomini {
                     // simplement mantenim les dades carregades actuals.
                 }
             }
-            
+
             // Carregar enquestes
             List<Enquesta> enquestesCarregades = ctrlPersistencia.carregarEnquestes();
             int maxCodiEnquesta = 0;
             for (Enquesta enquesta : enquestesCarregades) {
-                // Restaurar referència de categoria: assegurar que apunta al objecte Categoria del mapa
+                // Restaurar referència de categoria: assegurar que apunta al objecte Categoria
+                // del mapa
                 if (enquesta.getCategoria() != null) {
                     Categoria categoriaReal = categories.get(enquesta.getCategoria().getNom().toLowerCase());
                     if (categoriaReal != null) {
@@ -145,16 +148,16 @@ public class CtrlDomini {
                         enquesta.actualitzarReferenciaCategoria(categoriaReal);
                     }
                 }
-                
+
                 enquestes.put(enquesta.getCodiEnquesta(), enquesta);
-                
+
                 // Actualitzar el màxim codi d'enquesta per inicialitzar correctament nextCodi
                 if (enquesta.getCodiEnquesta() > maxCodiEnquesta) {
                     maxCodiEnquesta = enquesta.getCodiEnquesta();
                 }
-                
+
                 // Les preguntes ja tenen la referència a l'enquesta quan es carreguen
-                
+
                 // Carregar i restaurar respostes
                 List<RespostaAEnquesta> respostes = ctrlPersistencia.carregarRespostes(enquesta.getCodiEnquesta());
                 for (RespostaAEnquesta resposta : respostes) {
@@ -168,21 +171,23 @@ public class CtrlDomini {
                     }
                 }
             }
-            
-            // Inicialitzar correctament el generador d'IDs per assegurar que siguin consecutius
+
+            // Inicialitzar correctament el generador d'IDs per assegurar que siguin
+            // consecutius
             Enquesta.inicialitzarNextCodi(maxCodiEnquesta);
-            
+
             // Carregar clusterings amb referències restaurades
-            Map<String, Clustering> clusteringsCarregats = ctrlPersistencia.carregarTotsClusteringsAmbReferencies(enquestes);
+            Map<String, Clustering> clusteringsCarregats = ctrlPersistencia
+                    .carregarTotsClusteringsAmbReferencies(enquestes);
             for (Map.Entry<String, Clustering> entry : clusteringsCarregats.entrySet()) {
                 ctrlClustering.afegirClustering(entry.getKey(), entry.getValue());
             }
-            
+
         } catch (Exception e) {
             throw new RuntimeException("Error crític carregant dades de persistència: " + e.getMessage(), e);
         }
     }
-    
+
     /**
      * Guarda totes les dades a la persistència.
      * La persistència és obligatòria, per tant sempre ha d'estar disponible.
@@ -193,7 +198,7 @@ public class CtrlDomini {
         try {
             // Guardar categories (totes de cop per evitar duplicats)
             ctrlPersistencia.guardarTotesCategories(new ArrayList<>(categories.values()));
-            
+
             // Guardar usuaris
             for (Administrador admin : ctrlUsuari.obtenirTotsAdministradors()) {
                 ctrlPersistencia.guardarUsuari(admin);
@@ -201,22 +206,22 @@ public class CtrlDomini {
             for (Contestador contestador : ctrlUsuari.obtenirTotsContestadors()) {
                 ctrlPersistencia.guardarUsuari(contestador);
             }
-            
+
             // Guardar enquestes
             for (Enquesta enquesta : enquestes.values()) {
                 ctrlPersistencia.guardarEnquesta(enquesta);
-                
+
                 // Guardar respostes
                 for (RespostaAEnquesta resposta : enquesta.getRespostes()) {
                     ctrlPersistencia.guardarResposta(resposta, enquesta.getCodiEnquesta());
                 }
             }
-            
+
             // Guardar clusterings amb els seus IDs
             for (Map.Entry<String, Clustering> entry : ctrlClustering.getAllClusterings().entrySet()) {
                 ctrlPersistencia.guardarClustering(entry.getKey(), entry.getValue());
             }
-            
+
         } catch (Exception e) {
             throw new RuntimeException("Error crític guardant dades a persistència: " + e.getMessage(), e);
         }
@@ -337,7 +342,8 @@ public class CtrlDomini {
         guardarDades();
     }
 
-    public void modificarPreguntaConjuntsNoOrdenada(int codiEnquesta, int index, String enunciat, List<String> opcions) {
+    public void modificarPreguntaConjuntsNoOrdenada(int codiEnquesta, int index, String enunciat,
+            List<String> opcions) {
         ctrlEnquesta.modificarPreguntaConjuntsNoOrdenada(codiEnquesta, index, enunciat, opcions);
         guardarDades();
     }
@@ -450,10 +456,10 @@ public class CtrlDomini {
      */
     public Contestador crearContestador(String idUsuari, String nom, String email, String password) {
         Contestador contestador = ctrlUsuari.crearContestador(idUsuari, nom, email, password);
-        
+
         // Guardar a persistència
         guardarDades();
-        
+
         return contestador;
     }
 
@@ -488,10 +494,10 @@ public class CtrlDomini {
     /**
      * Consulta usuaris aplicant filtres opcionals.
      *
-     * @param rol   Rol de l'usuari ("Administrador", "Contestador" o null per a
-     *              tots)
-     * @param nom   Nom de l'usuari (coincidència parcial, case-insensitive, o null
-     *              per a no filtrar)
+     * @param rol Rol de l'usuari ("Administrador", "Contestador" o null per a
+     *            tots)
+     * @param nom Nom de l'usuari (coincidència parcial, case-insensitive, o null
+     *            per a no filtrar)
      * @return Llista d'usuaris que compleixen els criteris
      */
     public List<Usuari> consultarUsuaris(String requestorEmail, String rol, String nom) {
@@ -513,7 +519,7 @@ public class CtrlDomini {
     public void modificarUsuari(String requestorEmail, String currentEmail, String nouNom, String nouEmail,
             String nouPassword) {
         ctrlUsuari.modificarUsuari(requestorEmail, currentEmail, nouNom, nouEmail, nouPassword);
-        
+
         // Guardar a persistència
         guardarDades();
     }
@@ -528,7 +534,7 @@ public class CtrlDomini {
      */
     public void eliminarUsuari(String requestorEmail, String email) {
         ctrlUsuari.eliminarUsuari(requestorEmail, email);
-        
+
         // Guardar a persistència
         guardarDades();
     }
@@ -671,7 +677,6 @@ public class CtrlDomini {
         return new ArrayList<>(ctrlClustering.getAllClusterings().keySet());
     }
 
-
     // ==================== GESTIÓ DE CLUSTERING ====================
 
     /**
@@ -691,7 +696,8 @@ public class CtrlDomini {
     }
 
     /**
-     * Executa clustering sobre una enquesta (sobrecàrrega per compatibilitat amb int k).
+     * Executa clustering sobre una enquesta (sobrecàrrega per compatibilitat amb
+     * int k).
      *
      * @param codiEnquesta   Codi de l'enquesta a clusteritzar
      * @param k              Nombre de clusters
@@ -805,27 +811,35 @@ public class CtrlDomini {
         return ctrlClustering.isAvaluarAutomaticament();
     }
 
-    // ==================== GETTERS DELS CONTROLADORS ====================
-
-    /**
-     * Obté el controlador de clustering.
-     *
-     * @return El controlador de clustering
-     */
-    public CtrlClustering getCtrlClustering() {
-        return ctrlClustering;
-    }
-
     // ==================== IMPORTACIÓ/EXPORTACIÓ CSV ====================
 
     public int importarEnquestaCSV(String rutaFitxer) throws IOException {
-        int codi = ctrlImportacioExportacio.importarEnquestaCSV(rutaFitxer);
-        guardarDades();
-        return codi;
+        // 1. Persistència: Llegir fitxer i obtenir objecte DTO
+        Enquesta imported = ctrlPersistencia.importarEnquestaCSV(rutaFitxer);
+
+        // 2. Domini: Reconciliar i crear entitats
+        int nouCodi = ctrlEnquesta.importarEnquesta(imported);
+
+        // 3. Domini: Processar respostes importades (si n'hi ha)
+        if (imported.getRespostes() != null && !imported.getRespostes().isEmpty()) {
+            // Convertim les respostes importades al format que entén CtrlResposta per
+            // importació massiva
+            List<Map.Entry<String, List<RespostaAPregunta>>> dadesRespostes = new ArrayList<>();
+            for (RespostaAEnquesta r : imported.getRespostes()) {
+                dadesRespostes.add(Map.entry(r.getContestador().getEmail(), r.getRespostes()));
+            }
+            ctrlResposta.importarRespostesRaw(nouCodi, dadesRespostes);
+        }
+
+        guardarDades(); // Persist changes
+        return nouCodi;
     }
 
     public void exportarEnquestaCSV(int codiEnquesta, String rutaFitxer) throws IOException {
-        ctrlImportacioExportacio.exportarEnquestaCSV(codiEnquesta, rutaFitxer);
+        Enquesta enquesta = ctrlEnquesta.obtenirEnquesta(codiEnquesta);
+        if (enquesta == null)
+            throw new IllegalArgumentException("Enquesta " + codiEnquesta + " no existeix");
+        ctrlPersistencia.exportarEnquestaCSV(enquesta, rutaFitxer);
     }
 
     /**
@@ -837,7 +851,13 @@ public class CtrlDomini {
      * @throws IllegalArgumentException si l'enquesta no té respostes
      */
     public void exportarResultats(int codiEnquesta, String rutaFitxer) throws IOException {
-        ctrlImportacioExportacio.exportarResultats(codiEnquesta, rutaFitxer);
+        Enquesta enquesta = ctrlEnquesta.obtenirEnquesta(codiEnquesta);
+        if (enquesta == null)
+            throw new IllegalArgumentException("Enquesta " + codiEnquesta + " no existeix");
+        if (enquesta.getNumRespostes() == 0)
+            throw new IllegalArgumentException("L'enquesta no té respostes");
+
+        ctrlPersistencia.exportarResultats(enquesta, rutaFitxer);
     }
 
     /**
@@ -852,7 +872,22 @@ public class CtrlDomini {
      */
     public void exportarRespostaContestadorCSV(int codiEnquesta, String emailContestador, String rutaFitxer)
             throws IOException {
-        ctrlImportacioExportacio.exportarRespostaContestadorCSV(codiEnquesta, emailContestador, rutaFitxer);
+        Enquesta enquesta = ctrlEnquesta.obtenirEnquesta(codiEnquesta);
+        if (enquesta == null)
+            throw new IllegalArgumentException("Enquesta " + codiEnquesta + " no existeix");
+
+        RespostaAEnquesta target = null;
+        for (RespostaAEnquesta r : enquesta.getRespostes()) {
+            if (r.getContestador().getEmail().equals(emailContestador)) {
+                target = r;
+                break;
+            }
+        }
+        if (target == null)
+            throw new IllegalArgumentException(
+                    "L'usuari " + emailContestador + " no ha respost l'enquesta " + codiEnquesta);
+
+        ctrlPersistencia.exportarRespostaContestadorCSV(target, rutaFitxer);
     }
 
     /**
@@ -869,7 +904,11 @@ public class CtrlDomini {
      * @throws IllegalArgumentException si el clustering no existeix
      */
     public void exportarClusteringCSV(String idClustering, String rutaFitxer) throws IOException {
-        ctrlImportacioExportacio.exportarClusteringCSV(idClustering, rutaFitxer);
+        Clustering c = ctrlClustering.getClustering(idClustering);
+        if (c == null)
+            throw new IllegalArgumentException("Clustering " + idClustering + " no existeix");
+
+        ctrlPersistencia.exportarClusteringCSV(c, rutaFitxer);
     }
 
     /**
@@ -887,7 +926,12 @@ public class CtrlDomini {
      *                                  incorrecte
      */
     public void importarRespostesCSV(int codiEnquesta, String pathFitxer) throws IOException {
-        ctrlImportacioExportacio.importarRespostesCSV(codiEnquesta, pathFitxer);
+        // 1. Persistència: Llegir fitxer i obtenir dades raw
+        List<Map.Entry<String, List<RespostaAPregunta>>> imported = ctrlPersistencia.importarRespostesCSV(pathFitxer);
+
+        // 2. Domini: Processar les dades
+        ctrlResposta.importarRespostesRaw(codiEnquesta, imported);
+
         guardarDades();
     }
 
@@ -908,7 +952,35 @@ public class CtrlDomini {
      */
     public void importarMevaRespostaCSV(int codiEnquesta, String emailContestador, String pathFitxer)
             throws IOException {
-        ctrlImportacioExportacio.importarMevaRespostaCSV(codiEnquesta, emailContestador, pathFitxer);
+        // 1. Verificació prèvia
+        Enquesta enquesta = ctrlEnquesta.obtenirEnquesta(codiEnquesta);
+        if (enquesta == null)
+            throw new IllegalArgumentException("Enquesta " + codiEnquesta + " no existeix");
+
+        Contestador contestador = ctrlUsuari.obtenirContestador(emailContestador);
+        if (contestador == null)
+            throw new IllegalArgumentException("Contestador " + emailContestador + " no existeix");
+
+        // 2. Persistència: Llegir dades
+        List<Map.Entry<String, List<RespostaAPregunta>>> imported = ctrlPersistencia.importarRespostesCSV(pathFitxer);
+
+        // 3. Filtrar només la meva resposta
+        List<Map.Entry<String, List<RespostaAPregunta>>> meva = new ArrayList<>();
+        boolean found = false;
+        for (Map.Entry<String, List<RespostaAPregunta>> entry : imported) {
+            if (entry.getKey().equals(emailContestador)) {
+                meva.add(entry);
+                found = true;
+                break;
+            }
+        }
+
+        if (!found)
+            throw new IllegalArgumentException("No s'ha trobat resposta per " + emailContestador);
+
+        // 4. Delegar al controlador de respostes
+        ctrlResposta.importarRespostesRaw(codiEnquesta, meva);
+
         guardarDades();
     }
 
