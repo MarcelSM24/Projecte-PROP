@@ -82,4 +82,26 @@ public class Estils {
                 new LineBorder(Color.GRAY, 1),
                 new EmptyBorder(5, 10, 5, 10)));
     }
+
+    /**
+     * Aplica la icona personalitzada de l'aplicació (logoprop.PNG) a la finestra proporcionada.
+     * Si la imatge no es pot carregar, no fa res (mantindrà la icona per defecte).
+     * @param window La finestra (JFrame o JDialog) a la qual aplicar la icona
+     */
+    public static void aplicarIconaFinestra(java.awt.Window window) {
+        try {
+            java.net.URL iconURL = Estils.class.getResource("/extres/logoprop.PNG");
+            if (iconURL != null) {
+                ImageIcon icon = new ImageIcon(iconURL);
+                if (window instanceof JFrame) {
+                    ((JFrame) window).setIconImage(icon.getImage());
+                } else if (window instanceof JDialog) {
+                    ((JDialog) window).setIconImage(icon.getImage());
+                }
+            }
+        } catch (Exception e) {
+            // Si hi ha algun error carregant la imatge, simplement no fem res
+            System.err.println("No s'ha pogut carregar la icona de l'aplicació: " + e.getMessage());
+        }
+    }
 }

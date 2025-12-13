@@ -35,6 +35,8 @@ public class VistaRespondreEnquesta extends JFrame {
         setSize(600, 800);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
+        Estils.aplicarIconaFinestra(this);
+
 
         JPanel mainPanel = new JPanel();
         mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.Y_AXIS));

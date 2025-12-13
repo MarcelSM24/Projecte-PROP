@@ -17,6 +17,8 @@ public class VistaGestioEnquestes extends JFrame {
         setSize(500, 400);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
+        Estils.aplicarIconaFinestra(this);
+
 
         JPanel panel = new JPanel(new GridLayout(0, 1, 20, 20));
         Estils.aplicarEstilPanel(panel);

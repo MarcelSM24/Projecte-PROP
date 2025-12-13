@@ -30,6 +30,8 @@ public class VistaGestioUsuaris extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
+        Estils.aplicarIconaFinestra(this);
+
 
         // Panel Superior: Títol
         JPanel panelTitol = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 20));

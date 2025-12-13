@@ -24,6 +24,8 @@ public class VistaLogin extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
+        Estils.aplicarIconaFinestra(this);
+
 
         // Panel Principal
         JPanel panelPrincipal = new JPanel(new GridBagLayout());
