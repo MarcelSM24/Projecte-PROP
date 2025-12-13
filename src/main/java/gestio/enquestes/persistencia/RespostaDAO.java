@@ -1,6 +1,16 @@
 package gestio.enquestes.persistencia;
 
-import gestio.enquestes.domini.models.*;
+import gestio.enquestes.domini.models.RespostaAEnquesta;
+import gestio.enquestes.domini.models.Contestador;
+import gestio.enquestes.domini.models.Categoria;
+import gestio.enquestes.domini.models.Enquesta;
+import gestio.enquestes.domini.models.PreguntaLliure;
+import gestio.enquestes.domini.models.RespostaAPregunta;
+import gestio.enquestes.domini.models.RespostaNumerica;
+import gestio.enquestes.domini.models.RespostaLliure;
+import gestio.enquestes.domini.models.RespostaUnicaOrdenada;
+import gestio.enquestes.domini.models.RespostaUnicaNoOrdenada;
+import gestio.enquestes.domini.models.RespostaConjuntsNoOrdenada;
 
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;

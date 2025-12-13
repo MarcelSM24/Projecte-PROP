@@ -1,6 +1,13 @@
 package gestio.enquestes.persistencia;
 
-import gestio.enquestes.domini.models.*;
+import gestio.enquestes.domini.models.Enquesta;
+import gestio.enquestes.domini.models.Pregunta;
+import gestio.enquestes.domini.models.Categoria;
+import gestio.enquestes.domini.models.PreguntaNumerica;
+import gestio.enquestes.domini.models.PreguntaLliure;
+import gestio.enquestes.domini.models.PreguntaUnicaOrdenada;
+import gestio.enquestes.domini.models.PreguntaUnicaNoOrdenada;
+import gestio.enquestes.domini.models.PreguntaConjuntsNoOrdenada;
 
 import java.util.*;
 
