@@ -3,16 +3,40 @@ package gestio.enquestes.presentacio;
 import javax.swing.*;
 import java.awt.*;
 
+/**
+ * Vista del menú principal de l'aplicació.
+ * 
+ * Responsabilitats:
+ * - Actuar com a punt central de navegació del sistema.
+ * - Mostrar opcions diferenciades segons el rol de l'usuari autenticat
+ * (Administrador vs Contestador).
+ * - Gestionar l'accés a les funcionalitats principals: Gestió d'Enquestes,
+ * Categories, Usuaris i Clustering.
+ * - Permetre la modificació del perfil propi i el tancament de sessió.
+ * 
+ * Hereta de JFrame per proporcionar la finestra gràfica.
+ * 
+ * @author Victor Salinas
+ */
 public class VistaMenuPrincipal extends JFrame {
 
     private CtrlPresentacio ctrlPresentacio;
     private JLabel lblBenvinguda;
 
+    /**
+     * Constructor de la vista del menú principal.
+     * 
+     * @param ctrlPresentacio Referència al controlador de presentació.
+     */
     public VistaMenuPrincipal(CtrlPresentacio ctrlPresentacio) {
         this.ctrlPresentacio = ctrlPresentacio;
         inicialitzarComponents();
     }
 
+    /**
+     * Inicialitza els components del menú, adaptant les opcions segons el rol de
+     * l'usuari.
+     */
     private void inicialitzarComponents() {
         setTitle("Sistema de Gestió d'Enquestes");
         setSize(500, 650);
@@ -20,7 +44,6 @@ public class VistaMenuPrincipal extends JFrame {
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
         Estils.aplicarIconaFinestra(this);
-
 
         // Panel principal amb BoxLayout per gestionar dinàmicament els botons
         JPanel panel = new JPanel();
@@ -118,6 +141,9 @@ public class VistaMenuPrincipal extends JFrame {
         add(panel, BorderLayout.CENTER);
     }
 
+    /**
+     * Mostra un diàleg per modificar el perfil de l'usuari actual.
+     */
     private void mostrarDialegModificarPerfil() {
         java.util.Map<String, Object> usuari = ctrlPresentacio.getUsuariAutenticat();
         if (usuari == null)
@@ -160,6 +186,9 @@ public class VistaMenuPrincipal extends JFrame {
         }
     }
 
+    /**
+     * Fa visible la vista i actualitza el missatge de benvinguda.
+     */
     public void ferVisible() {
         // Actualitzar missatge de benvinguda
         java.util.Map<String, Object> usuari = ctrlPresentacio.getUsuariAutenticat();
@@ -171,6 +200,9 @@ public class VistaMenuPrincipal extends JFrame {
         setVisible(true);
     }
 
+    /**
+     * Amaga la vista.
+     */
     public void ferInvisible() {
         setVisible(false);
     }

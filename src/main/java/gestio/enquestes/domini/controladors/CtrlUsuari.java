@@ -11,8 +11,19 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Controlador responsable de la gestió d'usuaris (administradors i
- * contestadors).
+ * Controlador de Domini responsable de la gestió del cicle de vida dels
+ * usuaris.
+ * 
+ * Responsabilitats:
+ * - Gestionar la creació, recuperació, modificació i eliminació d'usuaris
+ * (Administradors i Contestadors).
+ * - Mantenir en memòria les col·leccions d'usuaris actius.
+ * - Validar regles de negoci relacionades amb usuaris (unicitat d'email,
+ * permisos de modificació).
+ * - Gestionar l'autenticació i inici de sessió.
+ * - Proporcionar funcionalitats de cerca i filtratge d'usuaris.
+ * 
+ * No hereta de cap classe.
  * 
  * @author Victor Salinas
  */

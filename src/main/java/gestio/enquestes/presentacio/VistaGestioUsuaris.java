@@ -7,7 +7,19 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Vista per a la gestió d'usuaris (administradors i contestadors).
+ * Vista per a la gestió integral dels usuaris del sistema (Administradors i
+ * Contestadors).
+ * 
+ * Responsabilitats:
+ * - Visualitzar llistats separats d'administradors i contestadors.
+ * - Proporcionar interfície per a la creació de nous contestadors.
+ * - Permetre la modificació de dades d'usuaris existents.
+ * - Gestionar l'eliminació de contestadors.
+ * - Interactuar amb el controlador de presentació per persistir els canvis.
+ * 
+ * Hereta de JFrame per proporcionar la finestra gràfica.
+ * 
+ * @author Victor Salinas
  */
 public class VistaGestioUsuaris extends JFrame {
 
@@ -19,11 +31,20 @@ public class VistaGestioUsuaris extends JFrame {
     private DefaultTableModel modelContestadors;
     private JTabbedPane tabbedPane;
 
+    /**
+     * Constructor de la vista.
+     * 
+     * @param ctrlPresentacio Referència al controlador de presentació.
+     */
     public VistaGestioUsuaris(CtrlPresentacio ctrlPresentacio) {
         this.ctrlPresentacio = ctrlPresentacio;
         inicialitzarComponents();
     }
 
+    /**
+     * Inicialitza els components de la interfície gràfica.
+     * Configura les pestanyes per a administradors i contestadors.
+     */
     private void inicialitzarComponents() {
         setTitle("Gestió d'Usuaris");
         setSize(900, 600);
@@ -31,7 +52,6 @@ public class VistaGestioUsuaris extends JFrame {
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
         Estils.aplicarIconaFinestra(this);
-
 
         // Panel Superior: Títol
         JPanel panelTitol = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 20));
@@ -103,6 +123,12 @@ public class VistaGestioUsuaris extends JFrame {
         actualitzarDades();
     }
 
+    /**
+     * Crea i configura una JTable amb el model especificat.
+     * 
+     * @param model Model de dades per a la taula.
+     * @return La JTable configurada.
+     */
     private JTable crearTaula(DefaultTableModel model) {
         JTable taula = new JTable(model);
         taula.setFillsViewportHeight(true);
@@ -116,6 +142,10 @@ public class VistaGestioUsuaris extends JFrame {
         return taula;
     }
 
+    /**
+     * Actualitza les dades de les taules d'administradors i contestadors
+     * recuperant la informació del controlador.
+     */
     private void actualitzarDades() {
         // Actualitzar administradors
         modelAdministradors.setRowCount(0);
@@ -144,6 +174,9 @@ public class VistaGestioUsuaris extends JFrame {
         }
     }
 
+    /**
+     * Mostra un diàleg per a la creació d'un nou contestador.
+     */
     private void mostrarDialegCrearContestador() {
         JTextField txtId = new JTextField();
         Estils.aplicarEstilTextField(txtId);
@@ -177,15 +210,25 @@ public class VistaGestioUsuaris extends JFrame {
         }
     }
 
+    /**
+     * Fa visible la vista i actualitza les dades.
+     */
     public void ferVisible() {
         actualitzarDades();
         setVisible(true);
     }
 
+    /**
+     * Amaga la vista.
+     */
     public void ferInvisible() {
         setVisible(false);
     }
 
+    /**
+     * Mostra un diàleg per modificar les dades de l'usuari seleccionat.
+     * Verifica permisos si s'intenta modificar un administrador.
+     */
     private void mostrarDialegModificarUsuari() {
         // Determinar quina taula té el focus o selecció
         boolean esAdmin = tabbedPane.getSelectedIndex() == 0;
@@ -242,6 +285,9 @@ public class VistaGestioUsuaris extends JFrame {
         }
     }
 
+    /**
+     * Elimina el contestador seleccionat després de demanar confirmació.
+     */
     private void eliminarContestador() {
         int filaSeleccionada = taulaContestadors.getSelectedRow();
         if (filaSeleccionada == -1) {

@@ -8,6 +8,23 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Vista principal per a la gestió i visualització d'una enquesta específica.
+ * 
+ * Responsabilitats:
+ * - Mostrar la informació detallada de l'enquesta actual.
+ * - Gestionar la taula de preguntes associades a l'enquesta.
+ * - Proporcionar interfície per a operacions CRUD sobre preguntes (afegir,
+ * modificar, eliminar).
+ * - Oferir funcionalitats d'importació/exportació de dades (CSV) i clonació
+ * d'enquestes.
+ * - Gestionar la navegació cap a altres vistes com Clustering o visualització
+ * de respostes.
+ * 
+ * Hereta de JFrame per proporcionar la finestra gràfica.
+ * 
+ * @author Victor Salinas
+ */
 public class VistaEnquestaActual extends JFrame {
 
     private CtrlPresentacio ctrlPresentacio;
@@ -29,11 +46,21 @@ public class VistaEnquestaActual extends JFrame {
     private JButton btnVeureRespostes;
     private JButton btnTornar;
 
+    /**
+     * Constructor de la vista.
+     * 
+     * @param ctrlPresentacio Referència al controlador de presentació per a la
+     *                        comunicació amb la capa de domini.
+     */
     public VistaEnquestaActual(CtrlPresentacio ctrlPresentacio) {
         this.ctrlPresentacio = ctrlPresentacio;
         inicialitzarComponents();
     }
 
+    /**
+     * Inicialitza i configura els components gràfics de la finestra.
+     * Defineix el layout, panels, taules i botons.
+     */
     private void inicialitzarComponents() {
         setTitle("Enquesta Actual");
         setSize(900, 650);
@@ -41,7 +68,6 @@ public class VistaEnquestaActual extends JFrame {
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
         Estils.aplicarIconaFinestra(this);
-
 
         // Panel Superior: Info Enquesta
         JPanel panelInfo = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 20));
@@ -171,14 +197,14 @@ public class VistaEnquestaActual extends JFrame {
         btnImportarRespostes.setVisible(!editable);
         btnClonar.setVisible(!editable);
 
-        // Botons que NO han d'aparèixer en aquesta vista segons peticions recents:
+        // Botons que NO han d'aparèixer en aquesta vista:
         // - Exportar Enquesta (mogut a Gestió Enquestes)
         // - Clustering (eliminat d'aquí)
         // - Exportar Resultats (limitat a "només clonar i importar respostes")
         btnExportarEnquesta.setVisible(false);
         btnClustering.setVisible(false);
         btnExportarResultats.setVisible(false);
-        
+
         // Veure Respostes sempre visible (per veure respostes de l'enquesta actual)
         btnVeureRespostes.setVisible(true);
 
@@ -186,6 +212,11 @@ public class VistaEnquestaActual extends JFrame {
         btnTornar.setVisible(true);
     }
 
+    /**
+     * Actualitza la informació mostrada a la vista recuperant les dades més
+     * recents.
+     * Refresca el títol, la categoria i la llista de preguntes.
+     */
     public void actualitzarDades() {
         Integer id = ctrlPresentacio.getIdEnquestaActual();
         if (id != null) {
@@ -197,6 +228,11 @@ public class VistaEnquestaActual extends JFrame {
         }
     }
 
+    /**
+     * Omple la taula de preguntes amb les dades de l'enquesta actual.
+     * 
+     * @param idEnquesta Identificador de l'enquesta a visualitzar.
+     */
     private void omplirTaulaPreguntes(Integer idEnquesta) {
         modelPreguntes.setRowCount(0);
         List<Map<String, Object>> preguntes = ctrlPresentacio.obtenirPreguntesEnquesta(idEnquesta);
@@ -221,6 +257,10 @@ public class VistaEnquestaActual extends JFrame {
         }
     }
 
+    /**
+     * Gestiona l'eliminació de la pregunta seleccionada a la taula.
+     * Demana confirmació a l'usuari abans de procedir.
+     */
     private void eliminarPreguntaSeleccionada() {
         int fila = taulaPreguntes.getSelectedRow();
         if (fila == -1) {
@@ -244,6 +284,11 @@ public class VistaEnquestaActual extends JFrame {
         }
     }
 
+    /**
+     * Gestiona la modificació de la pregunta seleccionada.
+     * Mostra diàlegs per editar l'enunciat i altres paràmetres específics del tipus
+     * de pregunta.
+     */
     private void modificarPreguntaSeleccionada() {
         int fila = taulaPreguntes.getSelectedRow();
         if (fila == -1) {
@@ -303,6 +348,10 @@ public class VistaEnquestaActual extends JFrame {
         }
     }
 
+    /**
+     * Mostra un diàleg per afegir una nova pregunta a l'enquesta.
+     * Permet seleccionar el tipus de pregunta i introduir les dades necessàries.
+     */
     private void mostrarDialegAfegirPregunta() {
         String[] tipus = { "Numèrica", "Lliure", "Única Ordenada", "Única No Ordenada", "Conjunts No Ordenada" };
         String tipusSeleccionat = (String) JOptionPane.showInputDialog(
@@ -348,6 +397,10 @@ public class VistaEnquestaActual extends JFrame {
         }
     }
 
+    /**
+     * Obre un selector de fitxers per importar respostes des d'un fitxer CSV.
+     * Diferencia entre importació d'usuari (contestador) i d'administrador.
+     */
     private void importarRespostesCSV() {
         JFileChooser fileChooser = new JFileChooser();
         int result = fileChooser.showOpenDialog(this);
@@ -375,6 +428,9 @@ public class VistaEnquestaActual extends JFrame {
         }
     }
 
+    /**
+     * Obre un selector de fitxers per exportar l'enquesta actual a un fitxer CSV.
+     */
     private void exportarEnquestaCSV() {
         JFileChooser fileChooser = new JFileChooser();
         fileChooser.setDialogTitle("Exportar Enquesta a CSV");
@@ -395,6 +451,10 @@ public class VistaEnquestaActual extends JFrame {
         }
     }
 
+    /**
+     * Obre un selector de fitxers per exportar els resultats de l'enquesta a un
+     * fitxer CSV.
+     */
     private void exportarResultatsCSV() {
         JFileChooser fileChooser = new JFileChooser();
         fileChooser.setDialogTitle("Exportar Resultats a CSV");
@@ -415,6 +475,10 @@ public class VistaEnquestaActual extends JFrame {
         }
     }
 
+    /**
+     * Mostra un diàleg per modificar les dades generals de l'enquesta (títol,
+     * descripció, categoria).
+     */
     private void modificarEnquesta() {
         Integer id = ctrlPresentacio.getIdEnquestaActual();
         Map<String, Object> info = ctrlPresentacio.obtenirInfoEnquestaActual(id);
@@ -459,6 +523,10 @@ public class VistaEnquestaActual extends JFrame {
         }
     }
 
+    /**
+     * Gestiona l'eliminació de l'enquesta actual.
+     * Demana confirmació i redirigint a la vista de gestió d'enquestes si té èxit.
+     */
     private void eliminarEnquesta() {
         Integer id = ctrlPresentacio.getIdEnquestaActual();
         int confirm = JOptionPane.showConfirmDialog(this,
@@ -477,6 +545,10 @@ public class VistaEnquestaActual extends JFrame {
         }
     }
 
+    /**
+     * Gestiona la clonació de l'enquesta actual.
+     * Permet a l'usuari especificar un nou títol per a la còpia.
+     */
     private void clonarEnquesta() {
         Integer id = ctrlPresentacio.getIdEnquestaActual();
         Map<String, Object> info = ctrlPresentacio.obtenirInfoEnquestaActual(id);
@@ -538,10 +610,17 @@ public class VistaEnquestaActual extends JFrame {
         }
     }
 
+    /**
+     * Fa visible la finestra de la vista.
+     */
     public void ferVisible() {
         setVisible(true);
     }
 
+    /**
+     * Mostra un llistat de les respostes rebudes per a l'enquesta actual.
+     * Permet seleccionar una resposta per veure'n els detalls.
+     */
     private void veureRespostesEnquestaActual() {
         try {
             Integer idEnquesta = ctrlPresentacio.getIdEnquestaActual();
@@ -587,6 +666,13 @@ public class VistaEnquestaActual extends JFrame {
         }
     }
 
+    /**
+     * Mostra el detall d'una resposta específica en una finestra emergent.
+     * 
+     * @param idEnquesta    Identificador de l'enquesta.
+     * @param email         Email del contestador.
+     * @param titolEnquesta Títol de l'enquesta.
+     */
     private void mostrarDetallRespostes(int idEnquesta, String email, String titolEnquesta) {
         try {
             java.util.List<java.util.Map<String, Object>> respostes = ctrlPresentacio.obtenirRespostaUsuari(idEnquesta,
@@ -666,6 +752,9 @@ public class VistaEnquestaActual extends JFrame {
         }
     }
 
+    /**
+     * Amaga la finestra de la vista.
+     */
     public void ferInvisible() {
         setVisible(false);
     }

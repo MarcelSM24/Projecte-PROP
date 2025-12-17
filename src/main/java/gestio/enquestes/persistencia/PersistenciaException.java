@@ -1,11 +1,16 @@
 package gestio.enquestes.persistencia;
 
 /**
- * Excepció personalitzada per errors relacionats amb la persistència de dades.
- * Encapsula errors d'IO, errors de parseig de CSV i altres problemes relacionats
- * amb la lectura/escriptura de fitxers.
- *
- * @author Sistema de Gestió d'Enquestes
+ * Excepció personalitzada per a la gestió d'errors en la capa de Persistència.
+ * 
+ * Responsabilitats:
+ * - Encapsular errors derivats d'operacions d'entrada/sortida (IO).
+ * - Unificar el tractament d'errors de format en fitxers CSV.
+ * - Proporcionar missatges descriptius per a la depuració d'errors de dades.
+ * 
+ * Hereta de la classe Exception de Java.
+ * 
+ * @author Victor Salinas
  */
 public class PersistenciaException extends Exception {
 
@@ -28,4 +33,3 @@ public class PersistenciaException extends Exception {
         super(missatge, causa);
     }
 }
-

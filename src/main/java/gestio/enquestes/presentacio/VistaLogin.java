@@ -5,7 +5,17 @@ import java.awt.*;
 import java.util.Map;
 
 /**
- * Vista per a l'inici de sessió d'usuaris.
+ * Vista d'autenticació per a l'accés al sistema.
+ * 
+ * Responsabilitats:
+ * - Capturar les credencials de l'usuari (email i contrasenya).
+ * - Validar que els camps no estiguin buits.
+ * - Delegar l'autenticació al controlador de presentació.
+ * - Proporcionar accés a la vista de registre per a nous usuaris.
+ * 
+ * Hereta de JFrame per proporcionar la finestra gràfica.
+ * 
+ * @author Victor Salinas
  */
 public class VistaLogin extends JFrame {
 
@@ -13,11 +23,19 @@ public class VistaLogin extends JFrame {
     private JTextField txtEmail;
     private JPasswordField txtPassword;
 
+    /**
+     * Constructor de la vista de login.
+     * 
+     * @param ctrlPresentacio Referència al controlador de presentació.
+     */
     public VistaLogin(CtrlPresentacio ctrlPresentacio) {
         this.ctrlPresentacio = ctrlPresentacio;
         inicialitzarComponents();
     }
 
+    /**
+     * Inicialitza els components del formulari d'inici de sessió.
+     */
     private void inicialitzarComponents() {
         setTitle("Iniciar Sessió - Sistema de Gestió d'Enquestes");
         setSize(500, 400);
@@ -25,7 +43,6 @@ public class VistaLogin extends JFrame {
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
         Estils.aplicarIconaFinestra(this);
-
 
         // Panel Principal
         JPanel panelPrincipal = new JPanel(new GridBagLayout());
@@ -112,6 +129,9 @@ public class VistaLogin extends JFrame {
         add(panelPrincipal, BorderLayout.CENTER);
     }
 
+    /**
+     * Captura les credencials i sol·licita l'autenticació al controlador.
+     */
     private void iniciarSessio() {
         String email = txtEmail.getText().trim();
         String password = new String(txtPassword.getPassword());
@@ -147,12 +167,18 @@ public class VistaLogin extends JFrame {
         }
     }
 
+    /**
+     * Fa visible la vista i neteja els camps.
+     */
     public void ferVisible() {
         txtEmail.setText("");
         txtPassword.setText("");
         setVisible(true);
     }
 
+    /**
+     * Amaga la vista.
+     */
     public void ferInvisible() {
         setVisible(false);
     }

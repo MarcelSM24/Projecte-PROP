@@ -8,8 +8,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * DAO per gestionar la persistència d'usuaris en fitxers CSV.
- * Gestiona tant Administradors com Contestadors.
+ * Implementació concreta del DAO per a la gestió d'Usuaris.
+ * Aquesta classe forma part de la capa de Persistència.
+ * 
+ * Responsabilitats:
+ * - Gestionar la persistència de les entitats Usuari (Administrador i
+ * Contestador) en fitxers CSV.
+ * - Implementar la conversió específica entre objectes Usuari i format text
+ * (serialització/deserialització).
+ * - Proporcionar mètodes de cerca específics, com cercar per email.
+ * - Gestionar el polimorfisme en la instanciació d'usuaris segons el seu tipus.
+ * 
+ * Hereta d'AbstractDAO per reutilitzar la lògica base de persistència.
+ * 
+ * @author Victor Salinas
  */
 public class UsuariDAO extends AbstractDAO<Usuari, String> {
 

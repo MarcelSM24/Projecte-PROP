@@ -4,7 +4,18 @@ import javax.swing.*;
 import java.awt.*;
 
 /**
- * Vista per al registre de nous usuaris.
+ * Vista per al registre de nous usuaris al sistema.
+ * 
+ * Responsabilitats:
+ * - Recollir les dades necessàries per a crear un nou usuari (nom, email,
+ * contrasenya, tipus).
+ * - Validar l'entrada de l'usuari (camps buits, coincidència de contrasenyes).
+ * - Comunicar-se amb el controlador de presentació per efectuar el registre.
+ * - Gestionar la navegació de retorn al login.
+ * 
+ * Hereta de JFrame per proporcionar la finestra gràfica.
+ * 
+ * @author Victor Salinas
  */
 public class VistaRegistre extends JFrame {
 
@@ -15,11 +26,19 @@ public class VistaRegistre extends JFrame {
     private JPasswordField txtConfirmarPassword;
     private JComboBox<String> cmbTipusUsuari;
 
+    /**
+     * Constructor de la vista de registre.
+     * 
+     * @param ctrlPresentacio Referència al controlador de presentació.
+     */
     public VistaRegistre(CtrlPresentacio ctrlPresentacio) {
         this.ctrlPresentacio = ctrlPresentacio;
         inicialitzarComponents();
     }
 
+    /**
+     * Inicialitza els components del formulari de registre.
+     */
     private void inicialitzarComponents() {
         setTitle("Registre - Sistema de Gestió d'Enquestes");
         setSize(550, 550);
@@ -27,7 +46,6 @@ public class VistaRegistre extends JFrame {
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
         Estils.aplicarIconaFinestra(this);
-
 
         // Panel Principal
         JPanel panelPrincipal = new JPanel(new GridBagLayout());
@@ -134,6 +152,10 @@ public class VistaRegistre extends JFrame {
         add(panelPrincipal, BorderLayout.CENTER);
     }
 
+    /**
+     * Recull les dades del formulari, les valida i sol·licita el registre al
+     * controlador.
+     */
     private void registrarUsuari() {
         String nom = txtNom.getText().trim();
         String email = txtEmail.getText().trim();
@@ -182,6 +204,9 @@ public class VistaRegistre extends JFrame {
         }
     }
 
+    /**
+     * Fa visible la vista i neteja els camps del formulari.
+     */
     public void ferVisible() {
         // Netejar camps
         txtNom.setText("");
@@ -192,6 +217,9 @@ public class VistaRegistre extends JFrame {
         setVisible(true);
     }
 
+    /**
+     * Amaga la vista.
+     */
     public void ferInvisible() {
         setVisible(false);
     }

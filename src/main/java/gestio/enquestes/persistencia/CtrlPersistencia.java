@@ -31,8 +31,21 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Controlador principal de persistència que orquestra tots els DAOs
- * i proporciona una interfície unificada per a la gestió de dades.
+ * Controlador principal de la capa de Persistència.
+ * Actua com a façana per a tots els objectes d'accés a dades (DAO) del sistema.
+ * 
+ * Responsabilitats:
+ * - Orquestrar les operacions de lectura i escriptura per a totes les entitats
+ * (Usuaris, Enquestes, Categories, Respostes, Clustering).
+ * - Gestionar la càrrega i desat de dades en fitxers (CSV i formats propis).
+ * - Proporcionar funcionalitats d'importació i exportació de dades.
+ * - Assegurar la integritat referencial durant la càrrega de dades
+ * (reconstrucció de relacions).
+ * 
+ * No hereta de cap classe, però utilitza múltiples DAOs per delegar la feina
+ * específica.
+ * 
+ * @author Victor Salinas
  */
 public class CtrlPersistencia {
 
@@ -568,8 +581,7 @@ public class CtrlPersistencia {
         Enquesta enquesta = null;
         int i = 0;
 
-        // 1. Cercar i processar la línia de l'enquesta
-        // Busquem la capçalera de l'enquesta
+        // Cercar i processar la línia de l'enquesta
         while (i < lines.size()) {
             String line = lines.get(i).trim();
             if (line.startsWith("codiEnquesta;titol")) { // Capçalera detectada
@@ -588,7 +600,7 @@ public class CtrlPersistencia {
             throw new IOException("No s'ha trobat cap definició d'enquesta vàlida al fitxer CSV.");
         }
 
-        // 2. Cercar i processar les respostes
+        // Cercar i processar les respostes
         while (i < lines.size()) {
             String line = lines.get(i).trim();
             if (line.isEmpty()) {
@@ -675,7 +687,7 @@ public class CtrlPersistencia {
      * @throws PersistenciaException si hi ha errors d'escriptura
      */
     public Enquesta guardarEnquestaImportada(Enquesta imported, String requestorEmail) throws PersistenciaException {
-        // 1. Gestionar Categoria
+        // Gestionar Categoria
         String nomCat = imported.getCategoria().getNom();
         Categoria categoria = categoriaDAO.carregarPerNom(nomCat);
         if (categoria == null) {
@@ -683,7 +695,7 @@ public class CtrlPersistencia {
             categoriaDAO.guardar(categoria);
         }
 
-        // 2. Gestionar Creador
+        // Gestionar Creador
         String emailCreador = imported.getCreador();
         Usuari creador = usuariDAO.carregarPerEmail(emailCreador);
         // Si el creador no existeix o no és admin, assignem el requestor
@@ -697,8 +709,7 @@ public class CtrlPersistencia {
             emailCreador = requestorEmail;
         }
 
-        // 3. Creem la nova enquesta
-        // Utilitzem un mètode simplificat: creem l'enquesta bàsica
+        // Creem la nova enquesta
         Enquesta novaEnquesta = new Enquesta(imported.getTitol(), imported.getDescripcio(), categoria, emailCreador);
 
         // Assegurar que el codi no trepitja cap existent (paranoia check)
@@ -707,8 +718,7 @@ public class CtrlPersistencia {
             novaEnquesta = new Enquesta(imported.getTitol(), imported.getDescripcio(), categoria, emailCreador);
         }
 
-        // 4. Afegir preguntes (CLONACIÓ PER SERIALITZACIÓ)
-        // Aquest mètode és molt més robust i senzill que fer instanceof per cada tipus
+        // Afegir preguntes
         String preguntesSerialitzades = serialitzarPreguntes(imported.getPreguntes());
         List<Pregunta> preguntesClonades = deserialitzarPreguntes(preguntesSerialitzades, novaEnquesta);
 
@@ -716,11 +726,10 @@ public class CtrlPersistencia {
             novaEnquesta.afegirPregunta(p);
         }
 
-        // 5. Guardar Enquesta (Header + Preguntes)
+        // Guardar Enquesta (Header + Preguntes)
         enquestaDAO.guardar(novaEnquesta);
 
-        // 6. Importar i Guardar Respostes
-        // Reutilitzem la lògica existent però passant la nova enquesta
+        // Importar i Guardar Respostes
         guardarRespostesImportades(imported.getRespostes(), novaEnquesta.getCodiEnquesta(), novaEnquesta);
 
         return novaEnquesta;
@@ -738,7 +747,7 @@ public class CtrlPersistencia {
             String emailCont = resp.getContestador().getEmail();
 
             try {
-                // 1. Assegurar que el contestador existeix
+                // Assegurar que el contestador existeix
                 Usuari usuari = usuariDAO.carregarPerEmail(emailCont);
                 Contestador contestador;
 
@@ -755,12 +764,7 @@ public class CtrlPersistencia {
                     continue;
                 }
 
-                // 2. Comprovar si ja ha respost (per evitar duplicats d'execució)
-                // A nivell de persistència és més costós comprovar totes les respostes,
-                // però podem comprovar si ja existeix una resposta d'aquest usuari per aquesta
-                // enquesta exactament.
-                // En aquest cas assumim que si estem important, volem guardar.
-                // Per seguretat, podríem carregar les respostes actuals de l'enquesta:
+                // Comprovar si ja ha respost (per evitar duplicats d'execució
                 List<RespostaAEnquesta> existents = respostaDAO.carregarPerEnquesta(codiEnquesta);
                 boolean jaHaRespost = existents.stream().anyMatch(r -> r.getContestador().getEmail().equals(emailCont));
 
@@ -788,7 +792,13 @@ public class CtrlPersistencia {
         }
     }
 
-    // Auxiliar per formatar (privat)
+    /**
+     * Auxiliar per formatar una resposta a format CSV segons el seu tipus.
+     * 
+     * @param resposta Resposta a formatar.
+     * @param pregunta Pregunta associada per obtenir opcions si cal.
+     * @return String amb el valor formatat per al CSV.
+     */
     private String formatRespostaCSV(RespostaAPregunta resposta, Pregunta pregunta) {
         if (resposta instanceof RespostaNumerica) {
             return String.valueOf(((RespostaNumerica) resposta).getValor());

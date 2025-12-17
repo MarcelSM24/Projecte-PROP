@@ -3,15 +3,16 @@ package gestio.enquestes.domini.models;
 import java.util.*;
 
 /**
- * Classe que representa un contestador dins del sistema.
- * Un contestador és un tipus d'usuari que participa en enquestes
- * responent les preguntes plantejades.
- *
- * <p>
- * Inclou atributs específics com el nombre d'enquestes contestades
- * i una llista de respostes aportades.
- * </p>
- *
+ * Classe que representa un usuari amb rol de Contestador.
+ * 
+ * Responsabilitats:
+ * - Estendre la funcionalitat base d'Usuari amb atributs específics de
+ * participació.
+ * - Mantenir el registre d'enquestes contestades.
+ * - Emmagatzemar la llista de respostes realitzades per aquest usuari.
+ * 
+ * Hereta de la classe abstracta Usuari.
+ * 
  * @author Victor Salinas
  */
 public class Contestador extends Usuari {
@@ -39,22 +40,36 @@ public class Contestador extends Usuari {
 
     // getters i setters de la classe Contestador
 
-    /** @return enquestesContestades */
+    /**
+     * Obté el nombre total d'enquestes contestades per l'usuari.
+     * 
+     * @return El nombre d'enquestes contestades.
+     */
     public int getEnquestesContestades() {
         return enquestesContestades;
     }
 
-    /** Incrementa en 1 el nombre d'enquestes contestades */
+    /**
+     * Incrementa en una unitat el comptador d'enquestes contestades.
+     */
     public void incrementarEnquestesContestades() {
         this.enquestesContestades++;
     }
 
-    /** @return respostes */
+    /**
+     * Obté la llista de respostes realitzades per l'usuari.
+     * 
+     * @return La llista de respostes.
+     */
     public List<RespostaAEnquesta> getRespostes() {
         return respostes;
     }
 
-    /** @param resposta nova resposta a afegir */
+    /**
+     * Afegeix una nova resposta a la llista de respostes de l'usuari.
+     * 
+     * @param resposta La nova resposta a afegir.
+     */
     public void afegirResposta(RespostaAEnquesta resposta) {
         this.respostes.add(resposta);
     }

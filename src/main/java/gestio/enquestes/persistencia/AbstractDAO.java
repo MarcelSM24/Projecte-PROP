@@ -6,11 +6,25 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Classe abstracta que implementa la lògica comuna per als DAO.
- * Gestiona el cache, la lectura i l'escriptura de fitxers CSV.
- *
+ * Classe abstracta que implementa la lògica base per als Objectes d'Accés a
+ * Dades (DAO).
+ * Aquesta classe forma part de la capa de Persistència.
+ * 
+ * Responsabilitats:
+ * - Proporcionar una implementació genèrica per a operacions CRUD (Create,
+ * Read, Update, Delete).
+ * - Gestionar la memòria cau (cache) per minimitzar els accessos a disc.
+ * - Abstraure la lectura i escriptura de fitxers CSV mitjançant mètodes
+ * plantilla.
+ * - Gestionar la serialització i deserialització bàsica d'entitats.
+ * 
+ * Utilitza generics per adaptar-se a qualsevol tipus d'entitat (T) i
+ * identificador (ID).
+ * 
  * @param <T>  Tipus de l'entitat gestionada.
  * @param <ID> Tipus de l'identificador de l'entitat.
+ * 
+ * @author Victor Salinas
  */
 public abstract class AbstractDAO<T, ID> {
 
