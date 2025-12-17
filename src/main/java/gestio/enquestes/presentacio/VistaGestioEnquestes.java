@@ -19,7 +19,6 @@ public class VistaGestioEnquestes extends JFrame {
         setLocationRelativeTo(null);
         Estils.aplicarIconaFinestra(this);
 
-
         JPanel panel = new JPanel(new GridLayout(0, 1, 20, 20));
         Estils.aplicarEstilPanel(panel);
         panel.setBorder(BorderFactory.createEmptyBorder(40, 40, 40, 40));
@@ -97,12 +96,17 @@ public class VistaGestioEnquestes extends JFrame {
 
         int option = JOptionPane.showConfirmDialog(this, message, "Crear Nova Enquesta", JOptionPane.OK_CANCEL_OPTION);
         if (option == JOptionPane.OK_OPTION) {
+            String titol = txtTitol.getText().trim();
+            if (titol.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "El títol no pot estar buit", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
             try {
                 // Obtenir email de l'administrador actual automàticament
                 String emailCreador = (String) ctrlPresentacio.getUsuariAutenticat().get("email");
 
                 ctrlPresentacio.crearEnquesta(
-                        txtTitol.getText(),
+                        titol,
                         txtDescripcio.getText(),
                         (String) cmbCategoria.getSelectedItem(),
                         emailCreador);
