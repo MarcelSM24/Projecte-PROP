@@ -28,6 +28,7 @@ public class CtrlClustering {
     private boolean avaluarAutomaticament;
     /** Boolean per avaluar automàticament */
     private Map<Integer, Enquesta> enquestes;
+
     /** Referència al map d'enquestes per validacions */
 
     /**
@@ -41,7 +42,8 @@ public class CtrlClustering {
     }
 
     /**
-     * Estableix la referència al map d'enquestes (utilitzat per CtrlDomini per inicialitzar).
+     * Estableix la referència al map d'enquestes (utilitzat per CtrlDomini per
+     * inicialitzar).
      */
     public void setEnquestes(Map<Integer, Enquesta> enquestes) {
         this.enquestes = enquestes;
@@ -78,7 +80,7 @@ public class CtrlClustering {
         if (enquestes == null) {
             throw new IllegalStateException("El map d'enquestes no ha estat inicialitzat");
         }
-        
+
         Enquesta enquesta = enquestes.get(codiEnquesta);
         if (enquesta == null) {
             throw new IllegalArgumentException("L'enquesta amb codi " + codiEnquesta + " no existeix");
@@ -92,14 +94,17 @@ public class CtrlClustering {
     }
 
     /**
-     * Executa clustering sobre una enquesta utilitzant un String per especificar el tipus de distància.
+     * Executa clustering sobre una enquesta utilitzant un String per especificar el
+     * tipus de distància.
      *
      * @param codiEnquesta      Codi de l'enquesta a clusteritzar
      * @param k                 Nombre de clusters (null per selecció automàtica)
      * @param nomAlgoritme      Nom de l'algoritme de clustering
-     * @param tipusDistanciaStr Tipus de distància com a String ("MANHATTAN" o "EUCLIDIANA")
+     * @param tipusDistanciaStr Tipus de distància com a String ("MANHATTAN" o
+     *                          "EUCLIDIANA")
      * @return ID del clustering creat
-     * @throws IllegalArgumentException si l'enquesta no existeix, no té respostes, o el tipus de distància és invàlid
+     * @throws IllegalArgumentException si l'enquesta no existeix, no té respostes,
+     *                                  o el tipus de distància és invàlid
      */
     public String executarClustering(int codiEnquesta, Integer k, String nomAlgoritme, String tipusDistanciaStr) {
         TipusDistancia tipusDistancia;
@@ -231,7 +236,7 @@ public class CtrlClustering {
      * Afegeix un clustering al controlador amb un ID específic.
      * Utilitzat per carregar clusterings des de la persistència.
      *
-     * @param id ID del clustering
+     * @param id         ID del clustering
      * @param clustering Clustering a afegir
      */
     public void afegirClustering(String id, Clustering clustering) {
@@ -259,7 +264,7 @@ public class CtrlClustering {
         info.put("numIndividus", clustering.getNumIndividus());
         info.put("tipusDistancia", clustering.getTipusDistancia().toString());
         info.put("coeficientSilhouette", clustering.getCoeficientSilhouette());
-        
+
         // Extreure l'algoritme de l'ID (format: algoritme_k{k}_{timestamp})
         String algoritme = idClustering;
         if (idClustering.contains("_k")) {
@@ -277,6 +282,44 @@ public class CtrlClustering {
             infoCluster.put("esBuit", cluster.esBuit());
             infoCluster.put("representantIndex", cluster.getRepresentantIndex());
 
+            if (cluster.getRepresentantIndex() != null) {
+                // Es un Medoid, busquem el nom del contestador
+                Integer idx = cluster.getRepresentantIndex();
+                if (idx < respostes.size()) {
+                    infoCluster.put("nomRepresentant", respostes.get(idx).getContestador().getNom());
+                }
+            } else {
+                // Es un Centroide (K-Means), busquem el representant mes proper
+                List<gestio.enquestes.domini.models.RespostaAPregunta> valorsCentroide = cluster.getRepresentant()
+                        .getValors();
+                if (valorsCentroide != null) {
+                    double minDist = Double.MAX_VALUE;
+                    Integer millorIndex = null;
+                    List<Integer> membresIndex = cluster.getIndexsIndividus();
+
+                    DistanciaHeterogenia funcioDistancia = new DistanciaHeterogenia(clustering.getTipusDistancia(),
+                            clustering.getEnquesta());
+
+                    for (Integer index : membresIndex) {
+                        try {
+                            double dist = funcioDistancia.calcularDistanciaACentroide(valorsCentroide, index);
+                            if (dist < minDist) {
+                                minDist = dist;
+                                millorIndex = index;
+                            }
+                        } catch (Exception e) {
+                            // Ignorar errors de càlcul individual
+                        }
+                    }
+
+                    if (millorIndex != null && millorIndex < respostes.size()) {
+                        infoCluster.put("representantMesProperIndex", millorIndex);
+                        infoCluster.put("representantMesProperNom",
+                                respostes.get(millorIndex).getContestador().getNom());
+                    }
+                }
+            }
+
             // Informació dels membres
             List<Map<String, Object>> membres = new ArrayList<>();
             for (int index : cluster.getIndexsIndividus()) {
@@ -288,6 +331,30 @@ public class CtrlClustering {
                 membres.add(membre);
             }
             infoCluster.put("membres", membres);
+
+            // Informació del representant (Centroide o Medoid)
+            List<String> representantDades = new ArrayList<>();
+            List<gestio.enquestes.domini.models.Pregunta> preguntes = clustering.getEnquesta().getPreguntes();
+            List<gestio.enquestes.domini.models.RespostaAPregunta> valorsRepresentant = cluster.getRepresentant()
+                    .getValors();
+
+            // Si es un Medoid i no té valors en caché, obtenir-los de la resposta original
+            if (valorsRepresentant == null && cluster.getRepresentantIndex() != null) {
+                Integer idx = cluster.getRepresentantIndex();
+                if (idx < respostes.size()) {
+                    valorsRepresentant = respostes.get(idx).getRespostes();
+                }
+            }
+
+            if (valorsRepresentant != null && preguntes != null && valorsRepresentant.size() == preguntes.size()) {
+                for (int i = 0; i < preguntes.size(); i++) {
+                    String textPregunta = preguntes.get(i).getEnunciatPregunta();
+                    Object valorResposta = valorsRepresentant.get(i).getValorDeResposta();
+                    representantDades.add(textPregunta + ": " + valorResposta);
+                }
+            }
+            infoCluster.put("representantDades", representantDades);
+
             infoClusters.add(infoCluster);
         }
         info.put("clusters", infoClusters);
