@@ -12,6 +12,13 @@ import gestio.enquestes.domini.models.clustering.distancies.TipusDistancia;
  */
 public class AgregacioEuclidiana implements IAgregacioDistancia {
     
+    /**
+     * Agrega un conjunt de distàncies locals utilitzant la fórmula Euclidiana.
+     * S'ignoren els valors negatius (considerats valors faltants).
+     *
+     * @param distanciesLocals Array de distàncies locals entre 0.0 i 1.0 (o -1.0 per valors faltants).
+     * @return Arrel quadrada de la mitjana dels quadrats de les distàncies vàlides.
+     */
     @Override
     public double agregar(double[] distanciesLocals) {
         double sumQuadrats = 0.0;
@@ -31,6 +38,11 @@ public class AgregacioEuclidiana implements IAgregacioDistancia {
         return Math.sqrt(sumQuadrats / comptadorValids);
     }
     
+    /**
+     * Obté el tipus de distància implementat.
+     *
+     * @return TipusDistancia.EUCLIDIANA
+     */
     @Override
     public TipusDistancia getTipus() {
         return TipusDistancia.EUCLIDIANA;

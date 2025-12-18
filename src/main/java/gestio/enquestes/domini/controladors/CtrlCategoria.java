@@ -7,7 +7,7 @@ import java.util.*;
 /**
  * Controlador responsable de la gestió de categories.
  * 
- * @author Marcel Sanz Magnusson
+ * @author Pol Ormad
  */
 public class CtrlCategoria {
 
@@ -253,6 +253,8 @@ public class CtrlCategoria {
     /**
      * Afegeix una categoria a la cache interna sense validacions de negoci.
      * Útil per sincronitzar estat després d'operacions de persistència directa.
+     *
+     * @param categoria Categoria a afegir
      */
     public void afegirCategoriaCache(Categoria categoria) {
         if (categoria != null) {

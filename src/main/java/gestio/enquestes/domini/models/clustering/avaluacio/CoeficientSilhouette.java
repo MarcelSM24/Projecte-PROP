@@ -23,6 +23,13 @@ import java.util.List;
  */
 public class CoeficientSilhouette implements IAvaluacioClustering {
 
+    /**
+     * Avalua la qualitat d'un clustering utilitzant el Coeficient de Silhouette.
+     *
+     * @param clustering L'objecte Clustering a avaluar.
+     * @return El valor mitjà del coeficient de Silhouette per a tots els individus (entre -1 i 1).
+     * @throws IllegalArgumentException Si el clustering és null o no té clusters.
+     */
     @Override
     public double avaluar(Clustering clustering) {
         if (clustering == null) {

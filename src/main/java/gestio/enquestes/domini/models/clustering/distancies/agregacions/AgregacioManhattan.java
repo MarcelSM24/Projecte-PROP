@@ -12,6 +12,13 @@ import gestio.enquestes.domini.models.clustering.distancies.TipusDistancia;
  */
 public class AgregacioManhattan implements IAgregacioDistancia {
     
+    /**
+     * Agrega un conjunt de distàncies locals utilitzant la fórmula Manhattan.
+     * S'ignoren els valors negatius (considerats valors faltants).
+     *
+     * @param distanciesLocals Array de distàncies locals entre 0.0 i 1.0 (o -1.0 per valors faltants).
+     * @return Mitjana aritmètica de les distàncies vàlides.
+     */
     @Override
     public double agregar(double[] distanciesLocals) {
         double suma = 0.0;
@@ -31,6 +38,11 @@ public class AgregacioManhattan implements IAgregacioDistancia {
         return suma / comptadorValids;
     }
     
+    /**
+     * Obté el tipus de distància implementat.
+     *
+     * @return TipusDistancia.MANHATTAN
+     */
     @Override
     public TipusDistancia getTipus() {
         return TipusDistancia.MANHATTAN;

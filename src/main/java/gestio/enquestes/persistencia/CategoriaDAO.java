@@ -7,12 +7,17 @@ import java.util.List;
 
 /**
  * DAO per gestionar la persistència de categories en fitxers CSV.
+ *
+ * @author Pol Ormad
  */
 public class CategoriaDAO extends AbstractDAO<Categoria, String> {
 
     private static final String NOM_FITXER = "categories";
     private static final String[] CAPÇALERA = { "nom", "descripcio" };
 
+    /**
+     * Constructor per defecte.
+     */
     public CategoriaDAO() {
         super();
     }
@@ -55,6 +60,10 @@ public class CategoriaDAO extends AbstractDAO<Categoria, String> {
     /**
      * Carrega una categoria pel seu nom.
      * Mètode de conveniència que delega en carregarPerId.
+     *
+     * @param nom Nom de la categoria a carregar.
+     * @return La categoria trobada o null si no existeix.
+     * @throws PersistenciaException Si hi ha un error en l'accés a les dades.
      */
     public Categoria carregarPerNom(String nom) throws PersistenciaException {
         return carregarPerId(nom);
