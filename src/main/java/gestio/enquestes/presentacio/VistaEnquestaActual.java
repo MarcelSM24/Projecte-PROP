@@ -63,7 +63,7 @@ public class VistaEnquestaActual extends JFrame {
      */
     private void inicialitzarComponents() {
         setTitle("Enquesta Actual");
-        setSize(900, 650);
+        setSize(900, 700);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
@@ -110,7 +110,7 @@ public class VistaEnquestaActual extends JFrame {
         // Utilitzem un únic panel amb FlowLayout
         JPanel panelBotons = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
         Estils.aplicarEstilPanel(panelBotons);
-        panelBotons.setBorder(BorderFactory.createEmptyBorder(10, 20, 20, 20));
+        panelBotons.setBorder(BorderFactory.createEmptyBorder(10, 20, 50, 20));
 
         // 1. Accions d'Enquesta
         btnModificar = new JButton("Modificar Enquesta");
@@ -511,8 +511,14 @@ public class VistaEnquestaActual extends JFrame {
         int option = JOptionPane.showConfirmDialog(this, message, "Modificar Enquesta",
                 JOptionPane.OK_CANCEL_OPTION);
         if (option == JOptionPane.OK_OPTION) {
+            String titol = txtTitol.getText().trim();
+            if (titol.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "El títol no pot estar buit", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
             try {
-                ctrlPresentacio.modificarEnquesta(id, txtTitol.getText(), txtDescripcio.getText(),
+                ctrlPresentacio.modificarEnquesta(id, titol, txtDescripcio.getText(),
                         (String) cmbCategoria.getSelectedItem());
                 JOptionPane.showMessageDialog(this, "Enquesta modificada correctament!");
                 actualitzarDades();

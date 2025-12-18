@@ -33,6 +33,13 @@ public class PreguntaLliure extends Pregunta {
         return "PreguntaLliure";
     }
 
+    /**
+     * Calcula una mètrica de distància normalitzada entre dues respostes de text lliure.
+     *
+     * @param r1 La primera resposta de text lliure.
+     * @param r2 La segona resposta de text lliure.
+     * @return La distància entre 0.0 i 1.0. Retorna -1.0 si alguna entrada és nul·la.
+     */
     @Override
     public double calcularDistancia(RespostaAPregunta r1, RespostaAPregunta r2) {
         if (r1 == null || r2 == null) {
@@ -85,6 +92,14 @@ public class PreguntaLliure extends Pregunta {
         return (double) (dp[len1][len2] - diffLen) / denominator;
     }
 
+
+    /**
+     * Calcula el valor representatiu d'una llista de respostesde text lliure.
+     *
+     * @param respostes Llista de respostes de text lliure a analitzar.
+     * @return Una nova RespostaLliure que conté les paraules semànticament representatives.
+     * Si la llista d'entrada és nul·la o buida, retorna una resposta buida.
+     */
     @Override
     public RespostaAPregunta calcularValorRepresentatiu(List<RespostaAPregunta> respostes) {
         if (respostes == null || respostes.isEmpty()) {

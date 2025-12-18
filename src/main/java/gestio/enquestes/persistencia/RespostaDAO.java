@@ -20,52 +20,79 @@ import java.util.List;
  * DAO per gestionar la persistència de respostes a enquestes en fitxers CSV.
  * Les respostes a preguntes es guarden dins de RespostaAEnquesta com a dades
  * serialitzades.
+ *
+ * @author Carles Ramon Fortuny
  */
 public class RespostaDAO extends AbstractDAO<RespostaAEnquesta, String> {
 
+    /** Nom del fitxer físic on es guarden les respostes. */
     private static final String NOM_FITXER = "respostes_enquesta";
+
+    /** Estructura de columnes del fitxer CSV. */
     private static final String[] CAPÇALERA = {
             "idResposta", "contestadorId", "enquestaCodi", "dataResposta", "respostes"
     };
+
+    /** Formatador de data per assegurar la consistència temporal en el fitxer. */
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
+    /** Comptador per a la generació automàtica d'identificadors únics. */
     private int nextId;
 
+    /**
+     * Constructor que inicialitza el DAO i estableix el comptador d'IDs per defecte.
+     */
     public RespostaDAO() {
         super();
         this.nextId = 1;
     }
 
+    /**
+     * Retorna el nom del fitxer CSV on s'emmagatzemen les respostes.
+     * @return El nom base del fitxer.
+     */
     @Override
     protected String getNomFitxer() {
         return NOM_FITXER;
     }
 
+    /**
+     * Retorna l'ordre i el nom de les columnes que formen la capçalera del fitxer CSV.
+     * @return Una matriu de cadenes de text amb els noms dels camps.
+     */
     @Override
     protected String[] getCapçalera() {
         return CAPÇALERA;
     }
 
+    /**
+     * Obté l'identificador únic de l'objecte RespostaAEnquesta per ser
+     * utilitzat com a clau primària en el sistema de persistència.
+     *
+     * @param resposta L'entitat de la qual es vol extreure l'ID.
+     * @return L'identificador textual de la resposta.
+     */
     @Override
     protected String obtenirId(RespostaAEnquesta resposta) {
         return resposta.getId();
     }
 
+    /**
+     * Transforma una línia del fitxer CSV en un objecte RespostaAEnquesta.
+     *
+     * @param camps Llista de cadenes de text que representen les columnes del CSV.
+     * @return Objecte resposta amb les dades carregades o null si la línia és invàlida.
+     */
     @Override
     protected RespostaAEnquesta parsejarLínia(List<String> camps) {
         if (camps.size() >= 4) {
             String idResposta = camps.get(0);
             String contestadorId = camps.get(1);
             String enquestaCodiStr = camps.size() > 2 ? camps.get(2) : "";
-            // String dataRespostaStr = camps.size() > 3 ? camps.get(3) : "";
-            // TODO: parsejar dataResposta si es necessita al futur
             String respostesStr = camps.size() > 4 ? camps.get(4) : "";
 
-            // Actualitzar nextId
             actualitzarNextId(idResposta);
 
-            // Crear resposta amb placeholders
-            // contestadorId ara conté el email del contestador
             String contestadorEmail = contestadorId != null && !contestadorId.isEmpty()
                     ? contestadorId
                     : "desconegut@placeholder";
@@ -77,21 +104,18 @@ public class RespostaDAO extends AbstractDAO<RespostaAEnquesta, String> {
 
             List<RespostaAPregunta> respostes = deserialitzarRespostes(respostesStr);
 
-            // Parsejar codi enquesta
             int codiEnquesta = -1;
             try {
                 if (enquestaCodiStr != null && !enquestaCodiStr.isEmpty()) {
                     codiEnquesta = Integer.parseInt(enquestaCodiStr);
                 }
             } catch (NumberFormatException e) {
-                // Ignorar
             }
 
-            // Crear enquesta placeholder
+
             Categoria catPlaceholder = new Categoria("placeholder");
             Enquesta enquestaPlaceholder = new Enquesta(codiEnquesta, "placeholder", "", catPlaceholder, "sistema",
                     new java.util.Date());
-            // Afegir preguntes placeholder
             for (int j = 0; j < respostes.size(); j++) {
                 enquestaPlaceholder.afegirPregunta(new PreguntaLliure("placeholder", enquestaPlaceholder));
             }
@@ -104,12 +128,17 @@ public class RespostaDAO extends AbstractDAO<RespostaAEnquesta, String> {
         return null;
     }
 
+    /**
+     * Converteix un objecte resposta en una línia de text apta per ser escrita en un fitxer CSV.
+     *
+     * @param resposta L'entitat a serialitzar.
+     * @return Llista de Strings representant les columnes.
+     */
     @Override
     protected List<String> serialitzarEntitat(RespostaAEnquesta resposta) {
         List<String> línia = new ArrayList<>();
         línia.add(resposta.getId());
         línia.add(resposta.getContestador() != null ? resposta.getContestador().getEmail() : "");
-        // Utilitzar el codi de l'enquesta associada
         línia.add(resposta.getEnquesta() != null ? String.valueOf(resposta.getEnquesta().getCodiEnquesta()) : "");
         línia.add(resposta.getDataResposta() != null ? resposta.getDataResposta().format(DATE_FORMATTER) : "");
         línia.add(serialitzarRespostes(resposta.getRespostes()));
@@ -124,13 +153,15 @@ public class RespostaDAO extends AbstractDAO<RespostaAEnquesta, String> {
                     nextId = numId + 1;
                 }
             } catch (NumberFormatException e) {
-                // Ignorar
             }
         }
     }
 
     /**
-     * Carrega totes les respostes d'una enquesta.
+     * Filtra i retorna totes les respostes associades a un codi d'enquesta concret.
+     *
+     * @param codiEnquesta Identificador de l'enquesta.
+     * @return Llista de respostes filtrades.
      */
     public List<RespostaAEnquesta> carregarPerEnquesta(int codiEnquesta) throws PersistenciaException {
         carregarCacheSiCal();
@@ -144,12 +175,16 @@ public class RespostaDAO extends AbstractDAO<RespostaAEnquesta, String> {
     }
 
     /**
-     * Guarda una resposta a una enquesta.
+     * Guarda una resposta a una enquesta al sistema de persistència.
+     *
+     * @param resposta L'objecte RespostaAEnquesta que es vol guardar.
+     * @param codiEnquesta El codi identificador de l'enquesta.
+     * @return L'identificador  de la resposta guardada o de la ja existent.
+     * @throws PersistenciaException Si es produeix un error durant l'accés al fitxer físic.
      */
     public String guardar(RespostaAEnquesta resposta, int codiEnquesta) throws PersistenciaException {
         carregarCacheSiCal();
 
-        // Verificar si ja existeix
         String emailContestador = resposta.getContestador() != null ? resposta.getContestador().getEmail() : null;
         String respostesSerialitzades = serialitzarRespostes(resposta.getRespostes());
 
@@ -161,25 +196,29 @@ public class RespostaDAO extends AbstractDAO<RespostaAEnquesta, String> {
             }
         }
 
-        // Generar ID i guardar
         String id = generarId();
         resposta.setId(id);
-
-        // Si cal, assegurar que l'enquesta de la resposta té el codi correcte (tot i
-        // que ja hauria de tenir-lo)
-        // Nota: no modifiquem l'enquesta de la resposta, confiem que el domini ho ha
-        // fet bé
 
         super.guardar(resposta);
         return id;
     }
 
+    /**
+     * Genera un identificador únic per a una nova resposta seguint el patró "R" seguit d'un número.
+     *
+     * @return El nou identificador generat.
+     */
     private String generarId() {
         return "R" + (nextId++);
     }
 
-    // Mètodes de serialització (es mantenen igual)
 
+    /**
+     * Serialitza una llista completa de respostes a preguntes en una única cadena de text.
+     *
+     * @param respostes Llista d'objectes {@code RespostaAPregunta} a serialitzar.
+     * @return Cadena de text formatada amb totes les respostes, o buida si la llista és nul·la.
+     */
     public String serialitzarRespostes(List<RespostaAPregunta> respostes) {
         if (respostes == null || respostes.isEmpty()) {
             return "";
@@ -191,6 +230,13 @@ public class RespostaDAO extends AbstractDAO<RespostaAEnquesta, String> {
         return CsvUtils.serialitzarLlista(respostesSerialitzades);
     }
 
+
+    /**
+     * Converteix una resposta individual en una cadena de text, incloent la seva etiqueta de tipus.
+     *
+     * @param resposta L'objecte de resposta a processar.
+     * @return Una cadena amb el format "Tipus:Valor1:Valor2...".
+     */
     public String serialitzarResposta(RespostaAPregunta resposta) {
         List<String> camps = new ArrayList<>();
 
@@ -227,6 +273,12 @@ public class RespostaDAO extends AbstractDAO<RespostaAEnquesta, String> {
         return String.join(":", camps);
     }
 
+    /**
+     * Reconstrueix una llista de respostes a partir d'una cadena de text serialitzada.
+     *
+     * @param respostesStr Cadena de text provinent del fitxer CSV.
+     * @return Llista d'objectes RespostaAPregunta reconstruïts.
+     */
     public List<RespostaAPregunta> deserialitzarRespostes(String respostesStr) {
         List<RespostaAPregunta> respostes = new ArrayList<>();
         if (respostesStr == null || respostesStr.isEmpty()) {
@@ -242,6 +294,13 @@ public class RespostaDAO extends AbstractDAO<RespostaAEnquesta, String> {
         return respostes;
     }
 
+    /**
+     * Deserialitza una resposta individual identificant el seu tipus i instanciant la
+     * classe de model corresponent amb els seus valors originals.
+     *
+     * @param respostaStr Cadena de text d'una sola resposta.
+     * @return L'objecte de resposta concret instanciat, o null si el format és incorrecte.
+     */
     public RespostaAPregunta deserialitzarResposta(String respostaStr) {
         if (respostaStr == null || respostaStr.isEmpty()) {
             return null;

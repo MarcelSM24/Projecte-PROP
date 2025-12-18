@@ -52,6 +52,14 @@ public class PreguntaConjuntsNoOrdenada extends Pregunta {
         return opcions;
     }
 
+
+    /**
+     * Calcula la distància entre dues respostes de conjunts no ordenats.
+     *
+     * @param r1 La primera resposta.
+     * @param r2 La segona resposta.
+     * @return La Distància, valor entre 0.0 i 1.0. Retorna -1.0 si alguna entrada és null.
+     */
     @Override
     public double calcularDistancia(RespostaAPregunta r1, RespostaAPregunta r2) {
         if (r1 == null || r2 == null) {
@@ -98,6 +106,13 @@ public class PreguntaConjuntsNoOrdenada extends Pregunta {
         this.numOpcions = opcions.size();
     }
 
+    /**
+     * Calcula el valor representatiu d'una llista de respostes de conjunts no ordenats.
+     *
+     * @param respostes Llista de respostes a analitzar.
+     * @return Una nova RespostaConjuntsNoOrdenada amb les opcions més freqüents.
+     * Si la llista és buida, retorna una resposta sense opcions.
+     */
     @Override
     public RespostaAPregunta calcularValorRepresentatiu(List<RespostaAPregunta> respostes) {
         if (respostes == null || respostes.isEmpty()) {

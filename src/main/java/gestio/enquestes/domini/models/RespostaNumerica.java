@@ -22,30 +22,31 @@ public class RespostaNumerica extends RespostaAPregunta {
      * Constructor de la classe RespostaNumerica.
      *
      * @param valorEscollit Valor numèric escollit per l'usuari.
-     * @param max Valor màxim permès.
-     * @param min Valor mínim permès.
-     * @throws IllegalArgumentException si el valorEscollit no està dins del rang [min, max].
+     * @param max           Valor màxim permès.
+     * @param min           Valor mínim permès.
+     * @throws IllegalArgumentException si el valorEscollit no està dins del rang
+     *                                  [min, max].
      */
     public RespostaNumerica(int valorEscollit, int max, int min) {
         this.max = max;
         this.min = min;
         if (valorEscollit < min || valorEscollit > max) {
             throw new IllegalArgumentException(
-                    String.format("El valor escollit (%d) ha d'estar entre %d i %d.", valorEscollit, min, max)
-            );
+                    String.format("El valor escollit (%d) ha d'estar entre %d i %d.", valorEscollit, min, max));
         }
 
         this.valorEscollit = valorEscollit;
     }
 
-    // java
     /**
-     * Overloaded constructor that accepts a double value, clamps it to [valorMin, valorMax],
-     * rounds to nearest int and delegates to the existing int-based constructor.
+     * Mètode d'inicialització que pren un valor de punt flotant,
+     * el sotmet a validació de rang [valorMin, valorMax],
+     * el converteix a l'enter més proper, i
+     * finalment fa ús (delegació) del constructor basat en int.
      *
-     * @param valorEscollit chosen value as double
-     * @param valorMax maximum allowed value
-     * @param valorMin minimum allowed value
+     * @param valorEscollit valor d'entrada de tipus double que cal processar
+     * @param valorMax      el límit superior permès per al valor
+     * @param valorMin      el límit inferior permès per al valor
      */
     public RespostaNumerica(double valorEscollit, int valorMax, int valorMin) {
         this((int) Math.round(Math.max(valorMin, Math.min(valorMax, valorEscollit))), valorMax, valorMin);
@@ -55,13 +56,13 @@ public class RespostaNumerica extends RespostaAPregunta {
      * Modifica el valor escollit per l'usuari.
      *
      * @param valor Nou valor escollit.
-     * @throws IllegalArgumentException si el valor no està dins del rang [min, max].
+     * @throws IllegalArgumentException si el valor no està dins del rang [min,
+     *                                  max].
      */
     public void setValorEscollit(int valor) {
         if (valor < min || valor > max) {
             throw new IllegalArgumentException(
-                    String.format("El valor escollit (%d) ha d'estar entre %d i %d.", valor, min, max)
-            );
+                    String.format("El valor escollit (%d) ha d'estar entre %d i %d.", valor, min, max));
         }
         this.valorEscollit = valor;
     }
@@ -89,7 +90,7 @@ public class RespostaNumerica extends RespostaAPregunta {
         return valorEscollit;
     }
 
-    /**@return Valor escollit per l'usuari com a Object.*/
+    /** @return Valor escollit per l'usuari com a Object. */
     @Override
     public Object getValorDeResposta() {
 

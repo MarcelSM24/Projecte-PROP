@@ -60,6 +60,13 @@ public class PreguntaNumerica extends Pregunta {
         this.valorMin = nouValorMin;
     }
 
+    /**
+     * Calcula la distància  entre dues respostes de tipus numèric.
+     *
+     * @param r1 La primera resposta numèrica.
+     * @param r2 La segona resposta numèrica.
+     * @return La distància normalitzada entre 0.0 i 1.0. Retorna -1.0 si alguna entrada és nul·la.
+     */
     @Override
     public double calcularDistancia(RespostaAPregunta r1, RespostaAPregunta r2) {
         if (r1 == null || r2 == null) {
@@ -117,6 +124,12 @@ public class PreguntaNumerica extends Pregunta {
         }
     }
 
+    /**
+     * Calcula el valor representatiu d'una llista de respostes numèriques.
+     *
+     * @param respostes Llista de respostes numèriques a analitzar.
+     * @return Una nova RespostaNumerica amb el valor mitjà calculat. Retorna null si la llista d'entrada és nul·la o buida.
+     */
     @Override
     public RespostaAPregunta calcularValorRepresentatiu(List<RespostaAPregunta> respostes) {
         if (respostes == null || respostes.isEmpty()) {

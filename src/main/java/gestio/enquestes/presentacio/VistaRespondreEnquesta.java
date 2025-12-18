@@ -8,14 +8,38 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Finestra JFrame dissenyada per permetre a l'usuari respondre una enquesta de forma dinàmica.
+ *
+ * La interfície es construeix a partir de la informació de les preguntes
+ * obtingudes del controlador, i gestiona la recollida i l'enviament de les respostes.
+ *
+ * @author Carles Ramon Fortuny
+ */
 public class VistaRespondreEnquesta extends JFrame {
 
+    /** Referència al controlador de presentació. */
     private CtrlPresentacio ctrlPresentacio;
+
+    /** Identificador únic de l'enquesta que s'està responent. */
     private int idEnquesta;
+
+    /** Adreça de correu electrònic de l'usuari que respon l'enquesta. */
     private String emailContestador;
+
+    /** Llista d'objectes que contenen les dades de totes les preguntes de l'enquesta. */
     private List<Map<String, Object>> preguntes;
+
+    /** Llista que emmagatzema els components d'entrada de la GUI  per a cada pregunta. */
     private List<Component> inputComponents;
 
+    /**
+     * Constructor de la finestra de resposta d'enquesta.
+     *
+     * @param ctrlPresentacio El controlador de presentació.
+     * @param idEnquesta L'ID de l'enquesta a respondre.
+     * @param emailContestador L'email del contestador.
+     */
     public VistaRespondreEnquesta(CtrlPresentacio ctrlPresentacio, int idEnquesta, String emailContestador) {
         this.ctrlPresentacio = ctrlPresentacio;
         this.idEnquesta = idEnquesta;
@@ -26,17 +50,23 @@ public class VistaRespondreEnquesta extends JFrame {
         inicialitzarComponents();
     }
 
+    /**
+     * Obté les dades de les preguntes de l'enquesta a través del controlador de presentació.
+     */
     private void inicialitzarDades() {
         this.preguntes = ctrlPresentacio.obtenirPreguntesEnquesta(idEnquesta);
     }
 
+    /**
+     * Configura la finestra i construeix dinàmicament la interfície d'usuari
+     * basant-se en els tipus de preguntes.
+     */
     private void inicialitzarComponents() {
         setTitle("Respondre Enquesta - " + emailContestador);
         setSize(600, 800);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
         Estils.aplicarIconaFinestra(this);
-
 
         JPanel mainPanel = new JPanel();
         mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.Y_AXIS));
@@ -47,7 +77,6 @@ public class VistaRespondreEnquesta extends JFrame {
         scrollPane.setBorder(null);
         setContentPane(scrollPane);
 
-        // Header
         Map<String, Object> infoEnquesta = ctrlPresentacio.obtenirInfoEnquestaActual(idEnquesta);
         JLabel lblTitol = new JLabel((String) infoEnquesta.get("titol"));
         Estils.aplicarEstilLabelTitol(lblTitol);
@@ -61,14 +90,12 @@ public class VistaRespondreEnquesta extends JFrame {
 
         mainPanel.add(Box.createRigidArea(new Dimension(0, 20)));
 
-        // Questions
         int index = 1;
         for (Map<String, Object> pregunta : preguntes) {
             afegirPreguntaUI(mainPanel, pregunta, index++);
             mainPanel.add(Box.createRigidArea(new Dimension(0, 15)));
         }
 
-        // Buttons
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         Estils.aplicarEstilPanel(buttonPanel);
         buttonPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -86,6 +113,14 @@ public class VistaRespondreEnquesta extends JFrame {
         mainPanel.add(buttonPanel);
     }
 
+    /**
+     * Crea i afegeix els components d'entrada de la GUI per a una pregunta específica,
+     * depenent del seu tipus.
+     *
+     * @param panel El panell on s'afegirà la pregunta.
+     * @param pregunta El mapa de dades de la pregunta.
+     * @param index El número d'ordre de la pregunta.
+     */
     private void afegirPreguntaUI(JPanel panel, Map<String, Object> pregunta, int index) {
         String enunciat = (String) pregunta.get("enunciat");
         String tipus = (String) pregunta.get("tipus");
@@ -97,7 +132,7 @@ public class VistaRespondreEnquesta extends JFrame {
 
         JComponent inputComponent = null;
 
-        if (pregunta.containsKey("valorMin")) { // Numerica
+        if (pregunta.containsKey("valorMin")) {
             int min = (int) pregunta.get("valorMin");
             int max = (int) pregunta.get("valorMax");
             SpinnerNumberModel model = new SpinnerNumberModel(min, min, max, 1);
@@ -107,19 +142,18 @@ public class VistaRespondreEnquesta extends JFrame {
             Estils.aplicarEstilTextField(tf);
             inputComponent = spinner;
 
-            // Add label for range
             JLabel lblRange = new JLabel("(Min: " + min + ", Max: " + max + ")");
             lblRange.setFont(Estils.FONT_TEXT.deriveFont(Font.ITALIC, 12f));
             panel.add(lblRange);
 
-        } else if (tipus.contains("Unica")) { // Unica Ordenada / No Ordenada
+        } else if (tipus.contains("Unica")) {
             List<String> opcions = (List<String>) pregunta.get("opcions");
             JComboBox<String> comboBox = new JComboBox<>(opcions.toArray(new String[0]));
             comboBox.setFont(Estils.FONT_TEXT);
             comboBox.setBackground(Estils.COLOR_BLANC);
             inputComponent = comboBox;
 
-        } else if (tipus.contains("Conjunts")) { // Conjunts No Ordenada
+        } else if (tipus.contains("Conjunts")) {
             List<String> opcions = (List<String>) pregunta.get("opcions");
             JPanel checkPanel = new JPanel();
             checkPanel.setLayout(new BoxLayout(checkPanel, BoxLayout.Y_AXIS));
@@ -133,11 +167,10 @@ public class VistaRespondreEnquesta extends JFrame {
                 checkBoxes.add(cb);
                 checkPanel.add(cb);
             }
-            // Store the list of checkboxes as a client property to retrieve later
             checkPanel.putClientProperty("checkBoxes", checkBoxes);
             inputComponent = checkPanel;
 
-        } else { // Lliure
+        } else {
             JTextArea textArea = new JTextArea(3, 20);
             textArea.setFont(Estils.FONT_TEXT);
             textArea.setLineWrap(true);
@@ -148,9 +181,7 @@ public class VistaRespondreEnquesta extends JFrame {
 
         if (inputComponent != null) {
             inputComponent.setAlignmentX(Component.LEFT_ALIGNMENT);
-            // Store type for retrieval
             inputComponent.putClientProperty("tipusPregunta", tipus);
-            // Store original question data for validation/limits
             inputComponent.putClientProperty("dadesPregunta", pregunta);
 
             panel.add(inputComponent);
@@ -158,6 +189,10 @@ public class VistaRespondreEnquesta extends JFrame {
         }
     }
 
+    /**
+     * Recull els valors de tots els components d'entrada, els processa en el format
+     * de resposta necessari per la lògica de negoci i envia la llista de respostes al controlador.
+     */
     private void enviarRespostes() {
         List<Map<String, Object>> respostes = new ArrayList<>();
 
@@ -165,9 +200,7 @@ public class VistaRespondreEnquesta extends JFrame {
             JComponent input = (JComponent) comp;
             String tipus = (String) input.getClientProperty("tipusPregunta");
             Map<String, Object> dadesPregunta = (Map<String, Object>) input.getClientProperty("dadesPregunta");
-
             Map<String, Object> resposta = new HashMap<>();
-
             try {
                 if (input instanceof JSpinner) {
                     resposta.put("tipus", "PreguntaNumerica");
@@ -176,7 +209,7 @@ public class VistaRespondreEnquesta extends JFrame {
                     resposta.put("valorMax", dadesPregunta.get("valorMax"));
 
                 } else if (input instanceof JComboBox) {
-                    int index = ((JComboBox<?>) input).getSelectedIndex() + 1; // Convertir de 0-based a 1-based
+                    int index = ((JComboBox<?>) input).getSelectedIndex() + 1;
                     if (tipus.contains("Ordenada") && !tipus.contains("No")) {
                         resposta.put("tipus", "PreguntaUnicaOrdenada");
                     } else {
@@ -191,7 +224,7 @@ public class VistaRespondreEnquesta extends JFrame {
                     List<Integer> indices = new ArrayList<>();
                     for (int i = 0; i < boxes.size(); i++) {
                         if (boxes.get(i).isSelected()) {
-                            indices.add(i + 1); // Convertir de 0-based a 1-based
+                            indices.add(i + 1);
                         }
                     }
                     resposta.put("indices", indices);
@@ -228,6 +261,9 @@ public class VistaRespondreEnquesta extends JFrame {
         }
     }
 
+    /**
+     * Tanca la finestra actual i sincronitza la vista principal a través del controlador.
+     */
     private void tancar() {
         ctrlPresentacio.sincronitzacioVistaPrincipal();
         dispose();

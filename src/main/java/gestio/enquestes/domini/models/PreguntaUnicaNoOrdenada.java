@@ -52,6 +52,14 @@ public class PreguntaUnicaNoOrdenada extends Pregunta {
         return opcions;
     }
 
+
+    /**
+     * Calcula la distància entre dues respostes d'elecció única no ordenada.
+     *
+     * @param r1 La primera resposta d'elecció única.
+     * @param r2 La segona resposta d'elecció única.
+     * @return La distància entre 0.0 o 1.0. Retorna -1.0 si alguna entrada és nul·la.
+     */
     @Override
     public double calcularDistancia(RespostaAPregunta r1, RespostaAPregunta r2) {
         if (r1 == null || r2 == null) {
@@ -82,6 +90,14 @@ public class PreguntaUnicaNoOrdenada extends Pregunta {
         this.numOpcions = opcions.size();
     }
 
+
+    /**
+     * Calcula el valor representatiu d'una llista de respostes.
+     *
+     * @param respostes Llista de respostes a analitzar.
+     * @return La RespostaUnicaNoOrdenada amb les opcions més freqüents.
+     * Si la llista és buida, retorna una resposta sense opcions.
+     */
     @Override
     public RespostaAPregunta calcularValorRepresentatiu(List<RespostaAPregunta> respostes) {
         if (respostes == null || respostes.isEmpty()) {

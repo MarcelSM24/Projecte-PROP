@@ -4,17 +4,25 @@ import gestio.enquestes.domini.models.*;
 import java.util.*;
 
 /**
- * Controlador responsable de la gestió de respostes.
- * 
- * @author Marcel Sanz Magnusson
+ * Controlador responsable de la gestió de respostes dins de la capa de domini.
+ * S'encarrega de coordinar la creació, validació i recuperació de respostes,
+ * assegurant la consistència entre els usuaris contestadors i les enquestes.
+ *
+ * @author Carles Ramon Fortuny
  */
 public class CtrlResposta {
 
+    /** Referència al controlador d'enquestes per validar l'existència i l'estat de les enquestes. */
     private CtrlEnquesta ctrlEnquesta;
+
+    /** Referència al controlador d'usuaris per gestionar els perfils dels contestadors. */
     private CtrlUsuari ctrlUsuari;
 
     /**
-     * Constructor que inicialitza el controlador de respostes.
+     * Constructor que inicialitza el controlador de respostes amb les dependències necessàries.
+     *
+     * @param ctrlEnquesta Instància del controlador d'enquestes.
+     * @param ctrlUsuari Instància del controlador d'usuaris.
      */
     public CtrlResposta(CtrlEnquesta ctrlEnquesta, CtrlUsuari ctrlUsuari) {
         this.ctrlEnquesta = ctrlEnquesta;
@@ -55,20 +63,8 @@ public class CtrlResposta {
      *
      * @param codiEnquesta     Codi de l'enquesta
      * @param emailContestador Email del contestador
-     * @param dadesRespostes   Llista de mapes amb les dades de cada resposta
-     *                         Cada mapa ha de contenir:
-     *                         - "tipus": String amb el tipus de pregunta
-     *                         ("PreguntaNumerica", "PreguntaUnicaOrdenada", etc.)
-     *                         - Per PreguntaNumerica: "valor" (int), "valorMax"
-     *                         (int), "valorMin" (int)
-     *                         - Per PreguntaUnicaOrdenada: "index" (int),
-     *                         "numOpcions" (int)
-     *                         - Per PreguntaUnicaNoOrdenada: "index" (int)
-     *                         - Per PreguntaConjuntsNoOrdenada: "indices"
-     *                         (List<Integer>), "numOpcions" (int)
-     *                         - Per PreguntaLliure: "text" (String)
-     * @throws IllegalArgumentException si l'enquesta o el contestador no
-     *                                  existeixen, o si les dades són invàlides
+     * @param dadesRespostes   Llista de mapes amb la informació de cada resposta.
+     * @throws IllegalArgumentException si les dades són invàlides o els tipus no coincideixen.
      */
     public void afegirRespostaAEnquestaAmbDades(int codiEnquesta, String emailContestador,
             List<Map<String, Object>> dadesRespostes) {
@@ -239,7 +235,6 @@ public class CtrlResposta {
             throw new IllegalArgumentException("El contestador amb email '" + emailContestador + "' no existeix");
         }
 
-        // Buscar la resposta del contestador a aquesta enquesta
         RespostaAEnquesta respostaTrobada = null;
         for (RespostaAEnquesta r : enquesta.getRespostes()) {
             if (r.getContestador().getEmail().equals(emailContestador)) {
@@ -253,7 +248,6 @@ public class CtrlResposta {
                     "L'usuari '" + emailContestador + "' no ha respost l'enquesta amb codi " + codiEnquesta);
         }
 
-        // Construir el resultat
         List<Map<String, Object>> resultat = new ArrayList<>();
         List<Pregunta> preguntes = enquesta.getPreguntes();
         List<RespostaAPregunta> respostes = respostaTrobada.getRespostes();
@@ -266,7 +260,6 @@ public class CtrlResposta {
             item.put("enunciat", p.getEnunciatPregunta());
             item.put("tipus", p.getTipusPregunta());
 
-            // Transformar valor (index) a text llegible si cal
             Object valor = r.getValorDeResposta();
             if (p instanceof PreguntaUnicaOrdenada && r instanceof RespostaUnicaOrdenada) {
                 PreguntaUnicaOrdenada puo = (PreguntaUnicaOrdenada) p;
@@ -300,8 +293,6 @@ public class CtrlResposta {
 
             item.put("valor", valor);
 
-            // Afegim informació extra segons el tipus de pregunta per facilitar la
-            // visualització
             if (p instanceof PreguntaNumerica) {
                 PreguntaNumerica pn = (PreguntaNumerica) p;
                 item.put("min", pn.getValorMin());
@@ -324,10 +315,9 @@ public class CtrlResposta {
     }
 
     /**
-     * Importa respostes a una enquesta des d'una llista de dades en brut
-     * (Map.Entry).
+     * Importa respostes a una enquesta des d'una llista de dades en brut.
      * Gestiona la creació d'usuaris placeholder i evita duplicats.
-     * 
+     *
      * @param codiEnquesta Codi de l'enquesta
      * @param dades        Llista de parells (email, respostes)
      */
@@ -340,21 +330,17 @@ public class CtrlResposta {
             String email = entry.getKey();
             List<RespostaAPregunta> resps = entry.getValue();
 
-            // 1. Check/Create Contestador
             Contestador cont = ctrlUsuari.obtenirContestador(email);
             if (cont == null) {
                 try {
-                    // Create placeholder user
                     cont = ctrlUsuari.crearContestador("id_" + email.split("@")[0], email.split("@")[0], email,
                             "imported123");
                 } catch (Exception e) {
-                    // If user creation fails (e.g. invalid email format), skip this response
                     System.err.println("Error creant usuari importat " + email + ": " + e.getMessage());
                     continue;
                 }
             }
 
-            // 2. Check Duplicates
             boolean exists = false;
             for (RespostaAEnquesta r : enquesta.getRespostes()) {
                 if (r.getContestador().getEmail().equals(email)) {
@@ -363,23 +349,17 @@ public class CtrlResposta {
                 }
             }
             if (exists) {
-                // Skip duplicate
                 System.err.println("Usuari " + email + " ja ha respost l'enquesta " + codiEnquesta);
                 continue;
             }
 
-            // 3. Validate Size
             if (resps.size() != enquesta.getPreguntes().size()) {
                 System.err.println("Mida respostes incorrecta per " + email + ". Esperat: "
                         + enquesta.getPreguntes().size() + ", Rebut: " + resps.size());
                 continue;
             }
 
-            // 4. Add Response
             try {
-                // We use internal method or direct constructor to avoid overhead if public
-                // method does extra validation
-                // But public method is safer.
                 afegirRespostaAEnquesta(codiEnquesta, email, resps);
             } catch (Exception e) {
                 System.err.println("Error afegint resposta de " + email + ": " + e.getMessage());
