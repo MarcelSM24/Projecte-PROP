@@ -14,6 +14,7 @@ import java.util.List;
  * de llistes utilitzant el separador |.
  *
  * @author Sistema de Gestió d'Enquestes
+ * @author Pol Ormad
  */
 public class CsvUtils {
 
@@ -47,7 +48,7 @@ public class CsvUtils {
      * Desescapa un valor llegit des de CSV.
      *
      * @param valor Valor a desescapar.
-     * @return Valor desescapado.
+     * @return Valor desescapat.
      */
     public static String desescapar(String valor) {
         if (valor == null || valor.isEmpty()) {

@@ -11,6 +11,7 @@ import java.nio.file.Paths;
  * a un directori alternatiu si no es pot crear al directori d'execució.
  *
  * @author Sistema de Gestió d'Enquestes
+ * @author Pol Ormad
  */
 public class PathProvider {
 

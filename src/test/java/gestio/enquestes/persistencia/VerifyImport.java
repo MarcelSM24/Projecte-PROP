@@ -3,7 +3,20 @@ package gestio.enquestes.persistencia;
 import gestio.enquestes.domini.models.Enquesta;
 import java.io.File;
 
+/**
+ * Utilitat de prova manual per verificar la importació d'enquestes des de fitxers CSV.
+ * Serveix per validar que tant l'estructura de l'enquesta com les dades es carreguen correctament.
+ *
+ * @author Pol Ormad
+ */
 public class VerifyImport {
+    /**
+     * Mètode principal que executa la prova de verificació.
+     * Importa un fitxer CSV predefinit i mostra per consola els detalls de l'enquesta importada,
+     * incloent preguntes i respostes, per comprovar-ne la integritat.
+     *
+     * @param args Arguments de la línia de comandes (no utilitzats).
+     */
     public static void main(String[] args) {
         try {
             System.out.println("Starting import verification...");
