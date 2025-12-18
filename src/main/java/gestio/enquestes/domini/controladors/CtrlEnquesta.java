@@ -6,7 +6,7 @@ import java.util.*;
 /**
  * Controlador responsable de la gestió d'enquestes i preguntes.
  * 
- * @author Marcel Sanz Magnusson
+ * @author Pol Ormad
  */
 public class CtrlEnquesta {
 
@@ -397,7 +397,7 @@ public class CtrlEnquesta {
      * Elimina una pregunta d'una enquesta.
      *
      * @param codiEnquesta Codi de l'enquesta
-     * @param index        Index de la pregunta a eliminar (0-indexed)
+     * @param index        Índex de la pregunta a eliminar (0-indexed)
      * @throws IllegalArgumentException si l'enquesta no existeix o no es pot editar
      */
     public void eliminarPregunta(int codiEnquesta, int index) {
@@ -415,10 +415,11 @@ public class CtrlEnquesta {
      * Modifica una pregunta numèrica existent.
      *
      * @param codiEnquesta Codi de l'enquesta
-     * @param index        Index de la pregunta a modificar
+     * @param index        Índex de la pregunta a modificar
      * @param enunciat     Nou enunciat
      * @param min          Nou valor mínim
      * @param max          Nou valor màxim
+     * @throws IllegalArgumentException si l'enquesta no existeix o no és editable
      */
     public void modificarPreguntaNumerica(int codiEnquesta, int index, String enunciat, int min, int max) {
         Enquesta enquesta = enquestes.get(codiEnquesta);
@@ -433,6 +434,12 @@ public class CtrlEnquesta {
 
     /**
      * Modifica una pregunta única ordenada existent.
+     *
+     * @param codiEnquesta Codi de l'enquesta
+     * @param index        Índex de la pregunta a modificar
+     * @param enunciat     Nou enunciat
+     * @param opcions      Nova llista d'opcions
+     * @throws IllegalArgumentException si l'enquesta no existeix o no és editable
      */
     public void modificarPreguntaUnicaOrdenada(int codiEnquesta, int index, String enunciat, List<String> opcions) {
         Enquesta enquesta = enquestes.get(codiEnquesta);
@@ -447,6 +454,12 @@ public class CtrlEnquesta {
 
     /**
      * Modifica una pregunta única no ordenada existent.
+     *
+     * @param codiEnquesta Codi de l'enquesta
+     * @param index        Índex de la pregunta a modificar
+     * @param enunciat     Nou enunciat
+     * @param opcions      Nova llista d'opcions
+     * @throws IllegalArgumentException si l'enquesta no existeix o no és editable
      */
     public void modificarPreguntaUnicaNoOrdenada(int codiEnquesta, int index, String enunciat, List<String> opcions) {
         Enquesta enquesta = enquestes.get(codiEnquesta);
@@ -461,6 +474,12 @@ public class CtrlEnquesta {
 
     /**
      * Modifica una pregunta de conjunts no ordenada existent.
+     *
+     * @param codiEnquesta Codi de l'enquesta
+     * @param index        Índex de la pregunta a modificar
+     * @param enunciat     Nou enunciat
+     * @param opcions      Nova llista d'opcions
+     * @throws IllegalArgumentException si l'enquesta no existeix o no és editable
      */
     public void modificarPreguntaConjuntsNoOrdenada(int codiEnquesta, int index, String enunciat,
             List<String> opcions) {
@@ -476,6 +495,11 @@ public class CtrlEnquesta {
 
     /**
      * Modifica una pregunta lliure existent.
+     *
+     * @param codiEnquesta Codi de l'enquesta
+     * @param index        Índex de la pregunta a modificar
+     * @param enunciat     Nou enunciat
+     * @throws IllegalArgumentException si l'enquesta no existeix o no és editable
      */
     public void modificarPreguntaLliure(int codiEnquesta, int index, String enunciat) {
         Enquesta enquesta = enquestes.get(codiEnquesta);

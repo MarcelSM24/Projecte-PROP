@@ -3,15 +3,31 @@ package gestio.enquestes.presentacio;
 import javax.swing.*;
 import java.awt.*;
 
+/**
+ * Vista principal per a la gestió d'enquestes.
+ * Permet realitzar operacions com crear, importar, exportar, respondre i consultar enquestes
+ * segons el rol de l'usuari (Administrador o Contestador).
+ *
+ * @author Pol Ormad
+ */
 public class VistaGestioEnquestes extends JFrame {
 
     private CtrlPresentacio ctrlPresentacio;
 
+    /**
+     * Constructor de la vista de gestió d'enquestes.
+     *
+     * @param ctrlPresentacio Referència al controlador de presentació per comunicar-se amb la capa de domini.
+     */
     public VistaGestioEnquestes(CtrlPresentacio ctrlPresentacio) {
         this.ctrlPresentacio = ctrlPresentacio;
         inicialitzarComponents();
     }
 
+    /**
+     * Inicialitza els components de la interfície gràfica.
+     * Configura la finestra, el panell principal i els botons segons el rol de l'usuari.
+     */
     private void inicialitzarComponents() {
         setTitle("Gestió d'Enquestes");
         setSize(500, 400);
@@ -73,6 +89,10 @@ public class VistaGestioEnquestes extends JFrame {
         add(btnTornar);
     }
 
+    /**
+     * Mostra un diàleg per crear una nova enquesta.
+     * Sol·licita títol, descripció i categoria a l'usuari.
+     */
     private void mostrarDialegCrearEnquesta() {
         JTextField txtTitol = new JTextField();
         Estils.aplicarEstilTextField(txtTitol);
@@ -119,6 +139,10 @@ public class VistaGestioEnquestes extends JFrame {
         }
     }
 
+    /**
+     * Gestiona la importació d'una enquesta des d'un fitxer CSV.
+     * Obre un selector de fitxers i delega la importació al controlador.
+     */
     private void importarEnquestaCSV() {
         JFileChooser fileChooser = new JFileChooser();
         int result = fileChooser.showOpenDialog(this);
@@ -134,6 +158,10 @@ public class VistaGestioEnquestes extends JFrame {
 
     }
 
+    /**
+     * Gestiona l'exportació d'una enquesta a un fitxer CSV.
+     * Mostra una llista per seleccionar l'enquesta i un selector de fitxers per guardar-la.
+     */
     private void exportarEnquesta() {
         try {
             java.util.List<java.util.Map<String, Object>> enquestes = ctrlPresentacio.obtenirTotesEnquestes();
@@ -167,6 +195,10 @@ public class VistaGestioEnquestes extends JFrame {
         }
     }
 
+    /**
+     * Gestiona el procés de respondre una enquesta per part de l'usuari contestador.
+     * Permet respondre manualment o importar respostes des d'un CSV.
+     */
     private void respondreEnquesta() {
         try {
             // Obtenir email de l'usuari actual automàticament
@@ -220,6 +252,10 @@ public class VistaGestioEnquestes extends JFrame {
         }
     }
 
+    /**
+     * Mostra les enquestes que l'usuari contestador ja ha respost.
+     * Permet seleccionar una enquesta per veure'n els detalls.
+     */
     private void veureEnquestesContestades() {
         try {
             String email = (String) ctrlPresentacio.getUsuariAutenticat().get("email");
@@ -253,6 +289,13 @@ public class VistaGestioEnquestes extends JFrame {
         }
     }
 
+    /**
+     * Mostra el detall de les respostes d'un usuari a una enquesta específica.
+     *
+     * @param idEnquesta    Identificador de l'enquesta.
+     * @param email         Correu electrònic de l'usuari.
+     * @param titolEnquesta Títol de l'enquesta per mostrar a la capçalera.
+     */
     private void mostrarDetallRespostes(int idEnquesta, String email, String titolEnquesta) {
         try {
             java.util.List<java.util.Map<String, Object>> respostes = ctrlPresentacio.obtenirRespostaUsuari(idEnquesta,
@@ -331,6 +374,10 @@ public class VistaGestioEnquestes extends JFrame {
         }
     }
 
+    /**
+     * Mostra les enquestes creades pel sistema (fer servir només per administradors).
+     * Permet seleccionar una enquesta per gestionar-la.
+     */
     private void veureEnquestesCreades() {
         try {
             java.util.List<java.util.Map<String, Object>> enquestes = ctrlPresentacio.obtenirTotesEnquestes();
@@ -355,10 +402,16 @@ public class VistaGestioEnquestes extends JFrame {
         }
     }
 
+    /**
+     * Fa visible la finestra de gestió d'enquestes.
+     */
     public void ferVisible() {
         setVisible(true);
     }
 
+    /**
+     * Amaga la finestra de gestió d'enquestes.
+     */
     public void ferInvisible() {
         setVisible(false);
     }

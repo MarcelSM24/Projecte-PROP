@@ -14,6 +14,8 @@ import java.util.*;
 /**
  * DAO per gestionar la persistència d'enquestes en fitxers CSV.
  * Les preguntes es guarden dins de l'enquesta com a dades serialitzades.
+ *
+ * @author Pol Ormad
  */
 public class EnquestaDAO extends AbstractDAO<Enquesta, Integer> {
 
@@ -23,6 +25,9 @@ public class EnquestaDAO extends AbstractDAO<Enquesta, Integer> {
             "creador", "dataCreacio", "preguntes"
     };
 
+    /**
+     * Constructor per defecte.
+     */
     public EnquestaDAO() {
         super();
     }
@@ -99,6 +104,10 @@ public class EnquestaDAO extends AbstractDAO<Enquesta, Integer> {
     /**
      * Carrega una enquesta pel seu codi.
      * Mètode de conveniència que delega en carregarPerId.
+     *
+     * @param codiEnquesta Codi de l'enquesta a carregar.
+     * @return L'enquesta trobada o null si no existeix.
+     * @throws PersistenciaException Si hi ha un error en l'accés a les dades.
      */
     public Enquesta carregarPerCodi(int codiEnquesta) throws PersistenciaException {
         return carregarPerId(codiEnquesta);
@@ -109,6 +118,9 @@ public class EnquestaDAO extends AbstractDAO<Enquesta, Integer> {
     /**
      * Serialitza una llista de preguntes a un string.
      * Mètode públic per permetre reutilització en altres parts del sistema.
+     *
+     * @param preguntes Llista de preguntes a serialitzar.
+     * @return String que conté les preguntes serialitzades en format CSV.
      */
     public String serialitzarPreguntes(List<Pregunta> preguntes) {
         if (preguntes == null || preguntes.isEmpty()) {
@@ -123,6 +135,10 @@ public class EnquestaDAO extends AbstractDAO<Enquesta, Integer> {
 
     /**
      * Serialitza una pregunta a un string.
+     * El format depèn del tipus de pregunta.
+     *
+     * @param pregunta Pregunta a serialitzar.
+     * @return String amb la pregunta serialitzada (format: tipus:enunciat:altres_params...).
      */
     public String serialitzarPregunta(Pregunta pregunta) {
         List<String> camps = new ArrayList<>();
@@ -152,6 +168,10 @@ public class EnquestaDAO extends AbstractDAO<Enquesta, Integer> {
     /**
      * Deserialitza una llista de preguntes des d'un string.
      * Mètode públic per permetre reutilització en altres parts del sistema.
+     *
+     * @param preguntesStr String amb les preguntes serialitzades.
+     * @param enquesta     Enquesta a la qual pertanyen les preguntes (per establir l'associació).
+     * @return Llista d'objectes Pregunta reconstruïts.
      */
     public List<Pregunta> deserialitzarPreguntes(String preguntesStr, Enquesta enquesta) {
         List<Pregunta> preguntes = new ArrayList<>();
@@ -171,6 +191,10 @@ public class EnquestaDAO extends AbstractDAO<Enquesta, Integer> {
 
     /**
      * Deserialitza una pregunta des d'un string.
+     *
+     * @param preguntaStr String amb la pregunta serialitzada.
+     * @param enquesta    Enquesta a la qual pertany la pregunta.
+     * @return Objecte Pregunta reconstruït o null si el format és invàlid.
      */
     public Pregunta deserialitzarPregunta(String preguntaStr, Enquesta enquesta) {
         if (preguntaStr == null || preguntaStr.isEmpty()) {

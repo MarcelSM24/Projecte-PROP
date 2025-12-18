@@ -8,6 +8,10 @@ import java.util.Map;
 
 /**
  * Vista per a la gestió de categories.
+ * Permet visualitzar, crear, modificar i eliminar categories.
+ * Adapta la interfície segons si l'usuari és administrador o no.
+ *
+ * @author Pol Ormad
  */
 public class VistaGestioCategories extends JFrame {
 
@@ -15,11 +19,20 @@ public class VistaGestioCategories extends JFrame {
     private JTable taulaCategories;
     private DefaultTableModel modelCategories;
 
+    /**
+     * Constructor de la vista de gestió de categories.
+     *
+     * @param ctrlPresentacio Referència al controlador de presentació.
+     */
     public VistaGestioCategories(CtrlPresentacio ctrlPresentacio) {
         this.ctrlPresentacio = ctrlPresentacio;
         inicialitzarComponents();
     }
 
+    /**
+     * Inicialitza els components de la interfície gràfica.
+     * Configura la taula de categories i els botons d'acció segons el rol de l'usuari.
+     */
     private void inicialitzarComponents() {
         // Verificar si l'usuari és administrador
         Map<String, Object> usuari = ctrlPresentacio.getUsuariAutenticat();
@@ -105,6 +118,10 @@ public class VistaGestioCategories extends JFrame {
         actualitzarDades();
     }
 
+    /**
+     * Actualitza les dades de la taula de categories.
+     * Recupera la llista de categories del controlador i les mostra ordenades alfabèticament.
+     */
     private void actualitzarDades() {
         modelCategories.setRowCount(0);
         List<Map<String, Object>> categories = ctrlPresentacio.obtenirTotesCategories();
@@ -124,6 +141,10 @@ public class VistaGestioCategories extends JFrame {
         }
     }
 
+    /**
+     * Mostra un diàleg per crear una nova categoria.
+     * Gestiona la interacció amb l'usuari i crida al controlador per crear la categoria.
+     */
     private void mostrarDialegCrearCategoria() {
         JTextField txtNom = new JTextField();
         Estils.aplicarEstilTextField(txtNom);
@@ -159,6 +180,10 @@ public class VistaGestioCategories extends JFrame {
         }
     }
 
+    /**
+     * Mostra un diàleg per modificar la categoria seleccionada.
+     * Gestiona la interacció amb l'usuari i crida al controlador per aplicar els canvis.
+     */
     private void mostrarDialegModificarCategoria() {
         int selectedRow = taulaCategories.getSelectedRow();
         if (selectedRow == -1) {
@@ -205,6 +230,9 @@ public class VistaGestioCategories extends JFrame {
         }
     }
 
+    /**
+     * Elimina la categoria seleccionada després de demanar confirmació.
+     */
     private void eliminarCategoria() {
         int selectedRow = taulaCategories.getSelectedRow();
         if (selectedRow == -1) {
@@ -230,11 +258,17 @@ public class VistaGestioCategories extends JFrame {
         }
     }
 
+    /**
+     * Fa visible la finestra i actualitza les dades mostrades.
+     */
     public void ferVisible() {
         actualitzarDades();
         setVisible(true);
     }
 
+    /**
+     * Amaga la finestra.
+     */
     public void ferInvisible() {
         setVisible(false);
     }
