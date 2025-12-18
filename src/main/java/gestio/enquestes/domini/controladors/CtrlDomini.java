@@ -165,11 +165,23 @@ public class CtrlDomini {
                     // Restaurar referències - usar email del contestador placeholder
                     String emailContestador = resposta.getContestador().getEmail();
                     Contestador contestador = ctrlUsuari.obtenirContestador(emailContestador);
-                    if (contestador != null) {
-                        resposta = new RespostaAEnquesta(contestador, enquesta, resposta.getRespostes());
-                        enquesta.afegirResposta(resposta);
-                        contestador.afegirResposta(resposta);
+
+                    if (contestador == null) {
+                        // Usuari eliminat: creem un contestador "fantasma" per mantenir la resposta
+                        // El marquem com a eliminat al nom per claredat
+                        contestador = new Contestador(
+                                "del_" + emailContestador.split("@")[0], // ID temporal
+                                "Usuari Eliminat", // Nom indicatiu
+                                emailContestador,
+                                "password" // Password placeholder
+                        );
+                        // No l'afegim a ctrlUsuari, així no es guardarà a usuaris.csv però sí a memòria
+                        // per les respostes
                     }
+
+                    resposta = new RespostaAEnquesta(contestador, enquesta, resposta.getRespostes());
+                    enquesta.afegirResposta(resposta);
+                    contestador.afegirResposta(resposta);
                 }
             }
 
@@ -534,9 +546,22 @@ public class CtrlDomini {
      *                                  administrador
      */
     public void eliminarUsuari(String requestorEmail, String email) {
+        // Obtenir ID abans d'eliminar de memòria
+        Contestador c = ctrlUsuari.obtenirContestador(email);
+        String idToDelete = (c != null) ? c.getIdUsuari() : null;
+
         ctrlUsuari.eliminarUsuari(requestorEmail, email);
 
-        // Guardar a persistència
+        // Eliminar de persistència explícitament usant l'ID
+        if (idToDelete != null) {
+            try {
+                ctrlPersistencia.eliminarUsuari(idToDelete);
+            } catch (Exception e) {
+                // Ignorar si no existeix al fitxer o ja s'ha esborrat
+            }
+        }
+
+        // Guardar a persistència (per si de cas hi ha altres canvis)
         guardarDades();
     }
 

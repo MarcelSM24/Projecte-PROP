@@ -150,22 +150,29 @@ public class ClusteringDAO extends AbstractDAO<Clustering, String> {
                 int codiEnquesta = clusteringPlaceholder.getEnquesta().getCodiEnquesta();
                 Enquesta enquestaReal = enquestes.get(codiEnquesta);
                 if (enquestaReal != null) {
-                    // Crear un nou clustering amb l'enquesta real
-                    TipusDistancia tipusDistancia = clusteringPlaceholder.getTipusDistancia();
-                    DistanciaHeterogenia funcioDistancia = new DistanciaHeterogenia(tipusDistancia, enquestaReal);
-                    Clustering clusteringReal = new Clustering(clusteringPlaceholder.getK(), enquestaReal,
-                            funcioDistancia);
-                    clusteringReal.setId(id);
+                    try {
+                        // Crear un nou clustering amb l'enquesta real
+                        TipusDistancia tipusDistancia = clusteringPlaceholder.getTipusDistancia();
+                        DistanciaHeterogenia funcioDistancia = new DistanciaHeterogenia(tipusDistancia, enquestaReal);
+                        Clustering clusteringReal = new Clustering(clusteringPlaceholder.getK(), enquestaReal,
+                                funcioDistancia);
+                        clusteringReal.setId(id);
 
-                    // Restaurar coeficient de silhouette si existeix
-                    if (clusteringPlaceholder.getCoeficientSilhouette() != null) {
-                        clusteringReal.setCoeficientSilhouette(clusteringPlaceholder.getCoeficientSilhouette());
+                        // Restaurar coeficient de silhouette si existeix
+                        if (clusteringPlaceholder.getCoeficientSilhouette() != null) {
+                            clusteringReal.setCoeficientSilhouette(clusteringPlaceholder.getCoeficientSilhouette());
+                        }
+
+                        // Restaurar clusters des de la persistència
+                        restaurarClusters(clusteringReal, clusteringPlaceholder, enquestaReal);
+
+                        resultat.put(id, clusteringReal);
+                    } catch (IllegalArgumentException e) {
+                        // Ignorem clusterings invàlids (per exemple, si s'han esborrat totes les
+                        // respostes de l'enquesta)
+                        System.err.println("Avís: S'ha ignorat el clustering " + id + " perquè ja no és vàlid: "
+                                + e.getMessage());
                     }
-
-                    // Restaurar clusters des de la persistència
-                    restaurarClusters(clusteringReal, clusteringPlaceholder, enquestaReal);
-
-                    resultat.put(id, clusteringReal);
                 }
             }
         }
