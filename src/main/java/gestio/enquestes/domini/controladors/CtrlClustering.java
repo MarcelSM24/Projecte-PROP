@@ -15,42 +15,57 @@ import java.util.List;
 import java.util.ArrayList;
 
 /**
- * Controlador per gestionar operacions de clustering.
+ * Controlador encarregat de la gestió i execució dels algoritmes de clustering.
+ * 
+ * Aquesta classe permet:
+ * 1. Executar diferents algoritmes de clustering (K-Means, K-Medoids) sobre
+ * enquestes.
+ * 2. Gestionar els resultats (clusterings) generats.
+ * 3. Avaluar la qualitat dels clusterings amb mètriques com Silhouette.
+ * 4. Proporcionar informació detallada dels clusters per a la capa de
+ * presentació.
  * 
  * @author Marcel Sanz Magnusson
  */
 public class CtrlClustering {
 
+    /** Repositori en memòria dels clusterings generats, indexats per ID. */
     private Map<String, Clustering> clusterings;
-    /** Map de clusterings */
-    private Map<String, IAlgorismeClustering> algoritmes;
-    /** Map d'algoritmes de clustering */
-    private boolean avaluarAutomaticament;
-    /** Boolean per avaluar automàticament */
-    private Map<Integer, Enquesta> enquestes;
 
-    /** Referència al map d'enquestes per validacions */
+    /** Map dels algoritmes de clustering disponibles. */
+    private Map<String, IAlgorismeClustering> algoritmes;
 
     /**
-     * Constructor de CtrlClustering.
+     * Indica si s'ha d'avaluar automàticament el clustering després d'executar-lo.
+     */
+    private boolean avaluarAutomaticament;
+
+    /** Referència al repositori global d'enquestes per a validacions. */
+    private Map<Integer, Enquesta> enquestes;
+
+    /**
+     * Constructor del controlador.
+     * Inicialitza els mapes i carrega els algoritmes disponibles.
      */
     public CtrlClustering() {
         this.clusterings = new HashMap<>();
         this.algoritmes = new HashMap<>();
-        this.avaluarAutomaticament = true; // Per defecte, avaluar automàticament
+        this.avaluarAutomaticament = true;
         inicialitzarAlgorismes();
     }
 
     /**
-     * Estableix la referència al map d'enquestes (utilitzat per CtrlDomini per
-     * inicialitzar).
+     * Estableix la referència al mapa global d'enquestes.
+     * Necessari per validar l'existència d'enquestes abans de processar-les.
+     *
+     * @param enquestes Mapa d'enquestes del sistema.
      */
     public void setEnquestes(Map<Integer, Enquesta> enquestes) {
         this.enquestes = enquestes;
     }
 
     /**
-     * Inicialitza els algorismes de clustering disponibles.
+     * Inicialitza i registra els algoritmes de clustering suportats pel sistema.
      */
     private void inicialitzarAlgorismes() {
         // K-means clàssic (amb centroides calculats com a mitjana) amb diferents
@@ -67,14 +82,16 @@ public class CtrlClustering {
     }
 
     /**
-     * Executa clustering sobre una enquesta pel seu codi.
+     * Executa un algoritme de clustering sobre una enquesta.
      *
-     * @param codiEnquesta   Codi de l'enquesta a clusteritzar
-     * @param k              Nombre de clusters (null per selecció automàtica)
-     * @param nomAlgoritme   Nom de l'algoritme de clustering
-     * @param tipusDistancia Tipus de distància global
-     * @return ID del clustering creat
-     * @throws IllegalArgumentException si l'enquesta no existeix o no té respostes
+     * @param codiEnquesta   Codi de l'enquesta a processar.
+     * @param k              Nombre de clústers desitjat (null per selecció
+     *                       automàtica).
+     * @param nomAlgoritme   Identificador de l'algoritme a utilitzar.
+     * @param tipusDistancia Tipus de distància a utilitzar (EUCLIDIANA, MANHATTAN).
+     * @return L'identificador únic del clustering generat.
+     * @throws IllegalStateException    si el mapa d'enquestes no està inicialitzat.
+     * @throws IllegalArgumentException si l'enquesta no existeix o no té respostes.
      */
     public String executarClustering(int codiEnquesta, Integer k, String nomAlgoritme, TipusDistancia tipusDistancia) {
         if (enquestes == null) {
@@ -94,17 +111,15 @@ public class CtrlClustering {
     }
 
     /**
-     * Executa clustering sobre una enquesta utilitzant un String per especificar el
-     * tipus de distància.
+     * Executa un algoritme de clustering especificant la distància com a text.
+     * Mètode de conveniència per a interfícies que treballen amb Strings.
      *
-     * @param codiEnquesta      Codi de l'enquesta a clusteritzar
-     * @param k                 Nombre de clusters (null per selecció automàtica)
-     * @param nomAlgoritme      Nom de l'algoritme de clustering
-     * @param tipusDistanciaStr Tipus de distància com a String ("MANHATTAN" o
-     *                          "EUCLIDIANA")
-     * @return ID del clustering creat
-     * @throws IllegalArgumentException si l'enquesta no existeix, no té respostes,
-     *                                  o el tipus de distància és invàlid
+     * @param codiEnquesta      Codi de l'enquesta.
+     * @param k                 Nombre de clústers (null per automàtic).
+     * @param nomAlgoritme      Nom de l'algoritme.
+     * @param tipusDistanciaStr Distància ("EUCLIDIANA" o "MANHATTAN").
+     * @return L'identificador del clustering generat.
+     * @throws IllegalArgumentException si el tipus de distància no és vàlid.
      */
     public String executarClustering(int codiEnquesta, Integer k, String nomAlgoritme, String tipusDistanciaStr) {
         TipusDistancia tipusDistancia;
@@ -120,13 +135,14 @@ public class CtrlClustering {
     }
 
     /**
-     * Executa clustering sobre enquestes resoltes (mètode intern).
+     * Lògica interna per executar el clustering.
+     * Gestiona la selecció automàtica de K i l'avaluació de resultats.
      *
-     * @param enquesta             Enquesta a clusteritzar
-     * @param k                    Nombre de clusters
-     * @param nomAlgoritme         Nom de l'algoritme de clustering
-     * @param tipusDistanciaGlobal Tipus de distància global
-     * @return ID del clustering
+     * @param enquesta             Objecte enquesta.
+     * @param k                    Nombre de clústers.
+     * @param nomAlgoritme         Algoritme.
+     * @param tipusDistanciaGlobal Distància global.
+     * @return ID del clustering.
      */
     private String executarClusteringIntern(Enquesta enquesta,
             Integer k,
@@ -141,10 +157,7 @@ public class CtrlClustering {
         }
 
         if (k == null || k < 1) {
-            // Selecció automàtica amb el mètode del colze
             MetodeDelColze metode = new MetodeDelColze();
-            // Definim un rang raonable per defecte, per exemple de 1 a min(10,
-            // numIndividus)
             int kMin = 1;
             int kMax = Math.min(10, enquesta.getNumRespostes());
             if (kMax < 1)
@@ -155,18 +168,15 @@ public class CtrlClustering {
 
         Clustering clustering = algoritme.executar(enquesta, k, funcioDistancia);
 
-        // Avaluar automàticament si està activat i k >= 2
         if (avaluarAutomaticament && k >= 2) {
             try {
                 clustering.avaluarAmbSilhouette();
             } catch (Exception e) {
-                // Si falla l'avaluació, continuar sense ella
                 System.err
                         .println("Advertència: No s'ha pogut calcular el coeficient de Silhouette: " + e.getMessage());
             }
         }
 
-        // Guardar i retornar l'ID
         String id = generarIdClustering(nomAlgoritme, k);
         clusterings.put(id, clustering);
 
@@ -176,20 +186,21 @@ public class CtrlClustering {
     /**
      * Executa clustering utilitzant la distància Manhattan per defecte.
      *
-     * @param codiEnquesta Codi de l'enquesta a clusteritzar
-     * @param k            Nombre de clusters
-     * @param nomAlgoritme Nom de l'algoritme de clustering
-     * @return ID del clustering creat
+     * @param codiEnquesta Codi de l'enquesta.
+     * @param k            Nombre de clústers.
+     * @param nomAlgoritme Algoritme.
+     * @return ID del clustering generat.
      */
     public String executarClustering(int codiEnquesta, int k, String nomAlgoritme) {
         return executarClustering(codiEnquesta, Integer.valueOf(k), nomAlgoritme, TipusDistancia.MANHATTAN);
     }
 
     /**
-     * Avalua un clustering existent amb el Coeficient de Silhouette.
+     * Avalua un clustering existent calculant el coeficient de Silhouette.
      *
-     * @param id ID del clustering
-     * @return Coeficient de Silhouette
+     * @param id Identificador del clustering.
+     * @return El valor del coeficient de Silhouette.
+     * @throws IllegalArgumentException si el clustering no existeix.
      */
     public double avaluarClustering(String id) {
         Clustering clustering = clusterings.get(id);
@@ -201,20 +212,28 @@ public class CtrlClustering {
     }
 
     /**
-     * Esborra un clustering existent.
+     * Elimina un clustering del sistema.
+     *
+     * @param id Identificador del clustering.
+     * @return True si s'ha eliminat, False si no existia.
      */
     public boolean esborrarClustering(String id) {
         return clusterings.remove(id) != null;
     }
 
     /**
-     * Genera un ID únic per un clustering.
+     * Genera un identificador únic per al clustering basat en l'algoritme, K i
+     * timestamp.
+     *
+     * @param algoritme Nom de l'algoritme.
+     * @param k         Nombre de clústers.
+     * @return String identificador.
      */
     private String generarIdClustering(String algoritme, int k) {
         return algoritme + "_k" + k + "_" + System.currentTimeMillis();
     }
 
-    // Getters i setters
+    // Getters i Setters
 
     public Clustering getClustering(String id) {
         return clusterings.get(id);
@@ -233,11 +252,11 @@ public class CtrlClustering {
     }
 
     /**
-     * Afegeix un clustering al controlador amb un ID específic.
-     * Utilitzat per carregar clusterings des de la persistència.
+     * Afegeix un clustering manualment al controlador.
+     * Utilitzat principalment per la persistència per carregar dades.
      *
-     * @param id         ID del clustering
-     * @param clustering Clustering a afegir
+     * @param id         Identificador.
+     * @param clustering Objecte clustering.
      */
     public void afegirClustering(String id, Clustering clustering) {
         if (id != null && clustering != null) {
@@ -246,10 +265,13 @@ public class CtrlClustering {
     }
 
     /**
-     * Obté informació sobre un clustering.
+     * Obté tota la informació rellevant d'un clustering estructurada en un Map.
+     * Aquesta informació està preparada per ser consumida per la capa de
+     * presentació.
      *
-     * @param idClustering ID del clustering
-     * @return Map amb informació del clustering o null si no existeix
+     * @param idClustering Identificador del clustering.
+     * @return Map amb dades detallades (clusters, membres, representants,
+     *         mètriques).
      */
     public Map<String, Object> obtenirInfoClustering(String idClustering) {
         Clustering clustering = clusterings.get(idClustering);
@@ -308,7 +330,7 @@ public class CtrlClustering {
                                 millorIndex = index;
                             }
                         } catch (Exception e) {
-                            // Ignorar errors de càlcul individual
+                            // Ignorar
                         }
                     }
 

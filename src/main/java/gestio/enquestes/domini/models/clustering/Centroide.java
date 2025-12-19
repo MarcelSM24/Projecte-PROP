@@ -7,23 +7,25 @@ import java.util.List;
 import java.util.ArrayList;
 
 /**
- * Representa el centroide (punt representatiu calculat) d'un cluster.
+ * Representa el centroide (punt central) d'un clúster.
  * 
- * Un centroide és un punt que no correspon a cap individu real, sinó que
- * es calcula com a mitjana aritmètica dels vectors dels membres del cluster.
+ * Un centroide és un punt sintètic (no necessàriament un individu real)
+ * calculat
+ * com l'agregació (mitjana o moda) dels valors dels membres del clúster.
+ * S'utilitza principalment en l'algoritme K-Means.
  * 
  * @author Marcel Sanz Magnusson
  */
 public class Centroide implements IClusterRepresentant {
 
+    /** Llista de valors (respostes) que defineixen la posició del centroide. */
     private List<RespostaAPregunta> valors;
 
-    /** Valors heterogenis del centroide */
-
     /**
-     * Constructor que crea un centroide amb valors heterogenis.
+     * Constructor que crea un centroide a partir d'uns valors donats.
      * 
-     * @param valors Llista de respostes que formen el centroide
+     * @param valors Llista de respostes que formen el vector del centroide.
+     * @throws IllegalArgumentException si la llista de valors és nul·la o buida.
      */
     public Centroide(List<RespostaAPregunta> valors) {
         if (valors == null || valors.isEmpty()) {
@@ -33,14 +35,21 @@ public class Centroide implements IClusterRepresentant {
     }
 
     /**
-     * Retorna la dimensió del centroide (nombre de components).
+     * Obté la dimensió del centroide (nombre de variables o preguntes).
      * 
-     * @return Nombre de coordenades
+     * @return Nombre de components del vector.
      */
     public int getDimensio() {
         return valors.size();
     }
 
+    /**
+     * Comprova la igualtat entre dos centroides.
+     * Dos centroides són iguals si tenen els mateixos valors en el mateix ordre.
+     * 
+     * @param obj Objecte a comparar.
+     * @return True si són iguals, False altrament.
+     */
     @Override
     public boolean equals(Object obj) {
         if (this == obj)
@@ -51,17 +60,32 @@ public class Centroide implements IClusterRepresentant {
         return valors.equals(other.valors);
     }
 
+    /**
+     * Obté l'índex de l'individu (sempre null per a un Centroide).
+     * 
+     * @return null, ja que un Centroide és un punt sintètic.
+     */
     @Override
     public Integer getIndexIndividu() {
-        // Un centroide no correspon a cap individu real
+        // Un centroide és un punt calculat, no correspon a un individu existent.
         return null;
     }
 
+    /**
+     * Calcula el codi de hash del centroide basant-se en els seus valors.
+     * 
+     * @return Codi de hash.
+     */
     @Override
     public int hashCode() {
         return valors.hashCode();
     }
 
+    /**
+     * Obté els valors (respostes) que defineixen el centroide.
+     * 
+     * @return Llista de respostes.
+     */
     @Override
     public List<RespostaAPregunta> getValors() {
         return new ArrayList<>(valors);

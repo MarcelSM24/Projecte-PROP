@@ -8,37 +8,41 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Implementació d'inicialització aleatòria per a algorismes de clustering.
- *
- * Aquest mètode escull k índexs d'individus aleatòriament entre els disponibles.
- * Aquests índexs poden ser utilitzats per crear centroides (K-means) o medoids (K-medoids).
+ * Estratègia d'inicialització aleatòria (Forgy method).
+ * 
+ * Selecciona K individus de l'enquesta de manera completament aleatòria i
+ * uniforme
+ * per actuar com a representants inicials (centroides o medoids).
+ * És senzilla però pot portar a resultats subòptims si els punts inicials estan
+ * molt junts.
  * 
  * @author Marcel Sanz Magnusson
  */
 public class InicialitzacioRandom implements IInicialitzacio {
 
-    private final Random random; /** Generador aleatori */
+    /** Generador de nombres aleatoris. */
+    private final Random random;
 
     /**
-     * Constructor amb un generador aleatori per defecte.
+     * Constructor per defecte.
      */
     public InicialitzacioRandom() {
         this(new Random());
     }
 
     /**
-     * Constructor amb una llavor per al generador aleatori.
+     * Constructor amb llavor específica per a reproductibilitat.
      *
-     * @param seed Llavor per al generador aleatori
+     * @param seed Llavor inicial.
      */
     public InicialitzacioRandom(long seed) {
         this(new Random(seed));
     }
 
     /**
-     * Constructor amb un generador aleatori personalitzat.
+     * Constructor amb objecte Random extern.
      *
-     * @param random Generador aleatori
+     * @param random Objecte Random.
      */
     public InicialitzacioRandom(Random random) {
         if (random == null) {
@@ -47,6 +51,15 @@ public class InicialitzacioRandom implements IInicialitzacio {
         this.random = random;
     }
 
+    /**
+     * Selecciona K índexs aleatoris únics del conjunt de dades.
+     *
+     * @param enquesta        Enquesta amb les dades.
+     * @param k               Nombre d'índexs a seleccionar.
+     * @param funcioDistancia Funció de distància (no utilitzada en random, però
+     *                        requerida per interfície).
+     * @return Llista d'índexs seleccionats.
+     */
     @Override
     public List<Integer> inicialitzarIndexInicials(Enquesta enquesta, int k, DistanciaHeterogenia funcioDistancia) {
         List<Integer> indicesSeleccionats = new ArrayList<>();
@@ -64,9 +77,12 @@ public class InicialitzacioRandom implements IInicialitzacio {
         return indicesSeleccionats;
     }
 
-    //Getter
+    /**
+     * Obté el generador de nombres aleatoris utilitzat.
+     * 
+     * @return Objecte Random.
+     */
     public Random getRandom() {
         return random;
     }
 }
-

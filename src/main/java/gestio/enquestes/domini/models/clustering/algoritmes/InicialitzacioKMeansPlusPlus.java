@@ -8,38 +8,43 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Implementació d'inicialització K-means++ per a algorismes de clustering.
+ * Estratègia d'inicialització K-Means++.
  * 
- * Aquest mètode implementa l'algoritme K-means++ que selecciona els representants
- * inicials (centroides o medoids) de manera intel·ligent per millorar la qualitat
- * del clustering. Funciona tant per K-means com per K-medoids.
+ * Millora la inicialització aleatòria escollint els centres inicials tal que
+ * estiguin el més separats possible entre si.
+ * 1. El primer centre s'escull aleatòriament.
+ * 2. Els següents s'escullen amb una probabilitat proporcional al quadrat de la
+ * distància al centre més proper ja escollit.
+ * 
+ * Això accelera la convergència i millora la qualitat final del clustering.
  * 
  * @author Marcel Sanz Magnusson
  */
 public class InicialitzacioKMeansPlusPlus implements IInicialitzacio {
 
-    private final Random random; /** Generador aleatori */
+    /** Generador de nombres aleatoris. */
+    private final Random random;
 
     /**
-     * Constructor amb un generador aleatori per defecte.
+     * Constructor per defecte.
      */
     public InicialitzacioKMeansPlusPlus() {
         this(new Random());
     }
 
     /**
-     * Constructor amb una llavor per al generador aleatori.
+     * Constructor amb llavor específica.
      *
-     * @param seed Llavor per al generador aleatori
+     * @param seed Llavor inicial.
      */
     public InicialitzacioKMeansPlusPlus(long seed) {
         this(new Random(seed));
     }
 
     /**
-     * Constructor amb un generador aleatori personalitzat.
+     * Constructor amb generador extern.
      *
-     * @param random Generador aleatori
+     * @param random Objecte Random.
      */
     public InicialitzacioKMeansPlusPlus(Random random) {
         if (random == null) {
@@ -48,27 +53,33 @@ public class InicialitzacioKMeansPlusPlus implements IInicialitzacio {
         this.random = random;
     }
 
+    /**
+     * Selecciona K índexs utilitzant l'algoritme K-Means++.
+     *
+     * @param enquesta        Enquesta amb les dades.
+     * @param k               Nombre d'índexs a seleccionar.
+     * @param funcioDistancia Funció de distància per calcular llibertat entre
+     *                        punts.
+     * @return Llista d'índexs seleccionats.
+     */
     @Override
     public List<Integer> inicialitzarIndexInicials(Enquesta enquesta, int k, DistanciaHeterogenia funcioDistancia) {
         List<Integer> indicesSeleccionats = new ArrayList<>();
         int numIndividus = enquesta.getNumRespostes();
 
-        // Escollir el primer centroide/medoid a l'atzar
+        // 1. Primer centre aleatori
         int primerIndex = random.nextInt(numIndividus);
         indicesSeleccionats.add(primerIndex);
 
-        // Escollir la resta de representants inicials
-        // Utilitzem distàncies entre individus perquè funciona tant per K-means com per K-medoids
+        // 2. Resta de centres
         for (int i = 1; i < k; i++) {
             double[] distanciesMinimes = new double[numIndividus];
             double sumaDistancies = 0.0;
 
-            // Calcular la distància mínima de cada punt als centroides/medoids existents
             for (int j = 0; j < numIndividus; j++) {
                 double distanciaMinima = Double.MAX_VALUE;
 
-                // Calcular distància a cada centroide/medoid (utilitzem distància entre individus)
-                // Això funciona per a K-means (centroides inicials) i K-medoids (medoids)
+                // Trobar distància al centre més proper dels ja escollits
                 for (Integer indexSeleccionat : indicesSeleccionats) {
                     double dist = funcioDistancia.calcularDistanciaEntreIndividus(j, indexSeleccionat);
                     if (dist < distanciaMinima) {
@@ -76,11 +87,11 @@ public class InicialitzacioKMeansPlusPlus implements IInicialitzacio {
                     }
                 }
 
-                distanciesMinimes[j] = distanciaMinima * distanciaMinima; // D²
+                distanciesMinimes[j] = distanciaMinima * distanciaMinima; // D(x)^2
                 sumaDistancies += distanciesMinimes[j];
             }
 
-            // Escollir el següent centroide/medoid proporcionalment a D²
+            // Selecció estocàstica ponderada
             double valorAleatori = random.nextDouble() * sumaDistancies;
             double acumulat = 0.0;
             int indexEscollit = 0;
@@ -99,9 +110,12 @@ public class InicialitzacioKMeansPlusPlus implements IInicialitzacio {
         return indicesSeleccionats;
     }
 
-    //Getter
+    /**
+     * Obté el generador de nombres aleatoris utilitzat.
+     * 
+     * @return Objecte Random.
+     */
     public Random getRandom() {
         return random;
     }
 }
-

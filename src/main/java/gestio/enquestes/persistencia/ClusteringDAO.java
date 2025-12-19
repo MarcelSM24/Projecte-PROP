@@ -21,18 +21,36 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * DAO per gestionar la persistència de clusterings en fitxers CSV.
+ * Data Access Object (DAO) per a la gestió de la persistència d'objectes
+ * Clustering.
+ * 
+ * Gestiona l'emmagatzematge i recuperació de resultats de clustering en fitxers
+ * CSV.
+ * Com que els objectes Clustering depenen fortament de les Enquestes i
+ * Respostes originals,
+ * aquesta classe implementa mecanismes per reconstruir (hidratar) els objectes
+ * persistits
+ * vinculant-los novament amb les dades vives del sistema.
+ * 
+ * @author Marcel Sanz Magnusson
  */
 public class ClusteringDAO extends AbstractDAO<Clustering, String> {
 
+    /** Nom del fitxer CSV on es guarden les dades. */
     private static final String NOM_FITXER = "clusterings";
+
+    /** Capçalera del fitxer CSV. */
     private static final String[] CAPÇALERA = {
             "idClustering", "enquestaCodi", "k", "tipusDistancia",
             "coeficientSilhouette", "clusters"
     };
 
+    /** Comptador per a la generació d'IDs seqüencials. */
     private int nextId;
 
+    /**
+     * Constructor del DAO. Inicialitza el comptador d'IDs.
+     */
     public ClusteringDAO() {
         super();
         this.nextId = 1;
@@ -53,6 +71,15 @@ public class ClusteringDAO extends AbstractDAO<Clustering, String> {
         return clustering.getId();
     }
 
+    /**
+     * Converteix una línia del CSV en un objecte Clustering (versió
+     * simplificada/placeholder).
+     * Nota: L'objecte retornat no està completament funcional fins que no es
+     * vincula amb una Enquesta real.
+     * 
+     * @param camps Llista de camps de la línia CSV.
+     * @return Objecte Clustering parcialment reconstruït.
+     */
     @Override
     protected Clustering parsejarLínia(List<String> camps) {
         if (camps.size() >= 4) {
@@ -63,10 +90,8 @@ public class ClusteringDAO extends AbstractDAO<Clustering, String> {
             String coeficientSilhouetteStr = camps.size() > 4 ? camps.get(4) : "";
             String clustersStr = camps.size() > 5 ? camps.get(5) : "";
 
-            // Actualitzar nextId
             actualitzarNextId(idClustering);
 
-            // Crear un placeholder
             Clustering clustering = crearPlaceholderClustering(
                     idClustering, enquestaCodiStr, kStr, tipusDistanciaStr, coeficientSilhouetteStr, clustersStr);
 
@@ -78,6 +103,12 @@ public class ClusteringDAO extends AbstractDAO<Clustering, String> {
         return null;
     }
 
+    /**
+     * Converteix un objecte Clustering en una llista de strings per al CSV.
+     * 
+     * @param clustering Objecte a serialitzar.
+     * @return Llista de camps serialitzats.
+     */
     @Override
     protected List<String> serialitzarEntitat(Clustering clustering) {
         List<String> línia = new ArrayList<>();
@@ -91,6 +122,11 @@ public class ClusteringDAO extends AbstractDAO<Clustering, String> {
         return línia;
     }
 
+    /**
+     * Actualitza el comptador de següent ID basant-se en els IDs llegits.
+     * 
+     * @param idClustering ID llegit del fitxer.
+     */
     private void actualitzarNextId(String idClustering) {
         if (idClustering != null && idClustering.startsWith("CL")) {
             try {
@@ -99,13 +135,17 @@ public class ClusteringDAO extends AbstractDAO<Clustering, String> {
                     nextId = numId + 1;
                 }
             } catch (NumberFormatException e) {
-                // Ignorar
+                // Ignorar IDs mal formats
             }
         }
     }
 
     /**
-     * Carrega tots els clusterings d'una enquesta.
+     * Carrega tots els clusterings associats a una enquesta específica.
+     * 
+     * @param codiEnquesta Codi de l'enquesta.
+     * @return Llista de clusterings trobats.
+     * @throws PersistenciaException si hi ha errors d'accés a dades.
      */
     public List<Clustering> carregarPerEnquesta(int codiEnquesta) throws PersistenciaException {
         carregarCacheSiCal();
@@ -120,7 +160,10 @@ public class ClusteringDAO extends AbstractDAO<Clustering, String> {
     }
 
     /**
-     * Obté tots els IDs de clusterings guardats.
+     * Obté tots els identificadors de clustering existents.
+     * 
+     * @return Llista d'IDs.
+     * @throws PersistenciaException si hi ha errors d'accés a dades.
      */
     public List<String> obtenirTotsIds() throws PersistenciaException {
         carregarCacheSiCal();
@@ -128,13 +171,13 @@ public class ClusteringDAO extends AbstractDAO<Clustering, String> {
     }
 
     /**
-     * Carrega tots els clusterings guardats i restaura les referències a les
-     * enquestes reals.
+     * Carrega tots els clusterings i restaura les referències a les enquestes reals
+     * en memòria.
+     * Aquest és el mètode principal utilitzat en l'arrencada de l'aplicació.
      *
-     * @param enquestes Map d'enquestes reals (codiEnquesta -> Enquesta).
-     * @return Map amb tots els clusterings amb referències restaurades (id ->
-     *         clustering).
-     * @throws PersistenciaException si hi ha un error de lectura.
+     * @param enquestes Map d'enquestes carregades en el sistema (codi -> Enquesta).
+     * @return Map de clusterings completament funcionals (id -> Clustering).
+     * @throws PersistenciaException si hi ha errors d'accés a dades.
      */
     public Map<String, Clustering> carregarTotsAmbReferencies(Map<Integer, Enquesta> enquestes)
             throws PersistenciaException {
@@ -168,8 +211,6 @@ public class ClusteringDAO extends AbstractDAO<Clustering, String> {
 
                         resultat.put(id, clusteringReal);
                     } catch (IllegalArgumentException e) {
-                        // Ignorem clusterings invàlids (per exemple, si s'han esborrat totes les
-                        // respostes de l'enquesta)
                         System.err.println("Avís: S'ha ignorat el clustering " + id + " perquè ja no és vàlid: "
                                 + e.getMessage());
                     }
@@ -181,7 +222,10 @@ public class ClusteringDAO extends AbstractDAO<Clustering, String> {
     }
 
     /**
-     * Guarda un clustering al fitxer.
+     * Guarda un clustering generant automàticament un ID si no en té.
+     * 
+     * @param clustering Objecte a guardar.
+     * @throws PersistenciaException si hi ha errors d'escriptura.
      */
     @Override
     public void guardar(Clustering clustering) throws PersistenciaException {
@@ -189,7 +233,12 @@ public class ClusteringDAO extends AbstractDAO<Clustering, String> {
     }
 
     /**
-     * Guarda un clustering al fitxer amb un ID específic.
+     * Guarda un clustering amb un ID específic o generat.
+     * 
+     * @param idClustering ID desitjat (opcional).
+     * @param clustering   Objecte a guardar.
+     * @return L'ID assignat finalment.
+     * @throws PersistenciaException si hi ha errors d'escriptura.
      */
     public String guardar(String idClustering, Clustering clustering) throws PersistenciaException {
         carregarCacheSiCal();
@@ -199,11 +248,16 @@ public class ClusteringDAO extends AbstractDAO<Clustering, String> {
         return id;
     }
 
+    /**
+     * Genera un nou ID seqüencial per a un clustering.
+     * 
+     * @return Nou ID (format "CL" + número).
+     */
     private String generarId() {
         return "CL" + (nextId++);
     }
 
-    // Helper methods (mantinguts iguals)
+    // Mètodes auxiliars privats per a la reconstrucció d'objectes
 
     private void restaurarClusters(Clustering clusteringDesti, Clustering clusteringOrigen, Enquesta enquestaReal) {
         List<Cluster> clustersOrigen = clusteringOrigen.getClusters();
@@ -213,6 +267,7 @@ public class ClusteringDAO extends AbstractDAO<Clustering, String> {
             for (Cluster clusterOrigen : clustersOrigen) {
                 IClusterRepresentant representant = clusterOrigen.getRepresentant();
                 IClusterRepresentant representantRestaurat;
+
                 if (representant instanceof Medoid) {
                     Medoid medoid = (Medoid) representant;
                     representantRestaurat = new Medoid(medoid.getIndexIndividu());
@@ -223,12 +278,10 @@ public class ClusteringDAO extends AbstractDAO<Clustering, String> {
                             valorsPlaceholder.add(new RespostaLliure(""));
                         }
                     }
-                    if (!valorsPlaceholder.isEmpty()) {
-                        representantRestaurat = new Centroide(valorsPlaceholder);
-                    } else {
+                    if (valorsPlaceholder.isEmpty()) {
                         valorsPlaceholder.add(new RespostaLliure(""));
-                        representantRestaurat = new Centroide(valorsPlaceholder);
                     }
+                    representantRestaurat = new Centroide(valorsPlaceholder);
                 }
 
                 Cluster clusterRestaurat = new Cluster(clusterOrigen.getId(), representantRestaurat);
@@ -254,9 +307,9 @@ public class ClusteringDAO extends AbstractDAO<Clustering, String> {
             } catch (NumberFormatException e) {
             }
 
+            // Crear enquesta dummy per mantenir l'estructura mínima
             Categoria cat = new Categoria("restaurada");
             Enquesta enq = new Enquesta(codiEnquesta, "restaurada", "", cat, "sistema", new java.util.Date());
-
             PreguntaLliure p = new PreguntaLliure("placeholder", enq);
             enq.afegirPregunta(p);
 
@@ -273,7 +326,6 @@ public class ClusteringDAO extends AbstractDAO<Clustering, String> {
                     : TipusDistancia.MANHATTAN;
 
             DistanciaHeterogenia dist = new DistanciaHeterogenia(tipus, enq);
-
             Clustering clustering = new Clustering(k, enq, dist);
 
             if (clustersStr != null && !clustersStr.isBlank()) {

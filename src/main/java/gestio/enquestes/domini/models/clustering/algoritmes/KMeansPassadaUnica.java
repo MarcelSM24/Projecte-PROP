@@ -8,52 +8,61 @@ import gestio.enquestes.domini.models.clustering.distancies.DistanciaHeterogenia
 import java.util.List;
 
 /**
- * Implementació d'un algorisme de clustering amb una sola passada (sense
- * iteracions).
- * Classe utilitzada per l'algorisme K-MeansPlusPlus.
+ * Variant de K-Means que executa una única passada d'assignació.
+ * 
+ * Aquesta classe s'utilitza principalment per a l'algoritme K-Means++, on la
+ * inicialització
+ * intel·ligent és sovint suficient per obtenir un resultat acceptable sense un
+ * procés iteratiu
+ * complet, o com a punt de partida per a altres processos.
  * 
  * @author Marcel Sanz Magnusson
  */
 public class KMeansPassadaUnica extends KMeans {
 
     /**
-     * Constructor amb una estratègia d'inicialització.
+     * Constructor amb una estratègia d'inicialització específica.
      *
-     * @param inicialitzacio Estratègia d'inicialització dels representants inicials
+     * @param inicialitzacio Estratègia d'inicialització.
      */
     public KMeansPassadaUnica(IInicialitzacio inicialitzacio) {
         super(inicialitzacio);
     }
 
     /**
-     * Constructor amb inicialització K-means++ (per compatibilitat).
+     * Constructor per defecte que utilitza K-Means++.
      */
     public KMeansPassadaUnica() {
         super(new InicialitzacioKMeansPlusPlus());
     }
 
+    /**
+     * Executa l'algoritme en una sola passada.
+     * 1. Selecciona els representants inicials.
+     * 2. Assigna cada individu al centre més proper.
+     * 3. Finalitza sense recalcular centroides ni iterar.
+     * 
+     * @param enquesta        Enquesta amb les dades.
+     * @param k               Nombre de clústers.
+     * @param funcioDistancia Funció de distància.
+     * @return El resultat del clustering.
+     */
     @Override
     public Clustering executar(Enquesta enquesta, int k, DistanciaHeterogenia funcioDistancia) {
         validarParametres(enquesta, k, funcioDistancia);
 
-        // Crear l'objecte Clustering
         Clustering clustering = new Clustering(k, enquesta, funcioDistancia);
 
-        // Inicialitzar índexs inicials amb l'estratègia seleccionada (K-means++)
         List<Integer> indicesInicials = inicialitzacio.inicialitzarIndexInicials(enquesta, k, funcioDistancia);
 
-        // Crear clusters amb Centroides
         List<Cluster> clusters = crearClustersInicials(indicesInicials, clustering);
 
-        // Assignar cada individu al cluster més proper (una sola vegada, sense
-        // iteracions)
         int numIndividus = enquesta.getNumRespostes();
         for (int i = 0; i < numIndividus; i++) {
             int clusterMesProper = trobarClusterMesProper(i, clusters, clustering, funcioDistancia);
             clusters.get(clusterMesProper).afegirIndividu(i);
         }
 
-        // Assignar clusters al resultat
         clustering.setClusters(clusters);
 
         return clustering;

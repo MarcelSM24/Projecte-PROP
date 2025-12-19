@@ -11,41 +11,47 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Implementació de l'algoritme K-means iteratiu per clustering.
- * L'algoritme agrupa individus en k clusters mitjançant un procés iteratiu
- * que assigna cada individu al cluster amb el centroide més proper i recalcula
- * els centroides fins a la convergència.
+ * Implementació de l'algoritme K-Means iteratiu.
+ * 
+ * L'algoritme divideix N individus en K clústers de manera que la suma de
+ * quadrats
+ * dins de cada clúster sigui mínima. Utilitza Centroides (mitjanes/modes) com a
+ * representants.
+ * El procés itera assignant individus al centroide més proper i recalculant els
+ * centroides
+ * fins a convergir o assolir un límit d'iteracions.
  * 
  * @author Marcel Sanz Magnusson
  */
 public class KMeans extends KMeansBase {
-
-    private static final int MAX_ITERACIONS_DEFAULT = 100;
     /** Nombre màxim d'iteracions per defecte */
-    private static final double TOLERANCIA_DEFAULT = 1e-4;
-    /** Tolerància per defecte */
+    private static final int MAX_ITERACIONS_DEFAULT = 100;
 
+    /** Tolerància per defecte */
+    private static final double TOLERANCIA_DEFAULT = 1e-4;
+
+    /** Nombre màxim d'iteracions permeses. */
     private int maxIteracions;
-    /** Nombre màxim d'iteracions */
+
+    /** Tolerància per determinar la convergència de l'algoritme. */
     private double tolerancia;
 
-    /** Tolerància */
-
     /**
-     * Constructor amb una estratègia d'inicialització personalitzada.
+     * Constructor amb estratègia d'inicialització.
+     * Utilitza valors per defecte per a iteracions i tolerància.
      *
-     * @param inicialitzacio Estratègia d'inicialització
+     * @param inicialitzacio Estratègia d'inicialització.
      */
     public KMeans(IInicialitzacio inicialitzacio) {
         this(inicialitzacio, MAX_ITERACIONS_DEFAULT, TOLERANCIA_DEFAULT);
     }
 
     /**
-     * Constructor complet amb tots els paràmetres.
+     * Constructor complet.
      *
-     * @param inicialitzacio Estratègia d'inicialització
-     * @param maxIteracions  Nombre màxim d'iteracions
-     * @param tolerancia     Tolerància per a la convergència
+     * @param inicialitzacio Estratègia d'inicialització.
+     * @param maxIteracions  Límit d'iteracions.
+     * @param tolerancia     Llindar de canvi per considerar convergència.
      */
     public KMeans(IInicialitzacio inicialitzacio, int maxIteracions, double tolerancia) {
         super(inicialitzacio);
@@ -63,45 +69,29 @@ public class KMeans extends KMeansBase {
     public Clustering executar(Enquesta enquesta, int k, DistanciaHeterogenia funcioDistancia) {
         validarParametres(enquesta, k, funcioDistancia);
 
-        // Crear Clustering
         Clustering clustering = new Clustering(k, enquesta, funcioDistancia);
-
         int numIndividus = enquesta.getNumRespostes();
 
-        // Inicialitzar índexs inicials (utilitzats per obtenir coordenades inicials
-        // dels centroides)
         List<Integer> indicesInicials = inicialitzacio.inicialitzarIndexInicials(enquesta, k, funcioDistancia);
-
-        // Crear clusters inicials amb Centroides (els centroides inicials seran els
-        // vectors dels individus seleccionats)
-        // Crear clusters inicials amb Centroides (els centroides inicials seran els
-        // vectors dels individus seleccionats)
         List<Cluster> clusters = crearClustersInicials(indicesInicials, clustering);
 
-        // Iteració principal de K-means
         boolean haConvergit = false;
         int iteracio = 0;
 
-        // Guardar centroides anteriors per comprovar convergència (ara són llistes de
-        // valors)
         List<List<RespostaAPregunta>> centroidesAnteriors = new ArrayList<>();
         for (Cluster cluster : clusters) {
             centroidesAnteriors.add(cluster.getRepresentant().getValors());
         }
 
         while (!haConvergit && iteracio < maxIteracions) {
-            // Buidar i reassignar individus als clusters
             buidarClusters(clusters);
             assignarIndividusAClusters(clusters, clustering, funcioDistancia, numIndividus);
 
-            // Recalcular centroides com a mitjana/moda dels membres de cada cluster
             List<List<RespostaAPregunta>> nousCentroides = recalcularCentroidesHeterogenis(clusters, clustering);
 
-            // Comprovar convergència comparant centroides (amb tolerància o igualtat)
             haConvergit = centroidesHeterogenisHanConvergit(centroidesAnteriors, nousCentroides, tolerancia,
                     funcioDistancia);
 
-            // Actualitzar centroides dels clusters
             for (int i = 0; i < k; i++) {
                 Centroide nouCentroide = new Centroide(nousCentroides.get(i));
                 clusters.get(i).setRepresentant(nouCentroide);
@@ -111,28 +101,24 @@ public class KMeans extends KMeansBase {
             iteracio++;
         }
 
-        // Assignar clusters al resultat
         clustering.setClusters(clusters);
 
         return clustering;
     }
 
     /**
-     * Crea els clusters inicials utilitzant Centroides en lloc de Medoids.
-     * Això és útil per K-means on el representant és sempre un centroide calculat.
+     * Crea clústers inicials utilitzant Centroides creats a partir dels individus
+     * seleccionats.
      *
-     * @param indexsInicials Llista d'índexs inicials (utilitzats només per obtenir
-     *                       les
-     *                       coordenades inicials)
-     * @param clustering     Objecte Clustering que conté les dades
-     * @return Llista de clusters inicials amb Centroides
+     * @param indexsInicials Índexs dels individus escollits inicialment.
+     * @param clustering     Objecte contextual.
+     * @return Llista de clústers inicialitzats.
      */
     @Override
     protected List<Cluster> crearClustersInicials(List<Integer> indexsInicials, Clustering clustering) {
         List<Cluster> clusters = new ArrayList<>();
         for (int i = 0; i < indexsInicials.size(); i++) {
             int indexIndividu = indexsInicials.get(i);
-            // Obtenim les respostes directament
             List<RespostaAPregunta> respostes = clustering.getEnquesta().getRespostes()
                     .get(indexIndividu).getRespostes();
 
@@ -144,33 +130,37 @@ public class KMeans extends KMeansBase {
     }
 
     /**
-     * Recalcula els centroides de cada cluster de manera heterogènia.
+     * Calcula els nous centroides basant-se en els membres actuals de cada clúster.
+     * Delegates a la lògica de Clustering per al càlcul heterogeni (mitjana/moda).
      * 
-     * @param clusters   Llista de clusters
-     * @param clustering Objecte Clustering que conté les dades
-     * @return Llista amb els nous centroides calculats (llistes de respostes)
+     * @param clusters   Llista de clústers.
+     * @param clustering Objecte contextual.
+     * @return Llista dels nous valors dels centroides.
      */
     private List<List<RespostaAPregunta>> recalcularCentroidesHeterogenis(List<Cluster> clusters,
             Clustering clustering) {
         List<List<RespostaAPregunta>> nousCentroides = new ArrayList<>();
-
         for (Cluster cluster : clusters) {
             List<RespostaAPregunta> nouCentroide = clustering.calcularCentroideHeterogeni(cluster);
+            if (nouCentroide.isEmpty()) {
+                // Si el clúster és buit, mantenim el centroide anterior per evitar errors de
+                // dimensió
+                nouCentroide = cluster.getRepresentant().getValors();
+            }
             nousCentroides.add(nouCentroide);
         }
-
         return nousCentroides;
     }
 
     /**
-     * Comprova si els centroides heterogenis han convergit.
+     * Verifica la convergència comparant la distància entre els centroides antics i
+     * els nous.
      * 
-     * @param centroidesAnteriors Centroides de la iteració anterior
-     * @param nousCentroides      Nous centroides calculats
-     * @param tolerancia          Tolerància (encara que per a moda sol ser 0, per a
-     *                            numèrics pot ser >0)
-     * @param funcioDistancia     Per calcular distàncies entre respostes si cal
-     * @return true si han convergit
+     * @param centroidesAnteriors Llista de centroides previs.
+     * @param nousCentroides      Llista de nous centroides.
+     * @param tolerancia          Llindar màxim de diferència permès.
+     * @param funcioDistancia     Funció per calcular la diferència.
+     * @return True si tots els centroides han variat menys que la tolerància.
      */
     private boolean centroidesHeterogenisHanConvergit(List<List<RespostaAPregunta>> centroidesAnteriors,
             List<List<RespostaAPregunta>> nousCentroides,
@@ -195,10 +185,21 @@ public class KMeans extends KMeansBase {
 
     // Getters i setters
 
+    /**
+     * Obté el nombre màxim d'iteracions configurat.
+     * 
+     * @return Nombre màxim d'iteracions.
+     */
     public int getMaxIteracions() {
         return maxIteracions;
     }
 
+    /**
+     * Estableix el nombre màxim d'iteracions.
+     * 
+     * @param maxIteracions Nou límit d'iteracions (ha de ser > 0).
+     * @throws IllegalArgumentException si el valor no és positiu.
+     */
     public void setMaxIteracions(int maxIteracions) {
         if (maxIteracions <= 0) {
             throw new IllegalArgumentException("El nombre màxim d'iteracions ha de ser positiu");
@@ -206,10 +207,21 @@ public class KMeans extends KMeansBase {
         this.maxIteracions = maxIteracions;
     }
 
+    /**
+     * Obté la tolerància configurada per a la convergència.
+     * 
+     * @return Valor de tolerància.
+     */
     public double getTolerancia() {
         return tolerancia;
     }
 
+    /**
+     * Estableix la tolerància per a la convergència.
+     * 
+     * @param tolerancia Nova tolerància (ha de ser >= 0).
+     * @throws IllegalArgumentException si el valor és negatiu.
+     */
     public void setTolerancia(double tolerancia) {
         if (tolerancia < 0) {
             throw new IllegalArgumentException("La tolerància no pot ser negativa");

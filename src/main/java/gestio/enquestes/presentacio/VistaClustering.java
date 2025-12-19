@@ -7,37 +7,40 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Vista gràfica encarregada de la gestió dels clusterings.
- * <p>
- * Aquesta classe permet visualitzar tots els clusterings existents,
- * crear-ne de nous, eliminar-ne i consultar informació detallada.
- * Forma part de la capa de presentació i es comunica amb
- * {@link CtrlPresentacio} per executar les operacions corresponents.
- * </p>
+ * Vista principal per a la gestió de clusterings.
+ * 
+ * Aquesta classe representa la interfície gràfica que permet als usuaris:
+ * 1. Veure la llista de clusterings existents.
+ * 2. Crear nous clusterings amb diferents algoritmes i paràmetres.
+ * 3. Eliminar clusterings existents.
+ * 4. Consultar informació detallada i visualitzar els resultats.
+ * 
+ * Es comunica amb la capa de domini a través del controlador de presentació.
  *
- * @author Pol Ormad
+ * @author Marcel Sanz Magnusson
  */
 public class VistaClustering extends JFrame {
 
     /**
-     * Controlador de presentació associat a la vista.
+     * Controlador de la capa de presentació.
      */
     private CtrlPresentacio ctrlPresentacio;
 
     /**
-     * Taula que mostra la informació dels clusterings.
+     * Taula que mostra el llistat de clusterings.
      */
     private JTable taulaClusterings;
 
     /**
-     * Model de dades de la taula de clusterings.
+     * Model de dades per a la taula de clusterings.
      */
     private DefaultTableModel modelClusterings;
 
     /**
-     * Constructor de la vista de clusterings.
+     * Constructor de la vista.
+     * Initializes els components i configura la finestra.
      *
-     * @param ctrlPresentacio controlador de presentació
+     * @param ctrlPresentacio Referència al controlador de presentació.
      */
     public VistaClustering(CtrlPresentacio ctrlPresentacio) {
         this.ctrlPresentacio = ctrlPresentacio;
@@ -45,7 +48,8 @@ public class VistaClustering extends JFrame {
     }
 
     /**
-     * Inicialitza i configura tots els components gràfics de la finestra.
+     * Inicialitza i distribueix tots els components gràfics de la finestra.
+     * Configura els panells de títol, taula central i botons d'acció.
      */
     private void inicialitzarComponents() {
         setTitle("Clustering");
@@ -55,7 +59,6 @@ public class VistaClustering extends JFrame {
         setLayout(new BorderLayout());
         Estils.aplicarIconaFinestra(this);
 
-        // Panel Superior: Títol
         JPanel panelTitol = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 20));
         Estils.aplicarEstilPanel(panelTitol);
         JLabel lblTitol = new JLabel("Gestió de Clusterings");
@@ -63,7 +66,6 @@ public class VistaClustering extends JFrame {
         panelTitol.add(lblTitol);
         add(panelTitol, BorderLayout.NORTH);
 
-        // Panel Central: Taula de clusterings
         String[] columnes = { "ID", "Enquesta", "K", "Algoritme", "Distància", "Avaluació" };
         modelClusterings = new DefaultTableModel(columnes, 0) {
             @Override
@@ -76,7 +78,6 @@ public class VistaClustering extends JFrame {
         scrollPane.getViewport().setBackground(Estils.COLOR_SECUNDARI);
         add(scrollPane, BorderLayout.CENTER);
 
-        // Panel Inferior: Botons
         JPanel panelBotons = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 20));
         Estils.aplicarEstilPanel(panelBotons);
 
@@ -106,10 +107,10 @@ public class VistaClustering extends JFrame {
     }
 
     /**
-     * Crea i configura una taula Swing amb l'estil de l'aplicació.
+     * Crea i estilitza la taula de clusterings.
      *
-     * @param model model de dades de la taula
-     * @return taula configurada
+     * @param model Model de dades de la taula.
+     * @return L'objecte JTable configurat.
      */
     private JTable crearTaula(DefaultTableModel model) {
         JTable taula = new JTable(model);
@@ -133,7 +134,8 @@ public class VistaClustering extends JFrame {
     }
 
     /**
-     * Actualitza les dades mostrades a la taula de clusterings.
+     * Actualitza les dades de la taula consultant el controlador de presentació.
+     * Recupera la llista de clusterings i omple el model de la taula.
      */
     private void actualitzarDades() {
         modelClusterings.setRowCount(0);
@@ -158,16 +160,16 @@ public class VistaClustering extends JFrame {
                 String distancia = (String) info.get("tipusDistancia");
                 Double avaluacio = (Double) info.get("coeficientSilhouette");
 
-                String avaluacioStr = (avaluacio != null)
-                        ? String.format("%.4f", avaluacio)
-                        : "No avaluat";
+                String avaluacioStr = (avaluacio != null) ? String.format("%.4f", avaluacio) : "No avaluat";
 
                 String enquestaStr = "N/A";
                 if (idEnquesta != null) {
                     String titol = mapaEnquestes.get(idEnquesta);
-                    enquestaStr = (titol != null)
-                            ? idEnquesta + ": " + titol
-                            : idEnquesta.toString();
+                    if (titol != null) {
+                        enquestaStr = idEnquesta + ": " + titol;
+                    } else {
+                        enquestaStr = idEnquesta.toString();
+                    }
                 }
 
                 modelClusterings.addRow(new Object[] {
@@ -183,7 +185,9 @@ public class VistaClustering extends JFrame {
     }
 
     /**
-     * Mostra el diàleg per crear un nou clustering.
+     * Mostra un diàleg modal per a la creació d'un nou clustering.
+     * Permet seleccionar l'enquesta, el nombre de clusters (o automàtic),
+     * l'algoritme i la funció de distància.
      */
     private void mostrarDialegCrearClustering() {
         JDialog dialeg = new JDialog(this, "Crear Clustering", true);
@@ -229,7 +233,11 @@ public class VistaClustering extends JFrame {
         chkKAutomatica.addActionListener(e -> {
             boolean kAutomatica = chkKAutomatica.isSelected();
             txtK.setEnabled(!kAutomatica);
-            txtK.setText(kAutomatica ? "" : "2");
+            if (kAutomatica) {
+                txtK.setText("");
+            } else {
+                txtK.setText("2");
+            }
         });
 
         JPanel panelK = new JPanel(new BorderLayout(5, 0));
@@ -239,8 +247,8 @@ public class VistaClustering extends JFrame {
 
         JLabel lblAlgoritme = new JLabel("Algoritme:");
         Estils.aplicarEstilLabelText(lblAlgoritme);
-        String[] algoritmes = { "kmeans-random", "kmeans-plusplus", "kmedoids-random",
-                "kmedoids-plusplus", "kmeansplusplus-suboptim" };
+        String[] algoritmes = { "kmeans-random", "kmeans-plusplus", "kmedoids-random", "kmedoids-plusplus",
+                "kmeansplusplus-suboptim" };
         JComboBox<String> cmbAlgoritme = new JComboBox<>(algoritmes);
         cmbAlgoritme.setBackground(Estils.COLOR_BLANC);
         cmbAlgoritme.setFont(Estils.FONT_TEXT);
@@ -273,30 +281,60 @@ public class VistaClustering extends JFrame {
         btnExecutar.addActionListener(e -> {
             try {
                 String selectedEnquesta = (String) cmbEnquesta.getSelectedItem();
+                if (selectedEnquesta == null) {
+                    JOptionPane.showMessageDialog(dialeg, "Has de seleccionar una enquesta.", "Error",
+                            JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
                 int idEnquesta = Integer.parseInt(selectedEnquesta.split(":")[0]);
 
                 Integer k = null;
-                if (!chkKAutomatica.isSelected()) {
-                    k = Integer.parseInt(txtK.getText());
-                    if (k < 2) throw new NumberFormatException();
+                boolean kAutomatica = chkKAutomatica.isSelected();
+
+                if (!kAutomatica) {
+                    String kText = txtK.getText().trim();
+                    if (kText.isEmpty()) {
+                        JOptionPane.showMessageDialog(dialeg, "Has d'introduir un valor per k o activar K automàtica.",
+                                "Error",
+                                JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
+                    k = Integer.parseInt(kText);
+                    if (k < 2) {
+                        JOptionPane.showMessageDialog(dialeg, "El nombre de clústers (k) ha de ser com a mínim 2.",
+                                "Error",
+                                JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
                 }
 
                 String algoritme = (String) cmbAlgoritme.getSelectedItem();
                 String distancia = (String) cmbDistancia.getSelectedItem();
 
-                String idClustering = ctrlPresentacio.executarClustering(idEnquesta, k, algoritme, distancia);
+                String idClustering = ctrlPresentacio.executarClustering(Integer.valueOf(idEnquesta), k, algoritme,
+                        distancia);
+
                 double silhouette = ctrlPresentacio.avaluarClustering(idClustering);
 
-                JOptionPane.showMessageDialog(dialeg,
-                        "Clustering creat correctament!\nID: " + idClustering +
-                                "\nSilhouette: " + String.format("%.4f", silhouette),
-                        "Èxit", JOptionPane.INFORMATION_MESSAGE);
+                String missatge = "Clustering creat correctament!\nID: " + idClustering;
+                if (kAutomatica) {
+                    Map<String, Object> info = ctrlPresentacio.obtenirInfoClustering(idClustering);
+                    Integer kUtilitzat = (Integer) info.get("k");
+                    missatge += "\nK seleccionada automàticament: " + kUtilitzat;
+                }
+                missatge += "\nSilhouette: " + String.format("%.4f", silhouette);
+
+                JOptionPane.showMessageDialog(dialeg, missatge, "Èxit", JOptionPane.INFORMATION_MESSAGE);
 
                 actualitzarDades();
                 dialeg.dispose();
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(dialeg, "El valor de k ha de ser un enter vàlid.", "Error",
+                        JOptionPane.ERROR_MESSAGE);
             } catch (Exception ex) {
-                JOptionPane.showMessageDialog(dialeg, "Error executant clustering: " + ex.getMessage(),
-                        "Error", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(dialeg, "Error executant clustering: " + ex.getMessage(), "Error",
+                        JOptionPane.ERROR_MESSAGE);
             }
         });
         panelBotons.add(btnExecutar);
@@ -311,41 +349,152 @@ public class VistaClustering extends JFrame {
     }
 
     /**
-     * Elimina el clustering seleccionat a la taula.
+     * Elimina el clustering seleccionat actualment a la taula.
+     * Demana confirmació a l'usuari abans d'esborrar.
      */
     private void eliminarClustering() {
         int filaSeleccionada = taulaClusterings.getSelectedRow();
-        if (filaSeleccionada == -1) return;
+        if (filaSeleccionada == -1) {
+            JOptionPane.showMessageDialog(this, "Has de seleccionar un clustering per eliminar.", "Error",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
 
         String id = (String) modelClusterings.getValueAt(filaSeleccionada, 0);
-        if (JOptionPane.showConfirmDialog(this,
+        int confirm = JOptionPane.showConfirmDialog(this,
                 "Estàs segur que vols esborrar el clustering '" + id + "'?",
-                "Confirmar Eliminació",
-                JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
-            ctrlPresentacio.esborrarClustering(id);
-            actualitzarDades();
+                "Confirmar Eliminació", JOptionPane.YES_NO_OPTION);
+
+        if (confirm == JOptionPane.YES_OPTION) {
+            try {
+                ctrlPresentacio.esborrarClustering(id);
+                JOptionPane.showMessageDialog(this, "Clustering esborrat correctament!", "Èxit",
+                        JOptionPane.INFORMATION_MESSAGE);
+                actualitzarDades();
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error esborrant clustering: " + ex.getMessage(), "Error",
+                        JOptionPane.ERROR_MESSAGE);
+            }
         }
     }
 
     /**
-     * Mostra informació detallada del clustering seleccionat.
+     * Mostra la informació detallada del clustering seleccionat.
+     * Construeix un text estructurat amb les dades de clusters, representants i
+     * membres.
      */
     private void mostrarInfoDetallada() {
         int filaSeleccionada = taulaClusterings.getSelectedRow();
-        if (filaSeleccionada == -1) return;
+        if (filaSeleccionada == -1) {
+            JOptionPane.showMessageDialog(this, "Has de seleccionar un clustering per veure la informació.", "Error",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
 
         String id = (String) modelClusterings.getValueAt(filaSeleccionada, 0);
         Map<String, Object> info = ctrlPresentacio.obtenirInfoClustering(id);
 
-        JTextArea textArea = new JTextArea(info.toString());
+        if (info == null) {
+            JOptionPane.showMessageDialog(this, "No s'ha pogut obtenir la informació del clustering.", "Error",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== INFORMACIÓ DETALLADA DEL CLUSTERING ===\n\n");
+        sb.append("ID: ").append(info.get("id")).append("\n");
+        sb.append("ID Enquesta: ").append(info.get("idEnquesta")).append("\n");
+        sb.append("K: ").append(info.get("k")).append("\n");
+        sb.append("Algoritme: ").append(info.get("algoritme")).append("\n");
+        sb.append("Nombre d'individus: ").append(info.get("numIndividus")).append("\n");
+        sb.append("Distància: ").append(info.get("tipusDistancia")).append("\n");
+
+        Double silhouette = (Double) info.get("coeficientSilhouette");
+        if (silhouette != null) {
+            sb.append("Coeficient de Silhouette: ").append(String.format("%.4f", silhouette)).append("\n");
+        } else {
+            sb.append("Coeficient de Silhouette: No avaluat\n");
+        }
+
+        sb.append("\n=== CLUSTERS ===\n");
+
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> clusters = (List<Map<String, Object>>) info.get("clusters");
+        if (clusters != null) {
+            for (Map<String, Object> cluster : clusters) {
+                sb.append("\nC").append(cluster.get("id")).append(". ");
+
+                Integer medoid = (Integer) cluster.get("representantIndex");
+                if (medoid != null) {
+                    String nomMedoid = (String) cluster.get("nomRepresentant");
+                    if (nomMedoid == null)
+                        nomMedoid = "Desconegut";
+                    sb.append("Medoide(").append(nomMedoid).append("): ");
+                } else {
+                    String nomProper = (String) cluster.get("representantMesProperNom");
+                    if (nomProper != null) {
+                        sb.append("Representant(").append(nomProper).append("): ");
+                    }
+                }
+
+                @SuppressWarnings("unchecked")
+                List<String> representantDades = (List<String>) cluster.get("representantDades");
+                if (representantDades != null && !representantDades.isEmpty()) {
+                    for (int i = 0; i < representantDades.size(); i++) {
+                        sb.append(representantDades.get(i));
+                        if (i < representantDades.size() - 1) {
+                            sb.append(", ");
+                        }
+                    }
+                }
+                sb.append("\n");
+            }
+
+            sb.append("\n=== DETALLS DELS CLUSTERS ===\n");
+
+            for (Map<String, Object> cluster : clusters) {
+                sb.append("\nCluster ").append(cluster.get("id")).append(":\n");
+                sb.append("  Mida: ").append(cluster.get("mida")).append(" individus\n");
+
+                Integer medoid = (Integer) cluster.get("representantIndex");
+                if (medoid != null) {
+                    String nomMedoid = (String) cluster.get("nomRepresentant");
+                    if (nomMedoid == null)
+                        nomMedoid = "Desconegut";
+                    sb.append("  Representant (Medoide): ").append(nomMedoid).append("\n");
+                } else {
+                    String nomProper = (String) cluster.get("representantMesProperNom");
+                    if (nomProper != null) {
+                        sb.append("  Representant més proper: ").append(nomProper).append("\n");
+                    }
+                }
+
+                @SuppressWarnings("unchecked")
+                List<Map<String, Object>> membres = (List<Map<String, Object>>) cluster.get("membres");
+                if (membres != null && !membres.isEmpty()) {
+                    sb.append("  Membres:\n");
+                    for (Map<String, Object> membre : membres) {
+                        Integer index = (Integer) membre.get("index");
+                        String nomContestador = (String) membre.get("nomContestador");
+                        sb.append("    #").append(index).append(" -> ").append(nomContestador).append("\n");
+                    }
+                }
+            }
+        }
+
+        JTextArea textArea = new JTextArea(sb.toString());
         textArea.setEditable(false);
-        JOptionPane.showMessageDialog(this, new JScrollPane(textArea),
-                "Informació Detallada del Clustering",
+        textArea.setFont(new Font("Monospaced", Font.PLAIN, 12));
+        JScrollPane scrollPane = new JScrollPane(textArea);
+        scrollPane.setPreferredSize(new Dimension(600, 400));
+
+        JOptionPane.showMessageDialog(this, scrollPane, "Informació Detallada del Clustering",
                 JOptionPane.INFORMATION_MESSAGE);
     }
 
     /**
-     * Fa visible la finestra.
+     * Fa visible la finestra de clustering.
+     * Actualitza les dades abans de mostrar-la.
      */
     public void ferVisible() {
         actualitzarDades();
@@ -353,7 +502,7 @@ public class VistaClustering extends JFrame {
     }
 
     /**
-     * Oculta la finestra.
+     * Fa invisible la finestra de clustering.
      */
     public void ferInvisible() {
         setVisible(false);

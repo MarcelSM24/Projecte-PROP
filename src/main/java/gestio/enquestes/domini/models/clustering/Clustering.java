@@ -12,38 +12,41 @@ import java.util.List;
 /**
  * Representa el resultat d'un procés de clustering.
  *
- * Conté:
- * - El conjunt de clusters obtinguts
- * - Les dades originals (enquestes resoltes)
- * - La funció de distància utilitzada
- * - Mètriques d'avaluació (coeficient de silhouette, etc.)
+ * Aquesta classe encapsula:
+ * - El conjunt de clústers generats.
+ * - Les dades originals (enquestes resoltes) sobre les quals s'ha aplicat.
+ * - La funció de distància utilitzada.
+ * - Mètriques d'avaluació com el coeficient de Silhouette.
  * 
  * @author Marcel Sanz Magnusson
  */
 public class Clustering {
 
+    /** Llista de clústers que formen part del resultat. */
     private List<Cluster> clusters;
-    /** Llista de clusters */
+
+    /** Referència a l'enquesta associada amb les respostes. */
     private Enquesta enquesta;
-    /** Enquesta */
+
+    /** Funció de distància utilitzada per generar o avaluar el clustering. */
     private DistanciaHeterogenia funcioDistancia;
-    /** Funció de distància */
+
+    /** Nombre de clústers desitjat (K). */
     private int k;
-    /** Nombre de clusters */
+
+    /** Valor del coeficient de Silhouette (si s'ha avaluat). */
     private Double coeficientSilhouette;
 
-    /** Coeficient de silhouette */
-
+    /** Identificador únic del clustering. */
     private String id;
 
-    /** Identificador de persistència */
-
     /**
-     * Constructor que crea un clustering amb els paràmetres especificats.
+     * Constructor que crea un objecte clustering.
      *
-     * @param k               Nombre de clusters
-     * @param enquesta        Enquestes resoltes originals
-     * @param funcioDistancia Funció de distància a utilitzar
+     * @param k               Nombre de clústers.
+     * @param enquesta        Enquesta amb les dades originals.
+     * @param funcioDistancia Funció de distància a utilitzar.
+     * @throws IllegalArgumentException si els paràmetres no són vàlids.
      */
     public Clustering(int k, Enquesta enquesta, DistanciaHeterogenia funcioDistancia) {
         if (k <= 0) {
@@ -72,16 +75,31 @@ public class Clustering {
         this.coeficientSilhouette = null;
     }
 
+    /**
+     * Obté l'identificador únic del clustering.
+     * 
+     * @return Identificador (String).
+     */
     public String getId() {
         return id;
     }
 
+    /**
+     * Estableix l'identificador únic del clustering.
+     * 
+     * @param id Nou identificador.
+     */
     public void setId(String id) {
         this.id = id;
     }
 
     // Getters i setters
 
+    /**
+     * Obté la llista de clústers generats.
+     * 
+     * @return Llista inmutable de clústers.
+     */
     public List<Cluster> getClusters() {
         return Collections.unmodifiableList(clusters);
     }
@@ -97,14 +115,30 @@ public class Clustering {
         this.clusters = new ArrayList<>(clusters);
     }
 
+    /**
+     * Obté el nombre de clústers.
+     * 
+     * @return Valor de K.
+     */
     public int getK() {
         return k;
     }
 
+    /**
+     * Obté l'enquesta associada.
+     * 
+     * @return Objecte Enquesta.
+     */
     public Enquesta getEnquesta() {
         return enquesta;
     }
 
+    /**
+     * Afegeix un nou clúster a la llista.
+     * 
+     * @param cluster Clúster a afegir.
+     * @throws IllegalArgumentException si el clúster és null.
+     */
     public void afegirCluster(Cluster cluster) {
         if (cluster == null) {
             throw new IllegalArgumentException("El cluster no pot ser null");
@@ -113,10 +147,10 @@ public class Clustering {
     }
 
     /**
-     * Avalua aquest clustering amb el Coeficient de Silhouette i actualitza el
-     * coeficient.
+     * Avalua aquest clustering calculant el Coeficient de Silhouette.
+     * Actualitza l'atribut intern amb el resultat.
      * 
-     * @return Coeficient de Silhouette calculat
+     * @return El valor del Coeficient de Silhouette.
      */
     public double avaluarAmbSilhouette() {
         CoeficientSilhouette silhouette = new CoeficientSilhouette();
@@ -126,32 +160,25 @@ public class Clustering {
     }
 
     /**
-     * Avalua aquest clustering amb una mètrica específica.
+     * Avalua aquest clustering amb una mètrica específica proporcionada.
      * 
-     * @param metrica Mètrica a utilitzar
-     * @return Valor de la mètrica
+     * @param metrica Implementació de la interfície d'avaluació.
+     * @return El resultat de l'avaluació.
      */
     public double avaluar(IAvaluacioClustering metrica) {
         return metrica.avaluar(this);
     }
 
     /**
-     * Calcula el centroide d'un cluster de manera heterogènia.
-     * Itera sobre cada pregunta i calcula el valor representatiu (mitjana/moda)
-     * de les respostes dels individus del cluster.
+     * Calcula el centroide d'un clúster utilitzant dades heterogènies.
+     * Determina el valor representatiu (mitjana o moda) per a cada variable
+     * (pregunta).
      * 
-     * @param cluster Cluster per al qual calcular el centroide
-     * @return Llista de respostes que formen el nou centroide
+     * @param cluster El clúster del qual es vol calcular el centroide.
+     * @return Llista de respostes que conformen el nou centroide.
      */
     public List<RespostaAPregunta> calcularCentroideHeterogeni(Cluster cluster) {
         if (cluster == null || cluster.esBuit()) {
-            // Si el cluster és buit, no podem calcular res.
-            // En una implementació robusta, potser hauríem de mantenir el centroide
-            // anterior
-            // o llançar excepció. Aquí retornem llista buida o null segons convingui.
-            // Per K-means, normalment es reassignen centroides aleatoris si un cluster es
-            // buida.
-            // Però aquí assumim que es gestiona fora o retornem null.
             return new ArrayList<>();
         }
 
@@ -159,20 +186,16 @@ public class Clustering {
         List<Pregunta> preguntes = enquesta.getPreguntes();
         List<RespostaAPregunta> nouCentroide = new ArrayList<>();
 
-        // Per a cada pregunta (dimensió)
         for (int i = 0; i < preguntes.size(); i++) {
             Pregunta pregunta = preguntes.get(i);
             List<RespostaAPregunta> respostesAPregunta = new ArrayList<>();
 
-            // Recollir les respostes de tots els individus del cluster per a aquesta
-            // pregunta
             for (Integer indexIndividu : indexsIndividus) {
                 RespostaAEnquesta respostaIndividu = enquesta.getRespostes().get(indexIndividu);
                 RespostaAPregunta resposta = respostaIndividu.getRespostes().get(i);
                 respostesAPregunta.add(resposta);
             }
 
-            // Calcular el valor representatiu per a aquesta pregunta
             RespostaAPregunta valorRepresentatiu = pregunta.calcularValorRepresentatiu(respostesAPregunta);
             nouCentroide.add(valorRepresentatiu);
         }
@@ -180,22 +203,48 @@ public class Clustering {
         return nouCentroide;
     }
 
+    /**
+     * Obté el nombre total d'individus a l'enquesta.
+     * 
+     * @return Nombre de respostes.
+     */
     public int getNumIndividus() {
         return enquesta.getNumRespostes();
     }
 
+    /**
+     * Obté la funció de distància utilitzada.
+     * 
+     * @return Objecte DistanciaHeterogenia.
+     */
     public DistanciaHeterogenia getFuncioDistancia() {
         return funcioDistancia;
     }
 
+    /**
+     * Obté el tipus de distància configurat.
+     * 
+     * @return Enum TipusDistancia.
+     */
     public TipusDistancia getTipusDistancia() {
         return funcioDistancia.getTipus();
     }
 
+    /**
+     * Obté el coeficient de Silhouette, si s'ha calculat.
+     * 
+     * @return Valor del coeficient o null si no està disponible.
+     */
     public Double getCoeficientSilhouette() {
         return coeficientSilhouette;
     }
 
+    /**
+     * Assigna manualment el coeficient de Silhouette.
+     * 
+     * @param coeficient Valor entre -1 i 1.
+     * @throws IllegalArgumentException si el valor està fora de rang.
+     */
     public void setCoeficientSilhouette(double coeficient) {
         if (coeficient < -1.0 || coeficient > 1.0) {
             throw new IllegalArgumentException(
@@ -204,6 +253,12 @@ public class Clustering {
         this.coeficientSilhouette = coeficient;
     }
 
+    /**
+     * Obté el clúster al qual pertany un individu.
+     *
+     * @param indexIndividu Índex de l'individu a cercar.
+     * @return El clúster que conté l'individu, o null si no es troba.
+     */
     public Cluster getClusterDeIndividu(int indexIndividu) {
         for (Cluster cluster : clusters) {
             if (cluster.conteIndividu(indexIndividu)) {

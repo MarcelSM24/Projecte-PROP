@@ -5,45 +5,45 @@ import gestio.enquestes.domini.models.clustering.distancies.DistanciaHeterogenia
 import java.util.List;
 
 /**
- * Interfície que representa un punt de referència per a un cluster.
+ * Interfície que abstrau el concepte de representant d'un clúster.
  * 
- * Un representant pot ser:
- * - Un Centroide: punt calculat com a mitjana dels membres
- * - Un Medoid: individu real seleccionat com a representant
+ * Permet tractar de manera uniforme tant els Centroides (punts sintètics
+ * calculats)
+ * com els Medoids (individus reals seleccionats), facilitant el polimorfisme
+ * en els algoritmes i estructures de dades.
  * 
  * @author Marcel Sanz Magnusson
  */
 public interface IClusterRepresentant {
 
     /**
-     * Retorna la dimensió del representant (nombre de components).
+     * Obté la dimensió (nombre de característiques) del representant.
      * 
-     * @return Nombre de coordenades
+     * @return Nombre enter representant la dimensió.
      */
     int getDimensio();
 
     /**
-     * Retorna l'índex de l'individu si el representant és un medoid.
-     * Retorna null si el representant és un centroide (no correspon a cap individu
-     * real).
+     * Obté l'índex de l'individu associat, en cas de ser un Medoid.
      * 
-     * @return Índex de l'individu o null si no aplica
+     * @return L'índex de l'individu si és un Medoid, o null si és un Centroide.
      */
     Integer getIndexIndividu();
 
     /**
-     * Retorna els valors del representant (per a centroides heterogenis).
+     * Obté els valors concrets del representant en format de respostes.
+     * Útil per a la visualització i càlculs amb Centroides.
      * 
-     * @return Llista de respostes que formen el representant
+     * @return Llista de respostes que defineixen el representant.
      */
     List<RespostaAPregunta> getValors();
 
     /**
-     * Calcula la distància entre aquest representant i un individu.
+     * Calcula la distància entre aquest representant i un individu qualsevol.
      * 
-     * @param indexIndividu   Índex de l'individu
-     * @param funcioDistancia Funció de distància a utilitzar
-     * @return Distància calculada
+     * @param indexIndividu   Índex de l'individu amb qui comparar.
+     * @param funcioDistancia Funció de distància a utilitzar.
+     * @return Valor numèric de la distància.
      */
     double calcularDistancia(int indexIndividu, DistanciaHeterogenia funcioDistancia);
 }

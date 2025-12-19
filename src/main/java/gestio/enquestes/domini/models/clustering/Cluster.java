@@ -5,25 +5,32 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Representa un cluster (agrupació) de vectors de respostes.
+ * Representa un clúster (agrupació) de respostes similars.
  * 
- * Un cluster conté:
- * - Un conjunt d'índexs que identifiquen els individus (respostes) que pertanyen al cluster
- * - Un representant (IClusterRepresentant) que pot ser un Centroide o un Medoid
+ * Un clúster està definit per:
+ * - Un identificador únic dins del clustering.
+ * - Un representant (Centroide o Medoid) que defineix el "centre" del clúster.
+ * - Un conjunt d'índexs que fan referència als individus (respostes) assignats
+ * a aquest grup.
  * 
  * @author Marcel Sanz Magnusson
  */
 public class Cluster {
-    
-    private int id; /** Identificador únic del cluster */
-    private IClusterRepresentant representant; /** Representant del cluster (Centroide o Medoid) */
-    private List<Integer> indexsIndividus; /** Llista d'índexs dels individus que pertanyen al cluster */
-    
+
+    /** Identificador únic del clúster. */
+    private int id;
+
+    /** Representant actual del clúster (polimòrfic). */
+    private IClusterRepresentant representant;
+
+    /** Llista d'índexs dels individus assignats a aquest clúster. */
+    private List<Integer> indexsIndividus;
+
     /**
-     * Constructor que crea un cluster buit amb un representant inicial.
+     * Constructor que inicialitza un clúster.
      * 
-     * @param id Identificador únic del cluster
-     * @param representant Representant inicial del cluster (Centroide o Medoid)
+     * @param id           Identificador únic del clúster.
+     * @param representant Representant inicial (no pot ser null).
      */
     public Cluster(int id, IClusterRepresentant representant) {
         if (id < 0) {
@@ -36,12 +43,12 @@ public class Cluster {
         this.representant = representant;
         this.indexsIndividus = new ArrayList<>();
     }
-    
+
     /**
-     * Afegeix un individu al cluster.
+     * Afegeix un individu al clúster.
      * 
-     * @param indexIndividu Índex de l'individu a afegir
-     * @throws IllegalArgumentException si l'índex és negatiu
+     * @param indexIndividu Índex de l'individu a la llista de respostes.
+     * @throws IllegalArgumentException si l'índex és negatiu.
      */
     public void afegirIndividu(int indexIndividu) {
         if (indexIndividu < 0) {
@@ -49,79 +56,95 @@ public class Cluster {
         }
         indexsIndividus.add(indexIndividu);
     }
-    
+
     /**
-     * Esborra un individu del cluster.
+     * Elimina un individu del clúster.
      * 
-     * @param indexIndividu Índex de l'individu a esborrar
-     * @return true si s'ha esborrat, false si no existia
+     * @param indexIndividu Índex de l'individu a esborrar.
+     * @return True si l'individu era al clúster i s'ha eliminat.
      */
     public boolean esborrarIndividu(int indexIndividu) {
         return indexsIndividus.remove(Integer.valueOf(indexIndividu));
     }
-    
+
     /**
-     * Esborra tots els individus del cluster.
+     * Elimina tots els individus del clúster, deixant-lo buit.
      */
     public void buidar() {
         indexsIndividus.clear();
     }
-    
+
     /**
-     * Comprova si el cluster està buit.
+     * Verifica si el clúster no conté cap individu.
      * 
-     * @return true si el cluster no conté cap individu
+     * @return True si està buit, False altrament.
      */
     public boolean esBuit() {
         return indexsIndividus.isEmpty();
     }
-    
+
     /**
-     * Comprova si un individu pertany al cluster.
+     * Verifica si un individu concret pertany a aquest clúster.
      * 
-     * @param indexIndividu Índex de l'individu
-     * @return true si l'individu pertany al cluster
+     * @param indexIndividu Índex de l'individu a comprovar.
+     * @return True si pertany al clúster.
      */
     public boolean conteIndividu(int indexIndividu) {
         return indexsIndividus.contains(indexIndividu);
     }
 
     // Getters i setters
-    
+
+    /**
+     * Obté l'identificador únic del clúster.
+     * 
+     * @return Identificador del clúster.
+     */
     public int getId() {
         return id;
     }
-    
+
     /**
-     * Retorna el representant del cluster (Centroide o Medoid).
+     * Obté l'objecte representant del clúster.
      * 
-     * @return El representant del cluster
+     * @return El representant (Centroide o Medoid).
      */
     public IClusterRepresentant getRepresentant() {
         return representant;
     }
 
     /**
-     * Retorna l'índex de l'individu si el representant és un Medoid.
+     * Obté l'índex de l'individu representant, si existeix.
      * 
-     * @return Índex de l'individu o null si el representant és un Centroide
+     * @return L'índex si és un Medoid, o null si és un Centroide.
      */
     public Integer getRepresentantIndex() {
         return representant.getIndexIndividu();
     }
 
+    /**
+     * Obté la llista inmutable d'índexs dels individus que formen el clúster.
+     * 
+     * @return Llista d'índexs.
+     */
     public List<Integer> getIndexsIndividus() {
         return Collections.unmodifiableList(indexsIndividus);
     }
 
+    /**
+     * Obté la mida del clúster (nombre d'individus).
+     * 
+     * @return Nombre d'individus al clúster.
+     */
     public int getMida() {
         return indexsIndividus.size();
     }
-    
+
     /**
-     * Actualitza el representant del cluster.
+     * Actualitza el representant del clúster.
+     * Es crida quan es recalcula el centre del clúster durant l'algoritme.
      * 
-     * @param nouRepresentant Nou representant (Centroide o Medoid)
+     * @param nouRepresentant Nou objecte representant.
      */
     public void setRepresentant(IClusterRepresentant nouRepresentant) {
         if (nouRepresentant == null) {

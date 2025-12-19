@@ -9,20 +9,22 @@ import gestio.enquestes.domini.models.clustering.distancies.DistanciaHeterogenia
 import java.util.List;
 
 /**
- * Classe base abstracta per algorismes de clustering basats en K-means.
+ * Classe base abstracta per a algoritmes de clustering.
+ * Proporciona funcionalitats comunes com la validació de paràmetres,
+ * l'assignació
+ * d'individus a clústers i la gestió inicial dels mateixos.
  * 
  * @author Marcel Sanz Magnusson
  */
 public abstract class KMeansBase implements IAlgorismeClustering {
 
+    /** Estratègia d'inicialització dels representants. */
     protected final IInicialitzacio inicialitzacio;
 
-    /** Estratègia d'inicialització */
-
     /**
-     * Constructor amb una estratègia d'inicialització.
+     * Constructor que defineix l'estratègia d'inicialització.
      *
-     * @param inicialitzacio Estratègia d'inicialització dels representants inicials
+     * @param inicialitzacio Estratègia d'inicialització (no pot ser null).
      */
     protected KMeansBase(IInicialitzacio inicialitzacio) {
         if (inicialitzacio == null) {
@@ -32,11 +34,12 @@ public abstract class KMeansBase implements IAlgorismeClustering {
     }
 
     /**
-     * Valida els paràmetres d'entrada del clustering.
+     * Valida els paràmetres bàsics abans d'executar el clustering.
      *
-     * @param enquesta        Enquesta amb les dades
-     * @param k               Nombre de clusters
-     * @param funcioDistancia Funció de distància
+     * @param enquesta        Enquesta amb les dades.
+     * @param k               Nombre de clústers.
+     * @param funcioDistancia Funció de distància.
+     * @throws IllegalArgumentException si algun paràmetre no és vàlid.
      */
     protected void validarParametres(Enquesta enquesta, int k, DistanciaHeterogenia funcioDistancia) {
         if (enquesta == null) {
@@ -59,17 +62,15 @@ public abstract class KMeansBase implements IAlgorismeClustering {
     }
 
     /**
-     * Troba el cluster més proper a un individu utilitzant el representant del
-     * cluster.
-     * Utilitza la distància a les coordenades del representant (Centroide o
-     * Medoid).
+     * Determina quin és el clúster més proper per a un individu donat.
+     * La distància es calcula respecte al representant (Centroide o Medoid) del
+     * clúster.
      *
-     * @param indexIndividu   Índex de l'individu
-     * @param clusters        Llista de clusters
-     * @param clustering      Objecte Clustering que conté les dades
-     * @param funcioDistancia Funció de distància (utilitzada si el representant és
-     *                        un Medoid)
-     * @return Índex del cluster més proper
+     * @param indexIndividu   Índex de l'individu a avaluar.
+     * @param clusters        Llista de clústers disponibles.
+     * @param clustering      Objecte Clustering contextual.
+     * @param funcioDistancia Funció de distància a utilitzar.
+     * @return L'índex del clúster més proper dins la llista.
      */
     protected int trobarClusterMesProper(int indexIndividu,
             List<Cluster> clusters,
@@ -79,12 +80,8 @@ public abstract class KMeansBase implements IAlgorismeClustering {
         double distanciaMinima = Double.MAX_VALUE;
 
         for (int i = 0; i < clusters.size(); i++) {
-            IClusterRepresentant representant = clusters.get(i)
-                    .getRepresentant();
-            double distancia;
-
-            // Deleguem el càlcul de la distància al representant (polimorfisme)
-            distancia = representant.calcularDistancia(indexIndividu, funcioDistancia);
+            IClusterRepresentant representant = clusters.get(i).getRepresentant();
+            double distancia = representant.calcularDistancia(indexIndividu, funcioDistancia);
 
             if (distancia < distanciaMinima) {
                 distanciaMinima = distancia;
@@ -96,13 +93,12 @@ public abstract class KMeansBase implements IAlgorismeClustering {
     }
 
     /**
-     * Assigna cada individu al cluster més proper.
-     * Aquest mètode és comú per a tots els algoritmes K-means.
+     * Assigna tots els individus de l'enquesta el seu clúster més proper.
      *
-     * @param clusters        Llista de clusters
-     * @param clustering      Objecte Clustering que conté les dades
-     * @param funcioDistancia Funció de distància
-     * @param numIndividus    Nombre d'individus
+     * @param clusters        Llista de clústers.
+     * @param clustering      Objecte Clustering contextual.
+     * @param funcioDistancia Funció de distància.
+     * @param numIndividus    Nombre total d'individus.
      */
     protected void assignarIndividusAClusters(List<Cluster> clusters,
             Clustering clustering,
@@ -115,9 +111,10 @@ public abstract class KMeansBase implements IAlgorismeClustering {
     }
 
     /**
-     * Buida tots els clusters eliminant tots els seus membres.
+     * Buida el contingut (individus assignats) de tots els clústers.
+     * S'utilitza a l'inici de cada iteració de l'algoritme.
      * 
-     * @param clusters Llista de clusters a buidar
+     * @param clusters Llista de clústers a netejar.
      */
     protected void buidarClusters(List<Cluster> clusters) {
         for (Cluster cluster : clusters) {
@@ -126,17 +123,22 @@ public abstract class KMeansBase implements IAlgorismeClustering {
     }
 
     /**
-     * Crea els clusters inicials a partir dels índexs seleccionats.
-     * Mètode abstracte que implementa cada algoritme segons el seu tipus de
-     * representant.
+     * Mètode abstracte per a la creació dels clústers inicials.
+     * Cada implementació (KMeans, KMedoids) defineix com es creen els representants
+     * inicials.
      *
-     * @param indexsInicials Llista d'índexs inicials
-     * @param clustering     Objecte Clustering que conté les dades
-     * @return Llista de clusters inicials
+     * @param indexsInicials Llista d'índexs seleccionats per l'estratègia
+     *                       d'inicialització.
+     * @param clustering     Objecte Clustering contextual.
+     * @return Llista de clústers inicialitzats.
      */
     protected abstract List<Cluster> crearClustersInicials(List<Integer> indexsInicials, Clustering clustering);
 
-    // Getter
+    /**
+     * Obté l'estratègia d'inicialització configurada.
+     * 
+     * @return Objecte d'inicialització.
+     */
     public IInicialitzacio getInicialitzacio() {
         return inicialitzacio;
     }

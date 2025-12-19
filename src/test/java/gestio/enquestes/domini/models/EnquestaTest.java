@@ -14,7 +14,7 @@ public class EnquestaTest {
 
     @Before
     public void setUp() {
-       // Categoria categoriaDummy = new Categoria("T");
+        // Categoria categoriaDummy = new Categoria("T");
         cat = new Categoria("Serveis");
         enq = new Enquesta("Titol prova", "Descripcio prova", cat, "admin");
     }
@@ -45,8 +45,6 @@ public class EnquestaTest {
     public void testGetCreador() {
         assertEquals("admin", enq.getCreador());
     }
-
-    
 
     @Test
     public void testGetPreguntes() {
@@ -108,11 +106,10 @@ public class EnquestaTest {
         assertEquals("NovaCat", enq.getCategoria().getNom());
 
         // afegim resposta -> ja no es pot modificar
-        Contestador c = new Contestador("user1", "", "", "");
+        Contestador c = new Contestador("user1", "Valid Name", "email@test.com", "password123");
 
         List<RespostaAPregunta> res = List.of(
-                new RespostaLliure("abc")
-        );
+                new RespostaLliure("abc"));
 
         enq.afegirResposta(new RespostaAEnquesta(c, enq, res));
 
@@ -124,11 +121,10 @@ public class EnquestaTest {
     public void testAfegirResposta() {
         enq.afegirPregunta(new PreguntaLliure("Q1", enq));
 
-        Contestador c = new Contestador("user", "", "", "");
+        Contestador c = new Contestador("user", "Valid Name", "email@test.com", "password123");
 
         List<RespostaAPregunta> resp = List.of(
-                new RespostaLliure("Hola")
-        );
+                new RespostaLliure("Hola"));
 
         enq.afegirResposta(new RespostaAEnquesta(c, enq, resp));
 
@@ -142,10 +138,10 @@ public class EnquestaTest {
         enq.afegirPregunta(new PreguntaLliure("Q1", enq));
 
         List<RespostaAPregunta> res = List.of(
-                new RespostaLliure("x")
-        );
+                new RespostaLliure("x"));
 
-        enq.afegirResposta(new RespostaAEnquesta(new Contestador("u", "", "", ""), enq, res));
+        enq.afegirResposta(
+                new RespostaAEnquesta(new Contestador("u", "Valid Name", "e@e.co", "password123"), enq, res));
 
         assertFalse(enq.esEditable());
     }
@@ -158,11 +154,9 @@ public class EnquestaTest {
 
         enq.afegirResposta(
                 new RespostaAEnquesta(
-                        new Contestador("u", "", "", ""),
+                        new Contestador("u", "Valid Name", "e@e.co", "password123"),
                         enq,
-                        List.of(new RespostaLliure("Si"))
-                )
-        );
+                        List.of(new RespostaLliure("Si"))));
 
         assertThrows(IllegalArgumentException.class,
                 () -> enq.validarEsborratPossible());

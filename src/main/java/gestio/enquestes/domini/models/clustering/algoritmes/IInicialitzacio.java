@@ -6,29 +6,28 @@ import gestio.enquestes.domini.models.clustering.distancies.DistanciaHeterogenia
 import java.util.List;
 
 /**
- * Interfície per als mètodes d'inicialització d'algorismes de clustering basats en K-means.
+ * Interfície per a les estratègies d'inicialització del clustering.
  * 
- * Aquesta interfície proporciona mètodes per inicialitzar els representants inicials
- * (centroides o medoids) dels clusters. Retorna índexs d'individus que poden ser
- * utilitzats com a punt de partida per a diferents algorismes:
- * - K-means: els índexs es converteixen en centroides inicials
- * - K-medoids: els índexs es fan servir directament com a medoids inicials
+ * Defineix com es seleccionen els punts inicials (centroides o medoids) abans
+ * de començar les iteracions de l'algoritme principal (com K-Means o
+ * K-Medoids).
+ * La qualitat de la inicialització pot afectar significativament el resultat
+ * final.
  * 
  * @author Marcel Sanz Magnusson
  */
 public interface IInicialitzacio {
 
     /**
-     * Inicialitza els índexs d'individus que serviràn com a representants inicials
-     * dels k clusters. Aquests índexs poden ser utilitzats per crear tant
-     * centroides (per K-means) com medoids (per K-medoids).
+     * Selecciona un conjunt d'índexs d'individus per utilitzar-los com a punt de
+     * partida.
      *
-     * @param enquesta Enquesta amb les dades
-     * @param k Nombre de clusters
-     * @param funcioDistancia Funció de distància a utilitzar
-     * @return Llista d'índexs d'individus inicials (ha de contenir exactament k elements)
+     * @param enquesta        Enquesta amb les dades originals.
+     * @param k               Nombre de punts inicials a seleccionar.
+     * @param funcioDistancia Funció de distància (necessària per a estratègies com
+     *                        K-Means++).
+     * @return Llista amb exactament k índexs d'individus seleccionats.
      */
     List<Integer> inicialitzarIndexInicials(Enquesta enquesta, int k, DistanciaHeterogenia funcioDistancia);
 
 }
-

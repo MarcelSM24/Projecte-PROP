@@ -10,38 +10,38 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Implementació de l'algoritme K-medoids per clustering.
+ * Implementació de l'algoritme K-Medoids (PAM - Partitioning Around Medoids).
  * 
- * Aquest algoritme utilitza medoids (individus reals) en lloc de centroides
- * calculats.
- * Els medoids es recalculen a cada iteració trobant l'individu que minimitza
- * la suma de distàncies a tots els altres membres del cluster.
+ * Similar a K-Means, però utilitza individus reals (Medoids) com a centres dels
+ * clústers
+ * en lloc de mitjanes calculades. Això el fa més robust davant de valors
+ * atípics (outliers)
+ * i permet treballar millor amb tipus de dades on la mitjana no està ben
+ * definida.
  * 
  * @author Marcel Sanz Magnusson
  */
 public class KMedoids extends KMeansBase {
 
     private static final int MAX_ITERACIONS_DEFAULT = 100;
-    /** Nombre màxim d'iteracions per defecte */
 
+    /** Nombre màxim d'iteracions per defecte. */
     private int maxIteracions;
 
-    /** Nombre màxim d'iteracions */
-
     /**
-     * Constructor amb una estratègia d'inicialització personalitzada.
+     * Constructor amb estratègia d'inicialització.
      *
-     * @param inicialitzacio Estratègia d'inicialització
+     * @param inicialitzacio Estratègia d'inicialització.
      */
     public KMedoids(IInicialitzacio inicialitzacio) {
         this(inicialitzacio, MAX_ITERACIONS_DEFAULT);
     }
 
     /**
-     * Constructor complet amb tots els paràmetres.
+     * Constructor complet.
      *
-     * @param inicialitzacio Estratègia d'inicialització
-     * @param maxIteracions  Nombre màxim d'iteracions
+     * @param inicialitzacio Estratègia d'inicialització.
+     * @param maxIteracions  Límit d'iteracions.
      */
     public KMedoids(IInicialitzacio inicialitzacio, int maxIteracions) {
         super(inicialitzacio);
@@ -55,33 +55,23 @@ public class KMedoids extends KMeansBase {
     public Clustering executar(Enquesta enquesta, int k, DistanciaHeterogenia funcioDistancia) {
         validarParametres(enquesta, k, funcioDistancia);
 
-        // Crear Clustering
         Clustering clustering = new Clustering(k, enquesta, funcioDistancia);
-
         int numIndividus = enquesta.getNumRespostes();
 
-        // Inicialitzar índexs inicials que es faran servir com a medoids
         List<Integer> medoids = inicialitzacio.inicialitzarIndexInicials(enquesta, k, funcioDistancia);
-
-        // Crear clusters inicials
         List<Cluster> clusters = crearClustersInicials(medoids, clustering);
 
-        // Iteració principal de K-medoids
         boolean haConvergit = false;
         int iteracio = 0;
 
         while (!haConvergit && iteracio < maxIteracions) {
-            // Buidar i reassignar individus als clusters
             buidarClusters(clusters);
             assignarIndividusAClusters(clusters, clustering, funcioDistancia, numIndividus);
 
-            // Recalcular medoids per cada cluster
             List<Integer> nousMedoids = recalcularMedoids(clusters, clustering, funcioDistancia);
 
-            // Comprovar convergència (quan els medoids no canvien)
             haConvergit = medoids.equals(nousMedoids);
 
-            // Actualitzar medoids dels clusters
             for (int i = 0; i < k; i++) {
                 int medoidIndex = nousMedoids.get(i);
                 Medoid nouMedoid = new Medoid(medoidIndex);
@@ -91,19 +81,17 @@ public class KMedoids extends KMeansBase {
             iteracio++;
         }
 
-        // Assignar clusters al resultat
         clustering.setClusters(clusters);
 
         return clustering;
     }
 
     /**
-     * Crea els clusters inicials a partir dels medoids seleccionats.
-     * Per defecte, crea clusters amb Medoids com a representants.
+     * Crea els clústers inicials utilitzant Medoids.
      *
-     * @param medoids    Llista d'índexs dels medoids inicials
-     * @param clustering Objecte Clustering que conté les dades
-     * @return Llista de clusters inicials
+     * @param medoids    Llista d'índexs dels medoids inicials.
+     * @param clustering Objecte contextual.
+     * @return Llista de clústers inicialitzats.
      */
     @Override
     protected List<Cluster> crearClustersInicials(List<Integer> medoids, Clustering clustering) {
@@ -118,13 +106,15 @@ public class KMedoids extends KMeansBase {
     }
 
     /**
-     * Recalcula els medoids per cada cluster trobant l'individu que minimitza
-     * la suma de distàncies a tots els altres membres del cluster.
+     * Recalcula el millor medoid per a cada clúster.
+     * Per a cada clúster, busca l'individu membre que minimitza la suma de
+     * distàncies
+     * a la resta de membres (el punt més central).
      *
-     * @param clusters        Llista de clusters
-     * @param clustering      Objecte Clustering que conté les dades
-     * @param funcioDistancia Funció de distància
-     * @return Llista amb els nous medoids calculats
+     * @param clusters        Llista de clústers.
+     * @param clustering      Objecte contextual.
+     * @param funcioDistancia Funció de distància.
+     * @return Llista d'índexs dels nous medoids.
      */
     private List<Integer> recalcularMedoids(List<Cluster> clusters,
             Clustering clustering,
@@ -133,7 +123,6 @@ public class KMedoids extends KMeansBase {
 
         for (Cluster cluster : clusters) {
             if (cluster.esBuit()) {
-                // Si està buit, mantenim el representant anterior
                 Integer existent = cluster.getRepresentantIndex();
                 if (existent == null) {
                     throw new IllegalStateException("El cluster està buit i no té representant anterior");
@@ -164,10 +153,21 @@ public class KMedoids extends KMeansBase {
 
     // Getters i setters
 
+    /**
+     * Obté el nombre màxim d'iteracions configurat.
+     * 
+     * @return Nombre màxim d'iteracions.
+     */
     public int getMaxIteracions() {
         return maxIteracions;
     }
 
+    /**
+     * Estableix el nombre màxim d'iteracions.
+     * 
+     * @param maxIteracions Nou límit d'iteracions (ha de ser > 0).
+     * @throws IllegalArgumentException si el valor no és positiu.
+     */
     public void setMaxIteracions(int maxIteracions) {
         if (maxIteracions <= 0) {
             throw new IllegalArgumentException("El nombre màxim d'iteracions ha de ser positiu");

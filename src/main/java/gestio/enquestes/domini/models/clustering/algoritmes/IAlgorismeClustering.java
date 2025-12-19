@@ -5,19 +5,22 @@ import gestio.enquestes.domini.models.clustering.Clustering;
 import gestio.enquestes.domini.models.clustering.distancies.DistanciaHeterogenia;
 
 /**
- * Interfície per als algoritmes de clustering.
+ * Interfície comuna per a tots els algoritmes de clustering.
+ * 
+ * Defineix el contracte que han de seguir les implementacions d'algoritmes
+ * per poder ser executats de manera uniforme des del controlador.
  * 
  * @author Marcel Sanz Magnusson
  */
 public interface IAlgorismeClustering {
 
     /**
-     * Executa l'algoritme de clustering.
+     * Executa l'algoritme de clustering sobre un conjunt de dades.
      *
-     * @param enquesta Dades d'entrada (enquesta amb respostes)
-     * @param k Nombre de clusters desitjat
-     * @param funcioDistancia Funció de distància a utilitzar
-     * @return Resultat del clustering
+     * @param enquesta        Enquesta que conté les respostes a processar.
+     * @param k               Nombre de clústers desitjat.
+     * @param funcioDistancia Funció per calcular la similitud entre individus.
+     * @return Un objecte Clustering amb els resultats de l'execució.
      */
     Clustering executar(Enquesta enquesta, int k, DistanciaHeterogenia funcioDistancia);
 

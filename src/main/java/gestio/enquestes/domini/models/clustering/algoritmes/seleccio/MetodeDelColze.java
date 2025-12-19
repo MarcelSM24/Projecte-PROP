@@ -11,22 +11,31 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Classe de suport per al Mètode del Colze (Elbow Method).
- * Proporciona mètodes per calcular el SSE i determinar el punt del colze.
+ * Implementació del "Mètode del Colze" (Elbow Method) per determinar la K
+ * òptima.
+ * 
+ * Executa un algoritme de clustering per a diferents valors de K i calcula la
+ * Suma dels Quadrats dels Errors (SSE) per a cadascun.
+ * El punt òptim (el colze) es determina com el punt que maximitza la distància
+ * a la línia recta traçada entre els resultats de K-mínima i K-màxima.
  * 
  * @author Marcel Sanz Magnusson
  */
 public class MetodeDelColze {
 
     /**
-     * Executa el mètode del colze per trobar la k òptima.
+     * Determina el nombre òptim de clústers (K) per a un conjunt de dades.
      * 
-     * @param enquesta        Enquesta amb les dades
-     * @param kMin            k mínima a avaluar (ha de ser >= 1)
-     * @param kMax            k màxima a avaluar (ha de ser mes gran que nombre d'individus)
-     * @param funcioDistancia Funció de distància a utilitzar
-     * @param algorisme       Algorisme de clustering a utilitzar
-     * @return El nombre òptim de clústers (k)
+     * @param enquesta        Enquesta amb les dades a analitzar.
+     * @param kMin            Valor mínim de K a avaluar (ha de ser >= 1).
+     * @param kMax            Valor màxim de K a avaluar (ha de ser <= nombre de
+     *                        respostes).
+     * @param funcioDistancia Funció de distància per calcular la qualitat del
+     *                        clustering.
+     * @param algorisme       Implementació de l'algoritme de clustering a utilitzar
+     *                        (K-Means, K-Medoids...).
+     * @return El valor de K considerat òptim.
+     * @throws IllegalArgumentException si els paràmetres de rang no són vàlids.
      */
     public int executar(Enquesta enquesta, int kMin, int kMax, DistanciaHeterogenia funcioDistancia,
             IAlgorismeClustering algorisme) {
@@ -51,10 +60,11 @@ public class MetodeDelColze {
     }
 
     /**
-     * Calcula la Suma d'Errors Quadratics (SSE) d'un clustering.
+     * Calcula la Suma d'Errors Quadràtics (SSE) d'un clustering donat.
+     * SSE = Suma de les distàncies al quadrat de cada punt al seu centre.
      * 
-     * @param clustering Resultat del clustering
-     * @return Valor SSE
+     * @param clustering Resultat del clustering a avaluar.
+     * @return Valor SSE total.
      */
     public double calcularSSE(Clustering clustering) {
         double sse = 0.0;
@@ -71,13 +81,14 @@ public class MetodeDelColze {
     }
 
     /**
-     * Troba el punt del colze utilitzant la distància màxima a la línia que uneix
-     * el primer i l'últim punt.
+     * Troba el millor valor de K utilitzant la geometria de la corba SSE vs K.
+     * Busca el punt més allunyat de la línia recta que uneix el primer i l'últim
+     * punt.
      * 
-     * @param ssePerK Mapa de k -> SSE
-     * @param kMin    k mínima
-     * @param kMax    k màxima
-     * @return La k òptima
+     * @param ssePerK Mapa que relaciona K amb el seu SSE.
+     * @param kMin    K mínim avaluat.
+     * @param kMax    K màxim avaluat.
+     * @return El valor de K corresponent al "colze".
      */
     public int trobarPuntColze(Map<Integer, Double> ssePerK, int kMin, int kMax) {
         if (kMin == kMax)
@@ -95,7 +106,6 @@ public class MetodeDelColze {
         int millorK = kMin;
 
         // Equació de la recta que passa per P1 i P2: Ax + By + C = 0
-        // (y2 - y1)x - (x2 - x1)y + x2y1 - y2x1 = 0
         double A = y2 - y1;
         double B = -(x2 - x1);
         double C = x2 * y1 - y2 * x1;
