@@ -1,0 +1,178 @@
+DESCRIPCIO DEL DIRECTORI FONTS
+
+Aquest directori conte tot el codi font del projecte GestioEnquestes de l'entrega 3, incloent-hi
+les classes implementades de les tres capes (domini, persistencia i presentacio). El projecte
+utilitza Gradle com a sistema de construccio.
+
+ESTRUCTURA:
+
+- build.gradle
+  Fitxer de configuracio principal de Gradle. Defineix les dependencies, les versions de Java,
+  i les configuracions per generar JARs executables i documentacio Javadoc. La classe main es
+  gestio.enquestes.Main.
+  
+- settings.gradle
+  Fitxer de configuracio de Gradle que defineix el nom del projecte.
+  
+- gradlew / gradlew.bat
+  Wrapper scripts de Gradle per Unix/Linux/Mac i Windows respectivament. Permeten executar
+  Gradle sense instalarlo previament.
+  
+- gradle/
+  Directori que conte el Gradle Wrapper (jar i propietats).
+
+- src/
+  Directori principal que conte el codi font del projecte.
+  
+  - src/main/java/
+    Conte tot el codi font de les classes implementades:
+    
+    * gestio/enquestes/Main.java
+      Classe principal que s'executa en iniciar l'aplicacio. Inicialitza la capa de presentacio
+      i l'interfície grafica d'usuari.
+    
+    * gestio/enquestes/domini/controladors/
+      Controladors de la capa de domini que gestionen la logica de negoci:
+      - CtrlCategoria.java: Controlador per gestionar categories
+      - CtrlClustering.java: Controlador principal per executar i gestionar clusterings
+      - CtrlDomini.java: Controlador general del domini que coordina els altres controladors
+      - CtrlEnquesta.java: Controlador per gestionar enquestes
+      - CtrlResposta.java: Controlador per gestionar respostes
+      - CtrlUsuari.java: Controlador per gestionar usuaris
+    
+    * gestio/enquestes/domini/models/
+      Models del domini de l'aplicacio:
+      - Usuari.java: Classe abstracta base per usuaris
+      - Administrador.java: Classe que representa un administrador
+      - Contestador.java: Classe que representa un contestador d'enquestes
+      - Categoria.java: Classe que representa una categoria
+      - Enquesta.java: Classe que representa una enquesta
+      - Pregunta.java: Classe abstracta base per preguntes
+      - PreguntaNumerica.java: Implementacio de pregunta numerica
+      - PreguntaUnicaOrdenada.java: Implementacio de pregunta unica ordenada
+      - PreguntaUnicaNoOrdenada.java: Implementacio de pregunta unica no ordenada
+      - PreguntaConjuntsNoOrdenada.java: Implementacio de pregunta de conjunts no ordenada
+      - PreguntaLliure.java: Implementacio de pregunta de text lliure
+      - RespostaAPregunta.java: Classe abstracta base per respostes
+      - RespostaNumerica.java: Implementacio de resposta numerica
+      - RespostaUnicaOrdenada.java: Implementacio de resposta unica ordenada
+      - RespostaUnicaNoOrdenada.java: Implementacio de resposta unica no ordenada
+      - RespostaConjuntsNoOrdenada.java: Implementacio de resposta de conjunts no ordenada
+      - RespostaLliure.java: Implementacio de resposta de text lliure
+      - RespostaAEnquesta.java: Classe que representa una resposta completa a una enquesta
+      - TipusEstat.java: Enum que defineix els tipus d'estat d'una enquesta
+      
+      * gestio/enquestes/domini/models/clustering/
+        Classes relacionades amb l'algoritme de clustering:
+        - Clustering.java: Classe principal que representa un resultat de clustering.
+          Conte metodes per convertir respostes a vectors numerics i calcular centroides.
+        - Cluster.java: Classe que representa un cluster individual. Utilitza IClusterRepresentant
+          que pot ser un Centroide o un Medoid segons l'algoritme utilitzat.
+        - Centroide.java: Classe que representa un centroide (punt calculat com a mitjana).
+          Implementa IClusterRepresentant. Util per K-Means classic.
+        - Medoid.java: Classe que representa un medoid (individu real seleccionat com a representant).
+          Implementa IClusterRepresentant. Util per K-Medoids.
+        - IClusterRepresentant.java: Interficie comuna per Centroide i Medoid que permet
+          abstraure el tipus de representant del cluster.
+        
+        * algoritmes/
+          Implementacions dels algoritmes de clustering:
+          - IAlgorismeClustering.java: Interficie per algoritmes de clustering
+          - IInicialitzacio.java: Interficie per estrategies d'inicialitzacio de K-Means.
+            Defineix el metode inicialitzarIndexInicials per seleccionar els punts inicials.
+          - InicialitzacioRandom.java: Implementacio d'inicialitzacio aleatoria
+          - InicialitzacioKMeansPlusPlus.java: Implementacio d'inicialitzacio K-Means++
+          - KMeans.java: Implementacio de l'algoritme K-Means classic amb centroides calculats
+            com a mitjana aritmetica dels membres del cluster.
+          - KMedoids.java: Implementacio de l'algoritme K-Medoids que utilitza medoids (individus
+            reals) en lloc de centroides calculats.
+          - KMeansBase.java: Classe base abstracta per implementacions de K-Means i K-Medoids.
+            Conte metodes comuns com assignarIndividusAClusters i buidarClusters.
+          - KMeansPassadaUnica.java: Implementacio de K-Means amb una sola passada
+          - seleccio/MetodeDelColze.java: Implementacio del metode del colze per seleccionar
+            el nombre optim de clusters
+        
+        * avaluacio/
+          Classes per avaluar la qualitat del clustering:
+          - IAvaluacioClustering.java: Interficie per avaluacions de clustering
+          - CoeficientSilhouette.java: Implementacio del coeficient de Silhouette
+        
+        * distancies/
+          Classes per calcular distancies entre respostes:
+          - TipusDistancia.java: Enum que defineix els tipus de distancia (MANHATTAN, EUCLIDIANA)
+          - DistanciaHeterogenia.java: Classe per calcular distancies heterogenies entre individus.
+            Inclou metodes per obtenir calculadors de distancia local i calcular distancies
+            directament entre indexs d'individus.
+          - agregacions/: Classes per agregar distancies locals en una distancia global:
+            - IAgregacioDistancia.java: Interficie per agregacions
+            - AgregacioManhattan.java: Suma de valors absoluts
+            - AgregacioEuclidiana.java: Arrel quadrada de la suma de quadrats
+    
+    * gestio/enquestes/persistencia/
+      Classes per la persistencia de dades:
+      - CtrlPersistencia.java: Controlador principal de la capa de persistencia que coordina
+        l'accés a les dades
+      - AbstractDAO.java: Classe abstracta base per tots els DAOs amb funcionalitats comunes
+      - CategoriaDAO.java: DAO per gestionar la persistencia de categories
+      - EnquestaDAO.java: DAO per gestionar la persistencia d'enquestes
+      - RespostaDAO.java: DAO per gestionar la persistencia de respostes
+      - UsuariDAO.java: DAO per gestionar la persistencia d'usuaris
+      - ClusteringDAO.java: DAO per gestionar la persistencia de clusterings
+      - CsvUtils.java: Utilitats per llegir i escriure fitxers CSV
+      - PathProvider.java: Classe que proporciona les rutes als fitxers de dades
+      - PersistenciaException.java: Excepcio personalitzada per errors de persistencia
+    
+    * gestio/enquestes/presentacio/
+      Classes de la interfície grafica d'usuari (GUI):
+      - CtrlPresentacio.java: Controlador principal de la capa de presentacio que coordina
+        totes les vistes i la comunicacio amb la capa de domini
+      - Estils.java: Classe amb constants i utilitats per als estils de la interfície
+      - VistaLogin.java: Vista per iniciar sessio al sistema
+      - VistaRegistre.java: Vista per registrar nous usuaris
+      - VistaMenuPrincipal.java: Vista del menu principal despres de l'inici de sessio
+      - VistaGestioUsuaris.java: Vista per gestionar usuaris (administradors)
+      - VistaGestioCategories.java: Vista per gestionar categories (administradors)
+      - VistaGestioEnquestes.java: Vista per gestionar enquestes (administradors)
+      - VistaSeleccioEnquesta.java: Vista per seleccionar una enquesta a contestar (contestadors)
+      - VistaRespondreEnquesta.java: Vista per contestar una enquesta (contestadors)
+      - VistaEnquestaActual.java: Component reutilizable per mostrar una pregunta i les seves
+        opcions de resposta
+      - VistaClustering.java: Vista per visualitzar resultats de clustering (administradors)
+  
+  - src/main/resources/
+    Directori amb recursos de l'aplicacio:
+    
+    * extres/
+      - logoprop.PNG: Logo del projecte utilitzat a la interfície grafica
+      - ManualAdministrador.pdf: Manual d'usuari per administradors
+      - ManualContestador.pdf: Manual d'usuari per contestadors
+      - ManualRegistreiLogin.pdf: Manual de registre i inici de sessio
+
+COM COMPILAR I EXECUTAR:
+
+Per compilar tot el projecte:
+  Unix/Linux/Mac: ./gradlew compileJava
+  Windows: gradlew.bat compileJava
+
+Per compilar i generar el JAR executable:
+  Unix/Linux/Mac: ./gradlew jar
+  Windows: gradlew.bat jar
+  El JAR es generara a build/libs/GestioEnquestes-Entrega3.0.jar
+
+Per executar l'aplicacio directament:
+  Unix/Linux/Mac: ./gradlew run
+  Windows: gradlew.bat run
+
+REQUISITS:
+
+- Java 21 o superior
+- Gradle (ja inclos amb el wrapper)
+
+OBSERVACIONS:
+
+- Totes les classes estan organitzades seguint l'estructura de packages estandard de Java.
+- El projecte utilitza JUnit 4.13.2, Hamcrest 1.3 i Mockito 5.13.0 per als tests.
+- La codificacio utilitza UTF-8.
+- La interfície grafica utilitza Swing i es multiplataforma.
+- El projecte segueix una arquitectura en tres capes: presentacio, domini i persistencia.
+- Les dades es persisteixen en fitxers CSV ubicats al directori data/ del projecte arrel.

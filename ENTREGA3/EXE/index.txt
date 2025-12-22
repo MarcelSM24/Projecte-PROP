@@ -1,0 +1,70 @@
+DESCRIPCIO DEL DIRECTORI EXE
+
+Aquest directori conte l'executable del projecte i els fitxers CSV de prova necessaris per
+provar les funcionalitats d'importacio i exportacio d'enquestes i respostes.
+
+ESTRUCTURA:
+
+- GestioEnquestes-Entrega3.0.jar
+  Executable JAR del projecte complet amb la interfície grafica d'usuari. Inclou totes les
+  classes necessaries per executar l'aplicacio. La classe main es gestio.enquestes.Main.
+
+- fitxers_csv/
+  Directori amb fitxers CSV d'exemple i de prova per les funcionalitats d'importacio i
+  exportacio.
+  
+  FITXERS:
+  - exemple_importar_enquesta.csv: Fitxer CSV d'exemple amb una enquesta completa amb preguntes
+    de tots els tipus que es pot importar correctament al sistema.
+  
+  - exemple_importar_respostes.csv: Fitxer CSV d'exemple amb respostes a una enquesta que es
+    pot importar correctament al sistema.
+  
+  - importar_enquesta_incorrecte.csv: Fitxer CSV amb errors intencionats per provar la validacio
+    i el maneig d'errors en la importacio d'enquestes.
+  
+  - importar_respostes_incorrecte.csv: Fitxer CSV amb errors intencionats per provar la validacio
+    i el maneig d'errors en la importacio de respostes.
+  
+  - importa_enquest_respostes_incorrectes.csv: Fitxer CSV amb errors intencionats per provar la
+    validacio i el maneig d'errors en la importacio d'enquestes i respostes.
+  
+  - prestec_sense_respostes.csv: Fitxer CSV amb dades d'enquestes de prestecs bancaris sense
+    respostes associades, util per provar la creacio d'enquestes.
+
+COM EXECUTAR:
+
+1. Executar el JAR:
+   java -jar GestioEnquestes-Entrega3.0.jar
+
+2. La interfície grafica d'usuari s'obrira automaticament.
+
+OBSERVACIONS:
+
+- L'executable es un JAR que inclou totes les classes necessaries.
+- Per executar l'aplicacio es necessita Java 21 o superior.
+- La interfície grafica utilitza Swing i es multiplataforma.
+- Els fitxers CSV han d'estar en format UTF-8 i seguir l'estructura especificada en la
+  documentacio del projecte.
+- Els fitxers amb noms que contenen "incorrecte" son per provar el maneig d'errors i no
+  s'haurien d'importar correctament.
+
+PERSISTENCIA DE DADES:
+
+En executar l'aplicacio, es crea automaticament un directori anomenat "data" al directori
+d'execucio del programa (el directori des d'on s'executa el JAR). Aquest directori conte
+tots els fitxers CSV de persistencia (usuaris.csv, enquestes.csv, respostes_enquesta.csv,
+categories.csv, clusterings.csv) on es guarden les dades de l'aplicacio.
+
+Si per algun motiu (per exemple, falta de permisos d'escriptura) no es pot crear el directori
+"data" al directori d'execucio, l'aplicacio intentara crear-lo al directori home de l'usuari
+dins d'un subdirectori ocult ".enquestes/data". Això assegura que l'aplicacio sempre pugui
+guardar les dades, independentment dels permisos del directori d'execucio.
+
+El directori "data" es crea automaticament la primera vegada que s'executa l'aplicacio i no
+cal crear-lo manualment.
+
+REQUISITS:
+
+- Java 21 o superior
+- Entorn grafic per visualitzar la interfície d'usuari

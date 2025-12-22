@@ -8,7 +8,7 @@ application {
 }
 
 group = 'gestio.enquestes'
-version = 'Entrega1.0'
+version = 'Entrega3.0'
 
 repositories {
     mavenCentral()

@@ -657,7 +657,7 @@ public class CtrlPersistencia {
      *
      * @param rutaFitxer Ruta del fitxer
      * @param errors     Array d'enters per comptar errors: [0] = format
-     * @return Llista de parells <Email, List<RespostaAPregunta>>
+     * @return Llista de parells {@code <Email, List<RespostaAPregunta>>}
      * @throws IOException si error
      */
     public List<Map.Entry<String, List<RespostaAPregunta>>> importarRespostesCSV(String rutaFitxer, int[] errors)

@@ -174,7 +174,7 @@ public class CtrlPresentacio {
      * Obre el manual d'ajuda corresponent al Login.
      */
     public void obrirManualLogin() {
-        obrirManual("ENTREGA1/DOCS/Documentacio.pdf");
+        obrirManual("/extres/ManualRegistreiLogin.pdf");
     }
 
     /**
@@ -184,35 +184,55 @@ public class CtrlPresentacio {
         if (usuariAutenticat != null) {
             String rol = (String) usuariAutenticat.get("rol");
             if ("Administrador".equals(rol)) {
-                obrirManual("ENTREGA1/DOCS/Documentacio.pdf");
+                obrirManual("/extres/ManualAdministrador.pdf");
             } else {
-                obrirManual("ENTREGA1/DOCS/Documentacio.pdf");
+                obrirManual("/extres/ManualContestador.pdf");
             }
         }
     }
 
     /**
-     * Mètode auxiliar per obrir un fitxer PDF.
+     * Mètode auxiliar per obrir un fitxer PDF, compatible amb execució JAR.
      * 
-     * @param path Ruta relativa del fitxer PDF.
+     * @param resourcePath Ruta del recurs dins del classpath (ex:
+     *                     /extres/manual.pdf).
      */
-    private void obrirManual(String path) {
+    private void obrirManual(String resourcePath) {
         try {
-            java.io.File file = new java.io.File(path);
-            if (file.exists()) {
-                if (java.awt.Desktop.isDesktopSupported()) {
-                    java.awt.Desktop.getDesktop().open(file);
-                } else {
-                    javax.swing.JOptionPane.showMessageDialog(null,
-                            "No s'ha pogut obrir el manual: Desktop no suportat.", "Error",
-                            javax.swing.JOptionPane.ERROR_MESSAGE);
-                }
-            } else {
-                javax.swing.JOptionPane.showMessageDialog(null, "No s'ha trobat el manual a: " + file.getAbsolutePath(),
-                        "Arxiu no trobat", javax.swing.JOptionPane.ERROR_MESSAGE);
+            // Intentem obtenir el recurs del classpath (dins del JAR o build folder)
+            java.io.InputStream in = getClass().getResourceAsStream(resourcePath);
+
+            if (in == null) {
+                // Fallback per si estem executant des de l'IDE i el path relatiu funciona
+                // (debug)
+                // Encara que l'ideal es fer servir sempre getResourceAsStream
+                javax.swing.JOptionPane.showMessageDialog(null,
+                        "No s'ha trobat el manual al recurs: " + resourcePath, "Error",
+                        javax.swing.JOptionPane.ERROR_MESSAGE);
+                return;
             }
+
+            // Creem un fitxer temporal per poder-lo obrir amb el sistema operatiu
+            java.io.File tempFile = java.io.File.createTempFile("manual_temp", ".pdf");
+            tempFile.deleteOnExit(); // Neteja automàtica en tancar l'app
+
+            // Copiem el contingut del recurs al fitxer temporal
+            java.nio.file.Files.copy(in, tempFile.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            in.close();
+
+            // Obrim el fitxer temporal
+            if (java.awt.Desktop.isDesktopSupported()) {
+                java.awt.Desktop.getDesktop().open(tempFile);
+            } else {
+                javax.swing.JOptionPane.showMessageDialog(null,
+                        "No s'ha pogut obrir el manual: Desktop no suportat.", "Error",
+                        javax.swing.JOptionPane.ERROR_MESSAGE);
+            }
+
         } catch (java.io.IOException e) {
-            javax.swing.JOptionPane.showMessageDialog(null, "Error obrint el manual: " + e.getMessage(), "Error",
+            e.printStackTrace();
+            javax.swing.JOptionPane.showMessageDialog(null,
+                    "Error en obrir el manual: " + e.getMessage(), "Error",
                     javax.swing.JOptionPane.ERROR_MESSAGE);
         }
     }

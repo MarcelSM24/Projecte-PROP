@@ -1,0 +1,19 @@
+Aquest directori conte tot el material de l'entrega 3 del projecte.
+
+ESTRUCTURA:
+
+- DOCS/
+  Directori amb tota la documentacio del projecte. Inclou la documentacio Javadoc generada
+  del codi font, manuals d'usuari en format PDF (ManualAdministrador.pdf, ManualContestador.pdf
+  i ManualRegistreiLogin.pdf) i un document PDF amb la documentacio redactada del projecte.
+
+- EXE/
+  Directori amb l'executable del projecte i fitxers CSV de prova per provar les funcionalitats
+  d'importacio i exportacio d'enquestes i respostes. Conté el JAR executable del projecte
+  complet amb la interfície grafica d'usuari.
+
+- FONTS/
+  Directori amb tot el codi font del projecte. Inclou les classes implementades de les tres
+  capes (domini, persistencia i presentacio), la configuracio de Gradle per compilar i
+  executar el projecte, i els recursos necessaris com manuals i logo. El codi esta
+  organitzat seguint l'estructura de packages estandard de Java i es recompilable directament.

@@ -1,0 +1,33 @@
+DESCRIPCIO DEL DIRECTORI DOCS
+
+Aquest directori conte tots els documents relacionats amb el projecte de l'entrega 3.
+
+ESTRUCTURA:
+
+- Documentacio.pdf
+  Documentacio redactada del projecte amb la descripcio detallada de les funcionalitats,
+  disseny i implementacio de l'aplicacio completa.
+
+- ManualAdministrador.pdf
+  Manual d'usuari per als administradors del sistema. Inclou instruccions detallades sobre
+  com gestionar usuaris, categories, enquestes i visualitzar resultats de clustering.
+
+- ManualContestador.pdf
+  Manual d'usuari per als contestadors d'enquestes. Inclou instruccions sobre com registrar-se,
+  iniciar sessio, seleccionar i contestar enquestes.
+
+- ManualRegistreiLogin.pdf
+  Manual d'usuari que explica el proces de registre i inici de sessio al sistema per a nous
+  usuaris.
+
+- javadoc/
+  Directori amb la documentacio Javadoc generada automaticament del codi font.
+  Conté la documentacio completa de totes les classes, metodes i packages del projecte.
+  Per visualitzar-la, obrir el fitxer index.html dins d'aquest directori.
+  
+OBSERVACIONS:
+
+- Tots els manuals estan en format PDF i poden ser visualitzats amb qualsevol lector de PDFs.
+- La documentacio Javadoc es pot visualitzar obrint el fitxer index.html amb qualsevol navegador web.
+- La documentacio Javadoc inclou informacio detallada sobre tots els metodes publics, classes
+  i packages del projecte.
