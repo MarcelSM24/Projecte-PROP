@@ -12,17 +12,24 @@ import java.util.*;
  */
 public class CtrlResposta {
 
-    /** Referència al controlador d'enquestes per validar l'existència i l'estat de les enquestes. */
+    /**
+     * Referència al controlador d'enquestes per validar l'existència i l'estat de
+     * les enquestes.
+     */
     private CtrlEnquesta ctrlEnquesta;
 
-    /** Referència al controlador d'usuaris per gestionar els perfils dels contestadors. */
+    /**
+     * Referència al controlador d'usuaris per gestionar els perfils dels
+     * contestadors.
+     */
     private CtrlUsuari ctrlUsuari;
 
     /**
-     * Constructor que inicialitza el controlador de respostes amb les dependències necessàries.
+     * Constructor que inicialitza el controlador de respostes amb les dependències
+     * necessàries.
      *
      * @param ctrlEnquesta Instància del controlador d'enquestes.
-     * @param ctrlUsuari Instància del controlador d'usuaris.
+     * @param ctrlUsuari   Instància del controlador d'usuaris.
      */
     public CtrlResposta(CtrlEnquesta ctrlEnquesta, CtrlUsuari ctrlUsuari) {
         this.ctrlEnquesta = ctrlEnquesta;
@@ -64,7 +71,8 @@ public class CtrlResposta {
      * @param codiEnquesta     Codi de l'enquesta
      * @param emailContestador Email del contestador
      * @param dadesRespostes   Llista de mapes amb la informació de cada resposta.
-     * @throws IllegalArgumentException si les dades són invàlides o els tipus no coincideixen.
+     * @throws IllegalArgumentException si les dades són invàlides o els tipus no
+     *                                  coincideixen.
      */
     public void afegirRespostaAEnquestaAmbDades(int codiEnquesta, String emailContestador,
             List<Map<String, Object>> dadesRespostes) {
@@ -320,8 +328,11 @@ public class CtrlResposta {
      *
      * @param codiEnquesta Codi de l'enquesta
      * @param dades        Llista de parells (email, respostes)
+     * @param errors       Array d'enters per comptar errors: [0] = format, [1] =
+     *                     duplicat
      */
-    public void importarRespostesRaw(int codiEnquesta, List<Map.Entry<String, List<RespostaAPregunta>>> dades) {
+    public void importarRespostesRaw(int codiEnquesta, List<Map.Entry<String, List<RespostaAPregunta>>> dades,
+            int[] errors) {
         Enquesta enquesta = ctrlEnquesta.obtenirEnquesta(codiEnquesta);
         if (enquesta == null)
             throw new IllegalArgumentException("Enquesta " + codiEnquesta + " no existeix");
@@ -349,20 +360,28 @@ public class CtrlResposta {
                 }
             }
             if (exists) {
-                System.err.println("Usuari " + email + " ja ha respost l'enquesta " + codiEnquesta);
+                if (errors != null && errors.length > 1) {
+                    errors[1]++;
+                }
+
                 continue;
             }
 
             if (resps.size() != enquesta.getPreguntes().size()) {
-                System.err.println("Mida respostes incorrecta per " + email + ". Esperat: "
-                        + enquesta.getPreguntes().size() + ", Rebut: " + resps.size());
+                if (errors != null && errors.length > 0) {
+                    errors[0]++;
+                }
+
                 continue;
             }
 
             try {
                 afegirRespostaAEnquesta(codiEnquesta, email, resps);
             } catch (Exception e) {
-                System.err.println("Error afegint resposta de " + email + ": " + e.getMessage());
+
+                if (errors != null && errors.length > 0) {
+                    errors[0]++;
+                }
             }
         }
     }

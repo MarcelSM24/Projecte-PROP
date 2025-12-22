@@ -569,11 +569,12 @@ public class CtrlPersistencia {
      * placeholder).
      *
      * @param rutaFitxer Ruta del fitxer CSV
+     * @param errors     Array d'enters per comptar errors: [0] = format
      * @return Enquesta importada (amb IDs i referències que caldrà reconciliar al
      *         domini)
      * @throws IOException si hi ha error de lectura o format incorrecte
      */
-    public Enquesta importarEnquestaCSV(String rutaFitxer) throws IOException {
+    public Enquesta importarEnquestaCSV(String rutaFitxer, int[] errors) throws IOException {
         List<String> lines = Files.readAllLines(Paths.get(rutaFitxer), StandardCharsets.UTF_8);
         if (lines.isEmpty())
             throw new IOException("El fitxer CSV està buit");
@@ -630,26 +631,37 @@ public class CtrlPersistencia {
                                     respostesDetall);
                             novaResposta.setId(resposta.getId());
                             enquesta.afegirResposta(novaResposta);
+                        } else {
+                            if (errors != null && errors.length > 0)
+                                errors[0]++;
                         }
                     }
                 } catch (Exception e) {
+                    if (errors != null && errors.length > 0)
+                        errors[0]++;
                     // Ignorem línies mal formades
                 }
+            } else {
+                if (errors != null && errors.length > 0)
+                    errors[0]++;
             }
             i++;
         }
 
         return enquesta;
+
     }
 
     /**
      * Importa respostes des d'un CSV.
      *
      * @param rutaFitxer Ruta del fitxer
+     * @param errors     Array d'enters per comptar errors: [0] = format
      * @return Llista de parells <Email, List<RespostaAPregunta>>
      * @throws IOException si error
      */
-    public List<Map.Entry<String, List<RespostaAPregunta>>> importarRespostesCSV(String rutaFitxer) throws IOException {
+    public List<Map.Entry<String, List<RespostaAPregunta>>> importarRespostesCSV(String rutaFitxer, int[] errors)
+            throws IOException {
         List<Map.Entry<String, List<RespostaAPregunta>>> resultat = new ArrayList<>();
         List<String> lines = Files.readAllLines(Paths.get(rutaFitxer), StandardCharsets.UTF_8);
 
@@ -667,8 +679,13 @@ public class CtrlPersistencia {
 
                 if (resposta != null && resposta.getContestador() != null) {
                     resultat.add(Map.entry(resposta.getContestador().getEmail(), resposta.getRespostes()));
+                } else {
+                    if (errors != null && errors.length > 0)
+                        errors[0]++;
                 }
             } catch (Exception e) {
+                if (errors != null && errors.length > 0)
+                    errors[0]++;
                 // Ignore malformed lines
             }
         }

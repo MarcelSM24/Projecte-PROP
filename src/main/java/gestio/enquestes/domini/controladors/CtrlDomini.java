@@ -710,8 +710,15 @@ public class CtrlDomini {
      * @throws IOException si hi ha errors d'entrada/sortida.
      */
     public int importarEnquestaCSV(String rutaFitxer, String requestorEmail) throws IOException {
-        Enquesta imported = ctrlPersistencia.importarEnquestaCSV(rutaFitxer);
-        return importarEnquesta(imported, requestorEmail);
+        int[] errors = new int[1]; // [0] = format
+        Enquesta imported = ctrlPersistencia.importarEnquestaCSV(rutaFitxer, errors);
+        int codi = importarEnquesta(imported, requestorEmail);
+
+        if (errors[0] > 0) {
+            throw new IOException(
+                    "No s'han pogut importar " + errors[0] + " respostes a causa d'un format incorrecte.");
+        }
+        return codi;
     }
 
     /**
@@ -999,7 +1006,8 @@ public class CtrlDomini {
      * @throws IOException si hi ha errors.
      */
     public int importarEnquestaCSV(String rutaFitxer) throws IOException {
-        Enquesta imported = ctrlPersistencia.importarEnquestaCSV(rutaFitxer);
+        int[] formatErrors = new int[1];
+        Enquesta imported = ctrlPersistencia.importarEnquestaCSV(rutaFitxer, formatErrors);
         int nouCodi = ctrlEnquesta.importarEnquesta(imported);
 
         if (imported.getRespostes() != null && !imported.getRespostes().isEmpty()) {
@@ -1007,10 +1015,19 @@ public class CtrlDomini {
             for (RespostaAEnquesta r : imported.getRespostes()) {
                 dadesRespostes.add(Map.entry(r.getContestador().getEmail(), r.getRespostes()));
             }
-            ctrlResposta.importarRespostesRaw(nouCodi, dadesRespostes);
+            // Passing a dummy error array as we've already counted parsing errors?
+            // Actually, internal logic might have more errors. Let's track them.
+            int[] internalErrors = new int[2];
+            ctrlResposta.importarRespostesRaw(nouCodi, dadesRespostes, internalErrors);
+            formatErrors[0] += internalErrors[0];
         }
 
-        guardarDades();
+        guardarDades(); // Save valuable data first!
+
+        if (formatErrors[0] > 0) {
+            throw new IOException("No s'han pogut importar algunes respostes a causa d'un format incorrecte.");
+        }
+
         return nouCodi;
     }
 
@@ -1096,9 +1113,26 @@ public class CtrlDomini {
      * @throws IOException si hi ha errors.
      */
     public void importarRespostesCSV(int codiEnquesta, String pathFitxer) throws IOException {
-        List<Map.Entry<String, List<RespostaAPregunta>>> imported = ctrlPersistencia.importarRespostesCSV(pathFitxer);
-        ctrlResposta.importarRespostesRaw(codiEnquesta, imported);
+        int[] errors = new int[2]; // [0] = format, [1] = duplicat
+        List<Map.Entry<String, List<RespostaAPregunta>>> imported = ctrlPersistencia.importarRespostesCSV(pathFitxer,
+                errors);
+        ctrlResposta.importarRespostesRaw(codiEnquesta, imported, errors);
         guardarDades();
+
+        StringBuilder errorMsg = new StringBuilder();
+        if (errors[0] > 0) {
+            errorMsg.append(errors[0] + " respostes no s'han importat perquè el format és incorrecte.");
+        }
+        if (errors[1] > 0) {
+            if (errorMsg.length() > 0)
+                errorMsg.append("\n\n");
+            errorMsg.append(
+                    errors[1] + " respostes s'han descartat perquè l'usuari ja havia respost l'enquesta anteriorment.");
+        }
+
+        if (errorMsg.length() > 0) {
+            throw new IOException(errorMsg.toString());
+        }
     }
 
     /**
@@ -1119,7 +1153,9 @@ public class CtrlDomini {
         if (contestador == null)
             throw new IllegalArgumentException("Contestador " + emailContestador + " no existeix");
 
-        List<Map.Entry<String, List<RespostaAPregunta>>> imported = ctrlPersistencia.importarRespostesCSV(pathFitxer);
+        int[] errors = new int[2]; // [0] = format, [1] = duplicat
+        List<Map.Entry<String, List<RespostaAPregunta>>> imported = ctrlPersistencia.importarRespostesCSV(pathFitxer,
+                errors);
 
         List<Map.Entry<String, List<RespostaAPregunta>>> meva = new ArrayList<>();
         boolean found = false;
@@ -1134,7 +1170,23 @@ public class CtrlDomini {
         if (!found)
             throw new IllegalArgumentException("No s'ha trobat resposta per " + emailContestador);
 
-        ctrlResposta.importarRespostesRaw(codiEnquesta, meva);
+        ctrlResposta.importarRespostesRaw(codiEnquesta, meva, errors);
+
         guardarDades();
+
+        StringBuilder errorMsg = new StringBuilder();
+        if (errors[0] > 0) {
+            errorMsg.append(errors[0] + " errors. La teva resposta no s'ha importat perquè el format és incorrecte.");
+        }
+        if (errors[1] > 0) {
+            if (errorMsg.length() > 0)
+                errorMsg.append("\n\n");
+            errorMsg.append(errors[1]
+                    + " intents duplicats. La teva resposta s'ha descartat perquè ja havies respost l'enquesta anteriorment.");
+        }
+
+        if (errorMsg.length() > 0) {
+            throw new IOException(errorMsg.toString());
+        }
     }
 }

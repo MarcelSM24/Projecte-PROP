@@ -4,15 +4,18 @@ import gestio.enquestes.domini.models.Enquesta;
 import java.io.File;
 
 /**
- * Utilitat de prova manual per verificar la importació d'enquestes des de fitxers CSV.
- * Serveix per validar que tant l'estructura de l'enquesta com les dades es carreguen correctament.
+ * Utilitat de prova manual per verificar la importació d'enquestes des de
+ * fitxers CSV.
+ * Serveix per validar que tant l'estructura de l'enquesta com les dades es
+ * carreguen correctament.
  *
  * @author Pol Ormad
  */
 public class VerifyImport {
     /**
      * Mètode principal que executa la prova de verificació.
-     * Importa un fitxer CSV predefinit i mostra per consola els detalls de l'enquesta importada,
+     * Importa un fitxer CSV predefinit i mostra per consola els detalls de
+     * l'enquesta importada,
      * incloent preguntes i respostes, per comprovar-ne la integritat.
      *
      * @param args Arguments de la línia de comandes (no utilitzats).
@@ -30,7 +33,7 @@ public class VerifyImport {
                 System.exit(1);
             }
 
-            Enquesta e = ctrl.importarEnquestaCSV(csvPath);
+            Enquesta e = ctrl.importarEnquestaCSV(csvPath, new int[1]);
 
             System.out.println("Successfully imported survey: " + e.getTitol());
             System.out.println("Number of questions: " + e.getPreguntes().size());
