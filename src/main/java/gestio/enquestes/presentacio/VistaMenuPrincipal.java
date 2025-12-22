@@ -131,6 +131,14 @@ public class VistaMenuPrincipal extends JFrame {
         panel.add(btnTancarSessio);
         panel.add(Box.createRigidArea(new Dimension(0, 15)));
 
+        JButton btnAjuda = new JButton("Ajuda");
+        Estils.aplicarEstilBoto(btnAjuda, false);
+        btnAjuda.setAlignmentX(Component.CENTER_ALIGNMENT);
+        btnAjuda.setMaximumSize(new Dimension(300, 50));
+        btnAjuda.addActionListener(e -> ctrlPresentacio.obrirManualRol());
+        panel.add(btnAjuda);
+        panel.add(Box.createRigidArea(new Dimension(0, 15)));
+
         JButton btnSortir = new JButton("Sortir");
         Estils.aplicarEstilBoto(btnSortir, true);
         btnSortir.setAlignmentX(Component.CENTER_ALIGNMENT);

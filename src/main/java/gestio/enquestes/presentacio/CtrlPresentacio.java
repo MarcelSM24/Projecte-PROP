@@ -169,6 +169,57 @@ public class CtrlPresentacio {
     /**
      * Gestiona la transició visual cap a la pantalla d'accés (Login).
      */
+
+    /**
+     * Obre el manual d'ajuda corresponent al Login.
+     */
+    public void obrirManualLogin() {
+        obrirManual("ENTREGA1/DOCS/Documentacio.pdf");
+    }
+
+    /**
+     * Obre el manual d'ajuda corresponent al rol de l'usuari actual.
+     */
+    public void obrirManualRol() {
+        if (usuariAutenticat != null) {
+            String rol = (String) usuariAutenticat.get("rol");
+            if ("Administrador".equals(rol)) {
+                obrirManual("ENTREGA1/DOCS/Documentacio.pdf");
+            } else {
+                obrirManual("ENTREGA1/DOCS/Documentacio.pdf");
+            }
+        }
+    }
+
+    /**
+     * Mètode auxiliar per obrir un fitxer PDF.
+     * 
+     * @param path Ruta relativa del fitxer PDF.
+     */
+    private void obrirManual(String path) {
+        try {
+            java.io.File file = new java.io.File(path);
+            if (file.exists()) {
+                if (java.awt.Desktop.isDesktopSupported()) {
+                    java.awt.Desktop.getDesktop().open(file);
+                } else {
+                    javax.swing.JOptionPane.showMessageDialog(null,
+                            "No s'ha pogut obrir el manual: Desktop no suportat.", "Error",
+                            javax.swing.JOptionPane.ERROR_MESSAGE);
+                }
+            } else {
+                javax.swing.JOptionPane.showMessageDialog(null, "No s'ha trobat el manual a: " + file.getAbsolutePath(),
+                        "Arxiu no trobat", javax.swing.JOptionPane.ERROR_MESSAGE);
+            }
+        } catch (java.io.IOException e) {
+            javax.swing.JOptionPane.showMessageDialog(null, "Error obrint el manual: " + e.getMessage(), "Error",
+                    javax.swing.JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    /**
+     * Gestiona la transició visual cap a la pantalla d'accés (Login).
+     */
     public void sincronitzacioVistaLogin() {
         if (vistaLogin == null) {
             vistaLogin = new VistaLogin(this);

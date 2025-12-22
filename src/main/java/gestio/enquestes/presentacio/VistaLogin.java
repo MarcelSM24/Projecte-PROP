@@ -44,6 +44,61 @@ public class VistaLogin extends JFrame {
         setLayout(new BorderLayout());
         Estils.aplicarIconaFinestra(this);
 
+        // Botó Ajuda 
+        JButton btnAjuda = new JButton("") { // Text buit, el pintem manualment
+            @Override
+            protected void paintComponent(Graphics g) {
+                if (getModel().isArmed()) {
+                    g.setColor(Color.LIGHT_GRAY);
+                } else {
+                    g.setColor(getBackground());
+                }
+                g.fillOval(0, 0, getSize().width - 1, getSize().height - 1);
+
+                // Pintar la ? manualment centrada
+                g.setColor(getForeground());
+                FontMetrics fm = g.getFontMetrics();
+                String text = "?";
+                int textWidth = fm.stringWidth(text);
+                int textHeight = fm.getAscent();
+                // Calcular posició centrada (ajustant visualment)
+                int x = (getSize().width - textWidth) / 2;
+                int y = (getSize().height + textHeight) / 2 - 2;
+                g.drawString(text, x, y);
+            }
+
+            @Override
+            protected void paintBorder(Graphics g) {
+                g.setColor(getForeground());
+                // Dibuixem la vora circular normal (1px)
+                g.drawOval(0, 0, getSize().width - 1, getSize().height - 1);
+            }
+
+            @Override
+            public boolean contains(int x, int y) {
+                // Per detectar clicks només dins el cercle
+                int radius = getSize().width / 2;
+                return Math.pow(x - radius, 2) + Math.pow(y - radius, 2) < Math.pow(radius, 2);
+            }
+        };
+        btnAjuda.setFont(new Font("Arial", Font.BOLD, 14));
+        btnAjuda.setForeground(Color.BLACK);
+        btnAjuda.setBackground(Color.WHITE);
+        btnAjuda.setContentAreaFilled(false);
+        btnAjuda.setFocusPainted(false);
+        btnAjuda.setBorderPainted(false); // Ho fem manualment a paintBorder
+        btnAjuda.setPreferredSize(new Dimension(25, 25));
+        btnAjuda.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnAjuda.addActionListener(e -> ctrlPresentacio.obrirManualLogin());
+
+        JPanel panelTop = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        Estils.aplicarEstilPanel(panelTop);
+        panelTop.add(btnAjuda);
+        // Marges per separar-lo mínimament de la vora (el user vol "al maxim", pero 5px
+        // queda millor que 0 absolut)
+        panelTop.setBorder(BorderFactory.createEmptyBorder(5, 0, 0, 5));
+        add(panelTop, BorderLayout.NORTH);
+
         // Panel Principal
         JPanel panelPrincipal = new JPanel(new GridBagLayout());
         Estils.aplicarEstilPanel(panelPrincipal);
