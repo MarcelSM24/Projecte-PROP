@@ -206,7 +206,7 @@ public class VistaEnquestaActual extends JFrame {
         btnExportarResultats.setVisible(false);
 
         // Veure Respostes sempre visible (per veure respostes de l'enquesta actual)
-        btnVeureRespostes.setVisible(true);
+        btnVeureRespostes.setVisible(!editable);
 
         // Sempre visibles
         btnTornar.setVisible(true);
