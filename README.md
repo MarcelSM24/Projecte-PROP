@@ -15,10 +15,10 @@ Aquest projecte és una aplicació d'escriptori desenvolupada en Java per a la g
 
 Aquest projecte ha estat desenvolupat per:
 
-*   **Marcel Sanz Magnusson**
 *   **Pol Ormad**
 *   **Victor Salinas**
 *   **Carles Ramon Fortuny**
+*   **Marcel Sanz Magnusson**
 
 ## Requisits
 
@@ -52,10 +52,3 @@ Per generar un fitxer `.jar` executable (es guardarà a `build/libs/`):
 ./gradlew jar
 ```
 
-### Generar la documentació (Javadoc)
-
-Per generar la documentació del codi font (es guardarà a `build/docs/javadoc/`):
-
-```bash
-./gradlew javadoc
-```
